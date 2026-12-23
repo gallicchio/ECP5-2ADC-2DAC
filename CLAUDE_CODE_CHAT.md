@@ -6715,3 +6715,13 @@ ECP5-2ADC-2DAC, and AGENTS.md in GPiBridge. [...] Commit and push these other re
 * REVB 35: the six edge SMAs' CPL correction in `mfg/jlc_rotation.py` is 0 and must go back to +90 before the next CPL is
   made.  Rev A was ordered at +90 and is right.  The table itself is not changed yet.
 * `CLAUDE_PCB.md` became the public repository ai-pcb-design: `CLAUDE.md` and the README say so.
+
+## Prompt 215 2026-12-22 (in the ai-pcb-design session; asked whether to change the table to +90 and push)
+
+yes
+
+## Response 215 2026-12-22 16:46 Claude Opus 5.6
+
+* `mfg/jlc_rotation.py`: C496551 back to +90, with the reason and the two footprints named.  Recomputed from the native
+  CPL and compared with the CPL rev A was ordered with: at 0 the six SMAs differed and nothing else did; at +90 nothing
+  differs.  The release files were not rebuilt; they already hold the right angles.  REVB 35 updated.
