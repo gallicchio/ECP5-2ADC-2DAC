@@ -12,6 +12,8 @@ matter which generator is on which input.
 Under --sim the simulated bench is first changed as the step expects (simbench.SimBench.set_for_step);
 `--sim-as-found` leaves it alone, so the "you did not move it" finding of each step can be seen.
 """
+import time
+
 import analysis
 import bench
 import visit1
@@ -499,6 +501,26 @@ def step_pmod(b, a):
     return visit1.test_pmod(b)
 
 
+def step_sd_scope(b, a):
+    """the microSD socket's lines kept busy for a scope probe on J504's tails: 80 clocks and CMD0, over and over"""
+    bd = b.bd
+    n = 3 if b.sim else 150                              # about a minute on the board (one USB round trip a byte)
+    answers, seen, t0 = 0, set(), time.time()
+    pins = bd.sd_pins()
+    for k in range(n):
+        r = bd.sd_check(read_block=False, cmd0_tries=1, div=255)       # 49 kHz: slow enough for any probe
+        answers += bool(r.get("card"))
+        seen.add(r.get("cmd0_seen", ""))
+        if not b.sim and k % 25 == 24:
+            print("  %3d of %d: %d answered" % (k + 1, n, answers), flush=True)
+    took = time.time() - t0
+    quiet = seen == {"ff" * 17}
+    return [row("sd_scope", "CMD0 sent %d times at 49 kHz (%.0f s)" % (n, took),
+                "%d answered; DAT0 %s; at rest %s" % (answers, "high throughout" if quiet else "gave " + ", ".join(sorted(seen))[:60], visit1.sd_rest(pins)), "", "info",
+                "needs eyes on the scope (figs/microsd_tails.png): tail 5 CLK, bursts of 49 kHz, 0 to 3.3 V; tail 3 CMD, high with low bits in "
+                "each burst; tail 2 DAT3, low during a command; tail 7 DAT0, low bits after the command if the card answers; tail 4 VDD, steady 3.3 V")]
+
+
 # name -> (the ONE sentence saying what must have been moved, the function, what to put back afterwards)
 STEPS = {
     "leds":      ("Nothing to move: watch the eight white LEDs along the top edge, then the RGB LED by Pmod A.", step_leds, ""),
@@ -523,6 +545,8 @@ STEPS = {
                   "U201's nearest ground, until this has answered.", step_dac_clock, "Now: the probe away."),
     "hdmi":      ("A monitor must be plugged into the mini-HDMI jack and switched on.", step_hdmi, ""),
     "pmod":      ("Eight wires must join Pmod A's signal pins to Pmod B's, pin for pin.", step_pmod, "Now: the eight wires off."),
+    "sd_scope":  ("A 10x scope probe must be HELD on one of J504's tails on the back (bringup/figs/microsd_tails.png), its ground on an SMA jack's "
+                  "body, while this runs (about a minute); run it again for the next tail.", step_sd_scope, "Now: the probe away."),
 }
 ALIASES = {"tap_a": "tap"}
 GENERATOR_STEPS = ("gain_x10", "gain_x100", "term_open", "tap", "tap_b")     # the steps that switch a generator on

@@ -6725,3 +6725,64 @@ yes
 * `mfg/jlc_rotation.py`: C496551 back to +90, with the reason and the two footprints named.  Recomputed from the native
   CPL and compared with the CPL rev A was ordered with: at 0 the six SMAs differed and nothing else did; at +90 nothing
   differs.  The release files were not rebuilt; they already hold the right angles.  REVB 35 updated.
+
+## Prompt 216 2026-12-23 15:07
+
+I want to put your full effort into trying to debug the microSD card issue. It's possible that the card was bad, but it
+almost certainly wasn't in upside down. Go through the physical geometry, mechanical connection, PCB traces, schematic
+connections, FPGA gateware, and FPGA firmware, and python tests. See if there's anything at all that you can find that
+could be causing the problem.
+
+(mid-turn, 15:07:) Record this as a prompt in CLAUDE_CODE_CHAT.md and your response there too.
+
+## Response 216 2026-12-23 15:07 - 15:44 Claude Fable 5.2
+
+**No fault found in the design, and nothing could be measured: board A was not attached to bell** (`lsusb` at 15:19 and
+15:38 shows no FT2232H; the bench is working for GPSDO-PYNQ-Z2).  This session switched nothing on and touched no
+instrument.  What was gone through, layer by layer:
+
+* **The record.**  The card was only ever tried two ways: the bring-up design's SPI check (one CMD0, no retry, five
+  runs on 2026-11-16 and 17, None each time) and a scratch pin-probe design, `sdbang`, on 2026-11-16 20:22-20:31.
+  `sdbang` was never committed and is on no disk now, so "nothing in native SD mode either" cannot be audited.
+  CONFIGS 3 (a meter, another card) was never reported done.
+* **The socket's drawing.**  HRO's TF-01A drawing (LCSC C91145; fetched, `datasheets/TF-01A_C91145.pdf`, not in git)
+  against the footprint `TF-SMD_TF-01A`: the pad row is CD, 8 ... 1 at 1.10 mm with pin 1 at the latch side, as the
+  footprint numbers it; shell tabs and pegs agree within 0.1 mm.  PIN_AUDIT's "pin 1 end not checked" is closed.
+* **The placement.**  J504 on the back is a true mirror at 90 deg: tails at x 133.72, pad 1 (DAT2) at y 111.24 up to
+  pad 8 (DAT1) at 103.54, pad 9 (card detect, no net) at 102.44.
+* **The photos** (`photos/20261116_084538.jpg`, `_084550.jpg`).  The socket is soldered that way round.  **The card is
+  label out (contacts toward the board) and its end stands 2.6-2.7 mm past the long edge of the socket's mouth: the
+  drawing's "self-locking" position is 2.65 mm.**  So on that morning the card was
+  the right way up and latched; Jason's "almost certainly not upside down" holds.  The solder on the nine tails cannot
+  be judged at the photos' resolution.
+* **The copper** (a small S-expression reader on the board file; KiCad's Python is not on bell).  Each of the six nets
+  is one connected piece from its tail to its FPGA ball: SD_CLK T15 (41 mm, one via, nothing else on it), SD_CMD P12 +
+  R6503, SD_D0 T14 + R6504, SD_D1 T13 + R6505, SD_D2 P13 + R6501, SD_D3 N12 + R6502.  Tail 4's via lies in the +3V3
+  fill, tail 6's in the GND fill.  DRC: 0 unconnected, 0 parity errors.  The gerbers flash all nine pads in copper,
+  mask and paste.
+* **The FPGA.**  All six balls are bank 3 (VCCIO3 on +3V3) by Lattice's pin list; nextpnr put the ports on them; the
+  LiteX platform files name the same balls.
+* **The gateware and the host.**  `spi_byte` is SPI mode 0, MSB first, 390 kHz; the check sends 80 clocks with the
+  card deselected, then CMD0 = 40 00 00 00 00 95 (CMD8 = 48 00 00 01 aa 87): the standard bytes, right CRCs.
+* **What is tight or missing, none of it a cause by itself (REVB 36):** no test point on any SD line (CLK only at its
+  tail); card detect unconnected and the shell floating; a GND via and three tracks (+1V0_PHY among them) under the
+  contact springs, with only solder mask between; SD_D0 squeezed between the VDD and CLK pads (0.19 mm), SD_CMD's via
+  0.21 mm from the VDD pad; the pull-ups in the opposite order to the tails.
+
+**So what is left is what only a measurement can show:** the card (new, never read by anything), J504's nine solder
+joints and eight springs, and the FPGA's balls for CLK and CMD.  A card needs VDD, VSS, CLK and CMD all four to say
+anything in either mode.
+
+Written and changed:
+
+* `bringup/CONFIGS.md` section 3, rewritten: what is ruled out and why, then 3a the card in a PC's reader, 3b 3.3 V
+  and 0 V on tails 4 and 6, 3c ohms from each tail to its resistor and for bridges (board unpowered), 3d-3e the card
+  back in and `bench.py v1b --only sd`, 3f a scope on the tails.  `bringup/figs/microsd_tails.png` names the nine tails
+  and the five resistors on the photo of board A's back (`make_figs.microsd_tails`).
+* `ecp5bu.sd_check`: CMD0 up to five times (each after its own 80 clocks), and the result keeps the pins at rest and
+  every byte DAT0 gave; `visit1` puts that in its rows ("CMD0 5 times, DAT0 high throughout; at rest every line high").
+  `bench.py step sd_scope`: 80 clocks and CMD0 at 49 kHz, 150 times, for a probe on a tail.  Run against the simulated
+  board only: with a card (pass, 10 rows), without one (the new wording), the step (3 CMD0, 3 answered).
+* `tools/jlc_datasheet.py` follows LCSC's redirect when JLCPCB has no file id (it was how C91145's drawing was had).
+* REVB 36; BRINGUP_LOG row 2026-12-23; PIN_AUDIT's microSD row; the README's status row; STATUS rewritten (the board
+  off the bench, the microSD steps first under "the next thing Jason does").

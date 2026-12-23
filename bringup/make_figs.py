@@ -195,6 +195,70 @@ def driver_probe():
               'The resistors\' and the transistor\'s names are not printed on the board (only U202\'s is).')
 
 
+def microsd_tails():
+    """CONFIGS 3: J504's nine soldered tails and the five pull-ups beside them, named on the photo of board A's back
+    (photos/20261116_084538.jpg; the back seen as it lies, SMAs to the right, so board x runs right to left).  The
+    pads' positions are the board file's; the photo's scale and origin were fitted to R6501, R6505 and J504's shell
+    tabs (20.0 px per mm)."""
+    src = Image.open(os.path.join(PROJECT, 'photos', '20261116_084538.jpg')).convert('RGB')
+    K, X0, Y0, PX0, PY0 = 20.0, 130.5, 103.5, 1570.0, 2035.0     # board (130.5, 103.5) mm is photo pixel (1570, 2035)
+    px = lambda x, y: (PX0 - (x - X0) * K, PY0 + (y - Y0) * K)
+    (cx0, cy1), (cx1, cy0) = px(155.0, 121.0), px(126.0, 94.0)
+    z = 3.0
+    crop = src.crop((int(cx0), int(cy0), int(cx1), int(cy1))).resize((int((cx1 - cx0) * z), int((cy1 - cy0) * z)), Image.LANCZOS)
+    ml, mr, mt, mb = 690, 560, 110, 180
+    im = Image.new('RGB', (crop.width + ml + mr, crop.height + mt + mb), (255, 255, 255))
+    im.paste(crop, (ml, mt))
+    d = ImageDraw.Draw(im)
+    d.text((20, 14), 'CONFIGS 3: J504 microSD, its soldered tails and pull-ups (the BACK of the board)', fill=(0, 0, 0), font=font(34, True))
+    d.text((20, 60), 'board A, 2026-11-16: the card in, label out, at the locked position.  SMAs to the right, the Pmod end to the left',
+           fill=(60, 60, 60), font=font(22))
+    at = lambda x, y: (ml + (px(x, y)[0] - int(cx0)) * z, mt + (px(x, y)[1] - int(cy0)) * z)
+    f, fn = font(21, True), font(24, True)
+    tails = [('9', 102.44, 'CD: card detect, not connected', GREY),
+             ('8', 103.54, 'DAT1   (R6505)', BLUE),
+             ('7', 104.64, 'DAT0, the answer in SPI mode   (R6504, FPGA T14)', GREEN),
+             ('6', 105.74, 'VSS: GND', (0, 0, 0)),
+             ('5', 106.84, 'CLK   (FPGA T15, no resistor)', ORANGE),
+             ('4', 107.94, 'VDD: +3V3', RED),
+             ('3', 109.04, 'CMD, the commands   (R6503, FPGA P12)', PURPLE),
+             ('2', 110.14, 'DAT3, chip select in SPI mode   (R6502, FPGA N12)', BLUE),
+             ('1', 111.24, 'DAT2   (R6501)', BLUE)]
+    for n, y, text, col in tails:                                    # one label per tail, level with it
+        cx, cy = at(133.45, y)
+        hh = 40
+        ww = d.textlength(text, font=f) + 58
+        lx = ml - 20 - ww
+        d.line((lx + ww, cy, cx - 9, cy), fill=col, width=3)
+        d.rectangle((lx, cy - hh / 2, lx + ww, cy + hh / 2), outline=col, width=3, fill=(255, 255, 255))
+        d.text((lx + 10, cy - 15), n, fill=col, font=fn)
+        d.text((lx + 42, cy - 13), text, fill=col, font=f)
+        d.ellipse((cx - 9, cy - 9, cx + 9, cy + 9), outline=col, width=3)
+    res = [('R6501', 103.5, 'DAT2 (tail 1)'), ('R6502', 105.5, 'DAT3 (tail 2)'), ('R6503', 107.5, 'CMD (tail 3)'),
+           ('R6504', 109.5, 'DAT0 (tail 7)'), ('R6505', 111.5, 'DAT1 (tail 8)')]
+    for name, y, text in res:
+        cx, cy = at(131.32, y)
+        s_ = '%s 47k: ringed pad is %s' % (name, text)
+        ww = d.textlength(s_, font=f) + 24; hh = 40
+        lx = im.width - mr + 20
+        d.line((lx, cy, cx + 11, cy), fill=(255, 255, 255), width=3)
+        d.rectangle((lx, cy - hh / 2, lx + ww, cy + hh / 2), outline=GREY, width=3, fill=(255, 255, 255))
+        d.text((lx + 12, cy - 13), s_, fill=GREY, font=f)
+        d.ellipse((cx - 11, cy - 11, cx + 11, cy + 11), outline=(255, 255, 255), width=3)
+    note = ('The numbers are the card\'s pin numbers: tail 9 is the one nearest the printed word "microSD", tail 1 the one at the R6505 end.  Each resistor\'s pad\n'
+            'nearer the socket is its signal (ringed); its other pad is +3V3.  The resistors stand in the opposite order to the tails: R6501 is DAT2, the far tail.\n'
+            'Black probe on an SMA jack\'s body (J504\'s metal shell is connected to nothing).  Powered: tail 4 reads 3.3 V and tail 6 reads 0 V.  The tails are\n'
+            '1.1 mm apart: a fine tip, and the board unpowered for any ohms reading.')
+    y = im.height - mb + 16
+    d.rectangle((20, y - 8, im.width - 20, im.height - 10), fill=(255, 255, 235))
+    for i, s_ in enumerate(note.split('\n')):
+        d.text((30, y + 34 * i), s_, fill=(0, 0, 0), font=font(22))
+    path = os.path.join(HERE, 'figs', 'microsd_tails.png')
+    im.quantize(colors=256, method=Image.MEDIANCUT, dither=Image.NONE).save(path, optimize=True)
+    print(path, im.size)
+    return path
+
+
 def main():
     # ---- the map: every place the plan names ------------------------------------------------------------------
     f = Fig('ECP5-2ADC-2DAC: where things are', 'the board as it lies on the bench: SMAs to the left, USB and Ethernet to the right')
@@ -287,6 +351,7 @@ def main():
     f.label('J603', 'TAP -4V2 (U.FL)', BLUE, 'R', r=2.5)
     f.save('visit3_places.png')
     driver_probe()
+    microsd_tails()
 
 
 if __name__ == '__main__':

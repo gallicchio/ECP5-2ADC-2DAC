@@ -579,19 +579,23 @@ class Board:
                 c = ((c << 1) ^ 0x1021) & 0xFFFF if c & 0x8000 else (c << 1) & 0xFFFF
         return c
 
-    def sd_command(self, cmd, arg=0, extra=0, div=32, hold=False):
+    def sd_command(self, cmd, arg=0, extra=0, div=32, hold=False, trace=None):
         """One SPI-mode command: returns (R1, the `extra` bytes after it).  R1 is None if the card never answered.
-        hold=True leaves the card selected (for the data block that follows)."""
+        hold=True leaves the card selected (for the data block that follows).  `trace`, a list, collects every byte
+        that came back on DAT0 (while the frame went out, then while waiting): what a card that does not answer did."""
         frame = bytes([0x40 | cmd, arg >> 24 & 0xFF, arg >> 16 & 0xFF, arg >> 8 & 0xFF, arg & 0xFF])
         frame += bytes([self._crc7(frame) << 1 | 1])
-        self.spi_xfer(0xFF, cs=0, div=div)                   # a byte of clocks with the card selected
+        seen = [self.spi_xfer(0xFF, cs=0, div=div)]          # a byte of clocks with the card selected
         for b in frame:
-            self.spi_xfer(b, cs=0, div=div)
+            seen.append(self.spi_xfer(b, cs=0, div=div))
         r1 = None
         for _ in range(10):
             r = self.spi_xfer(0xFF, cs=0, div=div)
+            seen.append(r)
             if not r & 0x80:
                 r1 = r; break
+        if trace is not None:
+            trace.extend(seen)
         rest = bytes(self.spi_xfer(0xFF, cs=0, div=div) for _ in range(extra)) if r1 is not None else b''
         if not hold:
             self.spi_xfer(0xFF, cs=1, div=div)               # deselect, and the eight clocks the card wants after it
@@ -613,16 +617,25 @@ class Board:
         self.spi_xfer(0xFF, cs=1, div=div)
         return data, crc == self._crc16(data)
 
-    def sd_check(self, read_block=True):
+    def sd_check(self, read_block=True, cmd0_tries=5, div=32):
         """Bring a microSD card up in SPI mode and read its identity and block 0.  Nothing is written to the card.
         Returns a dict; 'ok' is True when the card initialised, its CID read with a right CRC, and block 0 did too.
-        With no card the first command gets no answer ('card': False)."""
+        With no card no CMD0 gets an answer ('card': False).  CMD0 is sent up to `cmd0_tries` times, each after its
+        own 80 clocks: some cards miss the first one after power-up.  What the socket's pins read before and after,
+        and every byte DAT0 gave during the last try, are kept ('pins_idle', 'pins_after', 'cmd0_seen'): with no
+        answer they say whether DAT0 stayed high (ff throughout) or did something that was not an answer."""
         self.need_v2()
         out = {'pins_idle': self.sd_pins()}
-        for _ in range(10):                                  # 80 clocks with the card deselected: it enters SPI mode
-            self.spi_xfer(0xFF, cs=1)
-        r1, _ = self.sd_command(0)
-        out['cmd0'] = r1
+        r1 = None
+        for n in range(max(1, cmd0_tries)):
+            for _ in range(10):                              # 80 clocks with the card deselected: it enters SPI mode
+                self.spi_xfer(0xFF, cs=1, div=div)
+            seen = []
+            r1, _ = self.sd_command(0, div=div, trace=seen)
+            if r1 is not None:
+                break
+            self.wait(0.002)
+        out.update(cmd0=r1, cmd0_tries=n + 1, cmd0_seen=bytes(seen).hex(), pins_after=self.sd_pins())
         if r1 is None:
             out.update(card=False, ok=False)
             return out

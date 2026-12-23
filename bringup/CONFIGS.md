@@ -109,23 +109,39 @@ Configuration 0, plus the Fluke 45's probes.  The bring-up design loaded (above)
 Tonight's FPGA-side test already showed D501 is not backwards (REVB 20); 2b and 2d say whether D+ rises at all and
 where D-'s high comes from.  Probes away afterwards.
 
-## 3. The microSD card that doesn't answer (5 minutes)
+## 3. The microSD card that doesn't answer (10 minutes; [`figs/microsd_tails.png`](figs/microsd_tails.png))
 
-A new card has been in J504 since the morning of 2026-11-16, and at 20:31 it answered nothing.  The bring-up's SPI-mode
-check got no answer to CMD0; a pin-level probe (the FPGA driving the socket's pins one state at a time from the PC,
-about 50 kHz) got no answer to CMD0, CMD8 or CMD55 in **native SD mode** (on CMD) and none in **SPI mode** (on DAT0): CMD
-and DAT0 never left their pull-ups.  The FPGA's side is fine: each line driven low read back low, released read high.
-So it is the card's contact, power or clock:
+A new card has been in J504 since the morning of 2026-11-16 and answered nothing: the bring-up's SPI-mode check got no
+answer to CMD0 (five runs, 2026-11-16 and 17), and a pin-level probe that evening got none in native SD mode either.
+**The design was gone through on 2026-12-23 and no fault was found in it** (the list is in BRINGUP_LOG, that date):
 
-| step | you do | expect |
-|---|---|---|
-| 3a | turn the board over: J504 is mid-board on the **back**, its slot facing the Pmod end (silkscreen "card slides in here", "contacts toward the board").  Take the card out and put it back **with its gold contacts facing the board**, pushed in until it clicks and stays | the card latched, contacts toward the PCB.  (Pushed in by feel from the top, contacts facing away, it sits in the slot touching nothing: exactly the silence seen) |
-| 3b | the Fluke 45, black on GND (a J602 even pin), red on **J504 pin 4** (VDD: the card's 4th contact) | 3.3 V |
-| 3c | the board unpowered (both USB-C out), the Fluke on ohms: **J504 pin 3** (CMD) to **R6503**'s pad on that net, and **J504 pin 7** (DAT0) to **R6504**'s (each resistor's other pad is +3V3) | under 1 ohm each: the socket's pins are soldered.  (CLK, J504 pin 5, goes straight to the FPGA's T15 ball with nothing to probe on the way.) |
-| 3d | try another microSD card | |
+* **The card was in properly.**  The photos of 2026-11-16 08:45 show its label out (so its contacts face the board) and
+  its end 2.6-2.7 mm past the long edge of the socket's mouth: the locked position on HRO's drawing of the TF-01A is
+  2.65 mm.  "Not seated" and "upside down" are out for that morning; the card may have been moved since.
+* **The socket is the right way round and its pads carry the right lines**: the drawing's pad order (CD, 8 ... 1, pin 1
+  at the latch side), the footprint, the board file's pads, the photo's nine tails and the card's own pin order agree.
+* **The copper is whole**: each of the six lines runs unbroken from its tail to its FPGA ball; tail 4 reaches the +3V3
+  plane and tail 6 the ground plane; KiCad's DRC has 0 unconnected, and JLCPCB flying-probed the bare board.
+* **The FPGA's side is right**: the six balls are bank 3 at 3.3 V, the bit stream puts the ports on them, and the
+  bytes it sends are the standard ones (CMD0 = 40 00 00 00 00 95, at 390 kHz, after 80 clocks).
 
-Then `python3 bringup/bench.py v1b --only sd` (it doesn't write the card).  Pass: the card answers CMD0/CMD8, its CID
-reads back with a right CRC.  The tutorial's Linux (below) would like the card next: it is free to be overwritten.
+What nothing has proved yet: **the card** (it has never been read by anything), **J504's nine solder joints and its
+eight springs**, and the FPGA's **solder balls** for CLK (T15) and CMD (P12).  The card needs VDD, VSS, CLK and CMD
+all four to say anything in either mode, so one bad joint among tails 3, 4, 5, 6 is enough.  The probe design of
+2026-11-16 was not kept, so its result cannot be checked; and "the FPGA's pins read back what they drive" is the pin
+seen from inside the FPGA: it does not show that a level reached the socket.  Cheapest first:
+
+| step | you do | expect | if not |
+|---|---|---|---|
+| 3a | the card out of J504 (push it in 1 mm and let go: it springs out) and into a card reader on any PC | the PC shows a disk | **the card is dead**: go on with another one |
+| 3b | board A powered from J501 USB PROG, the card still out.  The Fluke 45 on volts, black on the body of an SMA jack or a J602 RAILS GND pin (**not J504's metal shell: it is connected to nothing**), red on **J504 tail 4** (VDD), then **tail 6** (VSS).  The picture numbers the nine tails as the card's pins: tail 9 is the one nearest the printed word "microSD", tail 1 the one at the R6505 end, so tail 4 is the sixth from "microSD" and tail 6 the fourth | 3.3 V, then 0.000 V | tail 4 not at 3.3 V: its joint.  (With the flash's bring-up design running, tails 1, 2, 3, 7, 8 read 3.3 V and tail 5 CLK 0 V) |
+| 3c | board A **unpowered** (both USB-C out), the Fluke on ohms, its probes touched together first for the leads' own reading: (1) tail 6 to an SMA jack's body; (2) tail 4 to the pad of R6503 that is not ringed (+3V3); (3) tail 3 (CMD) to R6503's ringed pad; (4) tail 7 (DAT0) to R6504's ringed pad; (5) tail 2 (DAT3) to R6502's ringed pad; (6) red on tail 4, black on tail 3, then on tail 7, then on tail 5 (CLK).  Press on the top of each tail, where it leaves the socket, not on its solder: a probe on the pad reads a good line whatever the joint | (1)-(5) the leads' reading, within 1 ohm; (6) kilohms or more (the 47 k pull-ups; CLK has none) | higher: that tail's joint.  Under 100 ohm in (6): a solder bridge (the DAT0 track passes between tails 4 and 5, and CMD's via sits 0.2 mm from tail 4's pad) |
+| 3d | the card (or the new one) back into J504: label out, its gold contacts toward the board and going in first, pushed until it clicks and stays | its end stands about 2.6 mm out of the socket, as in the picture | |
+| 3e | `python3 bringup/bench.py v1b --only sd` | the card answers CMD0 and CMD8, its CID reads back with a right CRC | its row now says what DAT0 did and what the pins read at rest: go to 3f |
+| 3f | only if two cards that a PC reads are both silent and 3b, 3c passed: a 10x probe on a free channel of the scope (`bench_claims.py list`; `--ch` is not needed, the step reads nothing from the scope), its ground on an SMA jack's body, its tip HELD on tail 5 (CLK) while `python3 bringup/bench.py step sd_scope` runs (a minute); again on tail 3 (CMD), tail 7 (DAT0) | CLK: bursts of 49 kHz, 0 to 3.3 V.  CMD: high, with low bits in each burst.  DAT0: low bits after each command if the card answers | no CLK or no CMD at the tail: that ball of the FPGA (T15, P12) or its track.  CLK and CMD both there and DAT0 never low with a good card: a spring inside J504 (the socket replaced, hot air) |
+
+The test doesn't write the card.  The tutorial's Linux (below) would like the card next: it is free to be overwritten.
+The socket's drawing is `datasheets/TF-01A_C91145.pdf` (`python3 tools/jlc_datasheet.py C91145` fetches it).
 
 ## 4. Gigabit all the way to the PC (Jason, 2026-11-17)
 

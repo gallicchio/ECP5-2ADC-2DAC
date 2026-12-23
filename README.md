@@ -62,7 +62,7 @@ Two boards were assembled. One has been powered, on 2026-11-16 and 17.
 | Gigabit Ethernet | **works** | both ADCs at 25 MS/s into GNU Radio: 858 Mbit/s, no packet lost |
 | RISC-V Linux | **boots** | LiteX with a VexRiscv core at 50 MHz, Linux 6.12, loaded over the network |
 | Second USB-C, the FPGA's own | does not work | cause not found |
-| microSD | does not answer | not diagnosed |
+| microSD | does not answer | the design checked out on paper (2026-12-23); the card, the socket's solder and its contacts are still to be measured |
 | Pmod sockets | wrong | mirrored against the Pmod standard |
 | HDMI, LED driver, photodiode receiver | not tested yet | |
 | The second assembled board | not powered yet | |

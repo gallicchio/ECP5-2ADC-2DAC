@@ -4,10 +4,17 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-11-19 10:03, by Claude (Prompt 213).  The project lives in its own repository,
+Updated: **2026-12-23 15:40, by Claude (Prompt 216).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Where we are: board A alone, visit 3 (Prompt 174's three tests) done but for one fault.  (1) LEDs and the RGB LED: pass (REVB 30: blue dim, green bright).  (2) The noise source and the correlation: pass; with the measured gain (x100 / x1 = 100.86) T = 487 +- 189 K, room temperature within 1 sigma (the tutorial's 1.22; REVB 31 the shared floor).  (3) The light path: the receiver passes (a flashlight); D201 is mounted backwards (REVB 33, Jason reworks it later) and the LED driver does not sink current (REVB 34): the probe of `figs/revb34_driver_probe.png` is ready (DAC 1 asks 20 mA) whenever Jason has time.  Jumpers: JP101 TERM in, JP102 SMA, SW101 all off, JP1203 PD, JP202 ALT, all four GAIN shunts in (x1), JP2009 EXT with a test LED on J210 LED EXT.  One SMA cable, J204 DAC 1 OUT -> J101 ADC A IN.**  The README shows board A at work (2026-11-18 11:30, `photos/20261118_113014.jpg`).  Earlier, board A and the Icepi Zero DK0GFLAW each swept the same
+**Where we are (2026-12-23): board A is off the bench PC (bell saw no FT2232H at 15:19 and 15:38; the bench is working for
+GPSDO-PYNQ-Z2), so nothing below has been checked since 2026-11-19.  The microSD question was gone through on paper
+(Prompt 216): no fault in the footprint, the copper, the FPGA pins, the gateware or the test, and the photos of
+2026-11-16 show the card locked in the right way up.  What is left can only be measured: the card itself, J504
+microSD's solder joints and springs, the FPGA's balls for CLK and CMD.  CONFIGS 3 is rewritten for that (ten minutes,
+[`figs/microsd_tails.png`](figs/microsd_tails.png)); REVB 36 has what rev B should change.**
+
+**Where board A stood on 2026-11-19, not re-checked: board A alone, visit 3 (Prompt 174's three tests) done but for one fault.  (1) LEDs and the RGB LED: pass (REVB 30: blue dim, green bright).  (2) The noise source and the correlation: pass; with the measured gain (x100 / x1 = 100.86) T = 487 +- 189 K, room temperature within 1 sigma (the tutorial's 1.22; REVB 31 the shared floor).  (3) The light path: the receiver passes (a flashlight); D201 is mounted backwards (REVB 33, Jason reworks it later) and the LED driver does not sink current (REVB 34): the probe of `figs/revb34_driver_probe.png` is ready (DAC 1 asks 20 mA) whenever Jason has time.  Jumpers: JP101 TERM in, JP102 SMA, SW101 all off, JP1203 PD, JP202 ALT, all four GAIN shunts in (x1), JP2009 EXT with a test LED on J210 LED EXT.  One SMA cable, J204 DAC 1 OUT -> J101 ADC A IN.**  The README shows board A at work (2026-11-18 11:30, `photos/20261118_113014.jpg`).  Earlier, board A and the Icepi Zero DK0GFLAW each swept the same
 AMOD-P tile on their own AMOD-P board at the same time (`amodp/README.md`).  p0 (the through, the calibration), p1-p3
 and **p4 with both switches off** are measured on both and make sense (BRINGUP_LOG).  Board A's p4 (2026-11-18 08:39,
 after a fresh load of lockin2; yesterday's failure was the lock-in bitstream, not the cables): peak -1.8 dB at 1.075
@@ -26,8 +33,12 @@ three-cornered hat are in the log (15:17-15:24).
 
 ## Now
 
+**As of 2026-11-19, except the first row.**  On 2026-12-23 board A was not on bell's USB; whether it is still cabled and
+jumpered as below is not known: look before believing a row.
+
 | | |
 |---|---|
+| **2026-12-23** | board A not attached to bell (`lsusb` 15:19, 15:38: no FT2232H).  The bench's supplies, generators and scope are claimed by GPSDO-PYNQ-Z2; this project's Fluke45 claim of 2026-11-17 14:18:05 is still listed ("J602 RAILS +1V1"): CONFIGS 3 wants the Fluke, so it was left.  This session switched nothing on and touched no instrument. |
 | **Board on the bench** | **A**, reworked: FB6241 gone, a wire from R6222's +3V3 end to its left pad (VPHY 3.3 V); USB PROG through the D+/D- swapped cable.  Board B still in the bag. |
 | **Powered?** | **yes, from USB PROG** (+1V1 1.1041 V at 2026-11-19 08:43:10).  The E3646A is **not connected** to the board. |
 | **Cabled to the board** | J204 (DAC 1 OUT) -> SMA -> J101 (ADC A IN) (the gain check, 2026-11-18 16:00); the AMOD-P boards are off both boards (paused, Prompt 174).  JP101 TERM in.  An LED on J210 LED EXT (anode pin 1 +5V, cathode pin 2), JP2009 on EXT.  J401 (ETHERNET); both USB-C; the Fluke on J602 (RAILS) +1V1, black on GND.  The scope's CH4 went to another project (2026-11-18 16:1x); whether a U.FL pigtail is still on J108 TAP B is not known to the session. |
@@ -61,6 +72,19 @@ JP102 and JP202 on SMA, JP1203 on PD, the four GAIN shunts in (JP103, JP104, JP2
 
 ## The next thing Jason does
 
+**The microSD card, CONFIGS 3 (ten minutes, the first step needs no board):**
+
+1. The card out of J504 microSD (push it in a millimetre and let go) and into a card reader on any PC: does the PC
+   show a disk?  If not, the card is dead and another one goes in.
+2. Board A back on bell by J501 USB PROG.  The Fluke on volts, black on an SMA jack's body, red on J504's tail 4 (VDD):
+   3.3 V; then tail 6 (VSS): 0 V.  The picture [`figs/microsd_tails.png`](figs/microsd_tails.png) numbers the nine
+   tails: tail 9 is the one nearest the printed word "microSD", so tail 4 is the sixth from that end.
+3. The card (or a new one) back in, label out, until it clicks; then the session runs
+   `python3 bringup/bench.py v1b --only sd`.  Its row now says how many CMD0 went out, what DAT0 did and what the pins
+   read at rest.
+4. Still silent with a card a PC reads: CONFIGS 3c (ohms, the board unpowered) and 3f (`bench.py step sd_scope` with
+   a scope probe on tails 5, 3 and 7).
+
 **When there is time, the REVB 34 probe** (nothing to move first): the Fluke's black lead stays on J602 RAILS GND, the
 red one on a probe tip, at the five points of `figs/revb34_driver_probe.png`, the five readings typed into the chat.
 If the driver works: 1 R2509's lower pad 0.20 V; 2 R2508's upper pad (U202 pin 7) about 0.95 V; 3 R2508's lower pad
@@ -83,7 +107,7 @@ If the driver works: 1 R2509's lower pad 0.20 V; 2 R2508's upper pad (U202 pin 7
 * The crystal (p8) takes about a minute and a half (a search in 50 Hz steps, then 5 Hz steps); p10 (the clipper) and
   p12 (LEDs) want amplitude sweeps rather than frequency sweeps: to be written when we get there; p13 the loopstick.
 
-Then, still open: test 4 (the hour-long soak, Jason sets it up); CONFIGS 3 (a microSD card), 2 (the Fluke on USB USER,
+Then, still open: test 4 (the hour-long soak, Jason sets it up); CONFIGS 3 (the microSD card, above), 2 (the Fluke on USB USER,
 REVB 20), 5 (a monitor on mini-HDMI), 6 (board B); the cable tests 5-7 of Response 146's list; the AMOD-A board.
 
 ## The visits

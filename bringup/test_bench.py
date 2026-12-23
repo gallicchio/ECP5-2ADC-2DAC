@@ -346,7 +346,7 @@ def long_commands():
          ["the two DAC cables are crossed: accepted", "DAC 2 -> ADC A: slope", "DAC 1 -> ADC B: slope", "0 FAIL"], []),
         # ... no cable on ADC A IN, no card, no CLK cable: said in words, their tests skipped, the rest run
         ("v1b_missing", SIM + fault(3, "no_sma_a,no_card,no_clk_cable") + ["v1b", "--only", "sd,clkloop,dc_transfer,fullscale"], 0,
-         ["no DAC reaches ADC A IN: is the SMA cable from DAC 1 OUT on", "push a microSD card into the socket", "is the SMA cable from CLK OUT to CLK IN on",
+         ["no DAC reaches ADC A IN: is the SMA cable from DAC 1 OUT on", "a card pushed into J504 on the back", "DAT0 high throughout; at rest every line high", "is the SMA cable from CLK OUT to CLK IN on",
           "no microSD card (verify)", "no cable from CLK OUT to CLK IN (verify)", "DAC 2 -> ADC B: slope", "3 FAIL"], []),
         # ... a GAIN shunt left out on A, the TERM shunt out on B: neither channel is tested at the wrong level
         ("v1b_jumpers", SIM + fault(4, "gain_a_x10,term_b_open,no_usb,no_link") + ["v1b", "--only", "dc_transfer,usb,eth_wire"], 0,
@@ -370,6 +370,7 @@ def long_commands():
           "scope CH3 does not see CLK OUT (verify)", "SDG1032X CH1 -> ADC A: 1.000 Vpp reads"], []),
         # visit 3: every step with the bench as the step expects ...
         ("step_leds", SIM + board + ["step", "leds"], 0, ["needs eyes"], []),
+        ("step_sd_scope", SIM + board + ["step", "sd_scope"], 0, ["CMD0 sent 3 times at 49 kHz", "needs eyes on the scope"], []),
         ("step_buttons", SIM + board + ["step", "buttons", "--seconds", "3"], 0, ["2 pass, 0 FAIL"], []),
         ("step_prog", SIM + board + ["step", "prog"], 0, ["skipped in simulation"], []),
         ("step_gain_x10", SIM + board + ["step", "gain_x10"], 0, ["gain x10.0", "2 pass, 0 FAIL"], []),

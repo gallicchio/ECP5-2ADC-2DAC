@@ -391,8 +391,8 @@ def verify_v1b(b):
     # (3) a card
     sd = bd.sd_check(read_block=False)
     f.card = bool(sd.get("card"))
-    rows.append(row("verify", "microSD socket", "a card answers" if f.card else "no card answers (CMD0 got no reply)", "a card", "pass" if f.card else "FAIL",
-                    "" if f.card else "push a microSD card into the socket on the back until it clicks.  The sd test is skipped; after: `bench.py v1b --only sd`"))
+    rows.append(row("verify", "microSD socket", "a card answers" if f.card else "no card answers (%s)" % sd_silence(sd), "a card", "pass" if f.card else "FAIL",
+                    "" if f.card else "a card pushed into J504 on the back until it clicks, label out?  Then bringup/CONFIGS.md section 3.  The sd test is skipped; after: `bench.py v1b --only sd`"))
 
     # (4) USB USER on a host
     usb = bd.usb_attach("fs", seconds=1.5)
@@ -819,12 +819,26 @@ def test_eth_wire(b):
     return rows
 
 
+def sd_silence(r):
+    """What a card that did not answer left behind, in one phrase for the row: how many CMD0 were tried, what DAT0
+    gave back (all ff is a line that never left its pull-up), and the socket's pins at rest."""
+    seen = r.get("cmd0_seen", "")
+    quiet = seen and set(seen) == {"f"}
+    return "CMD0 %d times, DAT0 %s; at rest %s" % (r.get("cmd0_tries", 1), "high throughout" if quiet else "gave " + seen, sd_rest(r.get("pins_idle", {})))
+
+
+def sd_rest(pins):
+    """The socket's lines at rest (ecp5bu.sd_pins) in words: with their pull-ups every one reads high, card or no card."""
+    low = [k.upper() for k in ("cmd", "dat0", "dat1", "dat2", "dat3") if k in pins and not pins[k]]
+    return "every line high" if not low else "LOW: " + ", ".join(low)
+
+
 def test_sd(b):
     """the microSD socket: the card initialised in SPI mode, its identity and block 0 read with their CRCs"""
     r = b.bd.sd_check()
     if not r.get("card"):
-        return [row("sd", "the card", "no answer to CMD0 (the pins idle at %s)" % r["pins_idle"], "a card that answers", "FAIL",
-                    "push the card in until it clicks; with a card in: CLK, CMD, DAT0 and DAT3 at the socket")]
+        return [row("sd", "the card", "no answer (%s)" % sd_silence(r), "a card that answers", "FAIL",
+                    "bringup/CONFIGS.md section 3 (figs/microsd_tails.png): the card in a PC's reader, 3.3 V on J504's tail 4, another card")]
     rows = [row("sd", "initialisation", ("ready after %d ACMD41" % r["acmd41_tries"]) if r.get("ready") else "never left idle", "ready", "pass" if r.get("ready") else "FAIL",
                 "" if r.get("ready") else "the card answers but does not initialise: another card first")]
     if not r.get("ready"):
