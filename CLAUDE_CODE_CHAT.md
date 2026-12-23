@@ -6704,3 +6704,14 @@ Strip the metadata. Then commit everything in here so that I can push. I may or 
   (visit 3 done but for REVB 34; the probe ready whenever Jason has time; DAC 1 left asking 20 mA, harmless while the
   driver does not sink); REVB 34 points to the probe figure.  Committed with the README photo, the figure and
   `make_figs.py`'s `zoom()`.
+
+## Prompt 214 2026-12-22 (after 16:15; asked in the ai-pcb-design session)
+
+For ECP5-2ADC-2DAC, make sure this fix is in the notes for revB. [...] Add a note to CLAUDE.md in OpticsPCBs and
+ECP5-2ADC-2DAC, and AGENTS.md in GPiBridge. [...] Commit and push these other repos.
+
+## Response 214 2026-12-22 16:39 - 2026-12-22 16:40 Claude Opus 5.6
+
+* REVB 35: the six edge SMAs' CPL correction in `mfg/jlc_rotation.py` is 0 and must go back to +90 before the next CPL is
+  made.  Rev A was ordered at +90 and is right.  The table itself is not changed yet.
+* `CLAUDE_PCB.md` became the public repository ai-pcb-design: `CLAUDE.md` and the README say so.

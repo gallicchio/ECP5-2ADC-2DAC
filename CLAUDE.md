@@ -16,8 +16,10 @@ it is written into one of them.**
   **every prompt and response in `CLAUDE_CODE_CHAT.md`** (`## Prompt N date time`, the prompt as typed; `## Response N
   start - end model`, what was done and found; prompts that arrive mid-turn quoted inside the response).
 * Every chat message that asks Jason to do something **opens with STATUS.md's "where we are" lines**.
-* Lessons for the PCB rules themselves go in `CLAUDE_PCB.md`, the lessons file shared by Jason's board projects (in the
-  OpticsPCBs repository on the bench PC; `DESIGN_REVIEW_PROMPT2.md` §4 restates the rules that apply here).
+* The PCB rules shared by Jason's boards are in [ai-pcb-design](https://github.com/gallicchio/ai-pcb-design): start at its
+  `AGENTS.md`, and add new lessons there as its `MAINTAINING.md` says (it is public).  It replaced `CLAUDE_PCB.md` on
+  2026-12-22; its `LEGACY.md` says where each section cited here went.  (`DESIGN_REVIEW_PROMPT2.md` §4 restates the rules
+  that applied to rev A.)
 
 ## Telling Jason what to do
 
