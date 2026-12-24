@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, "tools")); sys.path.insert(0, os.path.join(ROOT, "pcb")); sys.path.insert(0, os.path.join(ROOT, "gen"))
 import jlc_rotation, jlc_api, netmap, fplib
+import check_order_notes as ORDER
 
 NAME = "ECP5-2ADC-2DAC"
 PCB = os.path.join(ROOT, NAME + ".kicad_pcb")
@@ -59,6 +60,8 @@ SHIPPING = (31.23, "DHL Express (DDP), 2-4 business days, 0.47 kg: JLCPCB's esti
 
 # JLCPCB's order form, field by field IN THE FORM'S OWN ORDER (Jason, 2026-10-09: the notes he uploads from must read down
 # the form, so nothing is missed or mis-set on the many re-uploads).  A value in <angle brackets> is computed in jlc_form().
+# tools/check_order_notes.py holds the form's order and stops a release whose notes leave it (Jason, 2026-12-24); it is a
+# copy of ai-pcb-design's tools/order_form/check_order_notes.py: when the form changes, FORM changes there first.
 # (section, field, value, why)
 JLC_PCB_FORM = [
     ("", "Base Material", "FR-4", ""),
@@ -77,9 +80,11 @@ JLC_PCB_FORM = [
     ("High-spec Options", "Outer Copper Weight", "1 oz", "the stack-up's"),
     ("High-spec Options", "Inner Copper Weight", "0.5 oz", "the stack-up's"),
     ("High-spec Options", "Specify Layer Sequence", "No", "the Gerber names and the job file give the order"),
-    ("High-spec Options", "Specify Stackup", "Yes: <stackup>", "the 50 ohm SMA feeds (<rfw> mm) and the 100 ohm MDI pairs are drawn for its 0.2104 mm of 7628 under each outer layer; if it is not offered, STOP and ask.  It is a 'special stackup': Standard PCBA only, as ordered"),
+    ("High-spec Options", "Specify Stackup", "Yes", "it opens Layer Stackup, the next line"),
+    ("High-spec Options", "Layer Stackup", "<stackup>", "this name exactly: the list also has -7628A, -7628B and -7628D.  The 50 ohm SMA feeds (<rfw> mm) and the 100 ohm MDI pairs are drawn for its 0.2104 mm of 7628 under each outer layer; if it is not offered, STOP and ask.  It is a 'special stackup': Standard PCBA only, as ordered"),
     ("High-spec Options", "  then its Reminder dialog", "Yes", "it says 'The actual thickness of this stackup is 1.5544mm (tolerance +-10%), not 1.6mm ... Do you still want to select this stackup?'  YES: nothing clamps the board's edge (every connector is through-hole or top-mount), the extrusion's slots take a thinner board, and the impedances depend on the 0.2104 mm under the outer layers, not on the total.  Then Confirm"),
     ("High-spec Options", "Impedance Control", "No requirement", "appears once a stack-up is chosen.  +-10% obliges an impedance table in the zip, or the order waits on an engineering question; without it JLCPCB still holds line width and spacing to +-20%, and the dielectric is the stack-up's.  The lines drawn to an impedance are short against their edges (each SMA feed 8 mm, each Ethernet MDI line about 20 mm), and the 70 mm HDMI pairs (0.1-0.127 mm) were not drawn to one"),
+    ("High-spec Options", "Impedance Test Report", "No", "the form of 2026-10-09 did not show it for this board; if it does, No"),
     ("High-spec Options", "Via Covering", "Epoxy Filled & Capped", "via-in-pad under the BGA and the back-side decoupling on ball vias"),
     ("High-spec Options", "Min via hole size/diameter", "<minvia>", "the board's smallest via is <smallvia>.  The form then says it selects '4-Wire Kelvin Test' and 'FR4 Tg155' itself: leave both ($38.14 for the vias, $17.89 for the test)"),
     ("High-spec Options", "Board Outline Tolerance", "+-0.2mm (Regular)", "the extrusion's slots take it"),
@@ -94,6 +99,7 @@ JLC_PCB_FORM = [
     ("High-spec Options", "UL Marking", "No", ""),
     ("High-spec Options", "Backdrill", "No", ""),
     ("High-spec Options", "Humidity Indicator Card", "No", ""),
+    ("High-spec Options", "PCB Remark", "none", "leave the box empty.  A remark is one line in double quotes, 200 characters at most: the box cuts the rest off"),
 ]
 JLC_PCBA_FORM = [
     ("PCB Assembly", "PCB Assembly", "On", ""),
@@ -109,8 +115,8 @@ JLC_PCBA_FORM = [
     ("Advanced Options", "Photo Confirmation", "No", ""),
     ("Advanced Options", "Board Cleaning", "No", ""),
     ("Advanced Options", "Conformal Coating", "No", ""),
-    ("Advanced Options", "Special stencil", "No", ""),
     ("Advanced Options", "Packaging", "Antistatic bubble film", "the default"),
+    ("Advanced Options", "Special stencil", "No", ""),
     ("Advanced Options", "Depanel boards & edge rail before delivery", "Yes", "about $2: the boards come without JLCPCB's rails"),
     ("Advanced Options", "Solder Paste", "High temp.", "the default, lead-free"),
     ("Advanced Options", "Flying Probe Test", "No", "the bare boards are already flying-probe tested"),
@@ -118,8 +124,8 @@ JLC_PCBA_FORM = [
     ("Advanced Options", "Function test", "No", ""),
     ("Advanced Options", "Assembly remark", "No", ""),
     ("Stencil", "Stencil", "Off", "the assembly makes its own"),
-    ("Files", "BOM", "<name>_bom.csv", ""),
-    ("Files", "CPL", "<name>_cpl_jlcpcb_upload.csv", "not the _kicad_native one"),
+    ("Next page: Bill of Materials", "BOM", "<name>_bom.csv", ""),
+    ("Next page: Bill of Materials", "CPL", "<name>_cpl_jlcpcb_upload.csv", "not the _kicad_native one"),
 ]
 sys.path.insert(0, os.path.join(ROOT, "gen"))
 import parts as PARTS
@@ -414,11 +420,11 @@ JLC_DEFAULTS = {
     "Layers": "2", "PCB Qty": "5", "Product Type": "Industrial/Consumer electronics", "Different Design": "1",
     "Delivery Format": "Single PCB", "PCB Thickness": "1.6mm", "PCB Color": "Green", "Silkscreen": "White",
     "Material Type": "FR4 TG135", "Surface Finish": "OSP", "Gold Thickness": "1 U\"", "Outer Copper Weight": "1 oz",
-    "Inner Copper Weight": "0.5 oz", "Specify Layer Sequence": "No", "Specify Stackup": "No", "Impedance Control": "No requirement",
+    "Inner Copper Weight": "0.5 oz", "Specify Layer Sequence": "No", "Specify Stackup": "No", "Layer Stackup": "No requirement", "Impedance Control": "No requirement", "Impedance Test Report": "No",
     "Via Covering": "Epoxy Filled & Capped", "Min via hole size/diameter": "0.3mm/(0.4/0.45mm)",
     "Board Outline Tolerance": "+-0.2mm (Regular)", "Confirm Production file": "No", "Mark on PCB": "Remove Mark",
     "Electrical Test": "Flying Probe Fully Test", "Gold Fingers": "No", "Castellated Holes": "No", "Press-Fit Hole": "No",
-    "Edge Plating": "No", "Blind Slots": "No", "UL Marking": "No", "Backdrill": "No", "Humidity Indicator Card": "No",
+    "Edge Plating": "No", "Blind Slots": "No", "UL Marking": "No", "Backdrill": "No", "Humidity Indicator Card": "No", "PCB Remark": "none",
     "PCB Assembly": "Off", "PCBA Type": "Economic", "Assembly Side": "Top Side", "PCBA Qty": "5",
     "Edge Rails/Fiducials": "Added by JLCPCB", "Confirm Parts Placement": "No", "Stencil Storage": "No", "Fixture Storage": "No",
     "Parts Selection": "By Customer (Self-Service)", "Bake Components": "No", "Photo Confirmation": "No",
@@ -448,7 +454,7 @@ def jlc_form(m, boards, rows, rf_w):
         for k, v in subs.items():
             s = s.replace(k, v)
         return s
-    out = ["JLCPCB ORDER FORM -- set it top to bottom; the fields are in the form's own order (as of 2026-10-09).",
+    out = ["JLCPCB ORDER FORM -- set it top to bottom; the fields are in the form's own order (as of %s; its defaults as of 2026-10-09)." % ORDER.FORM_DATE,
            "A line marked >> is NOT JLCPCB's default: change it, and do not leave the default named on its right.", ""]
     n_change = 0
     for title, form in (("PCB", JLC_PCB_FORM), ("PCBA", JLC_PCBA_FORM)):
@@ -507,6 +513,16 @@ def gates():
             raise SystemExit("FAILED: DRC has %d error(s) and %d unconnected item(s)" % (len(errs), len(unc)))
     conv, fpname = jlc_rotation.verify_bottom_convention(PCB)
     return n_fill, conv, fpname
+
+
+def order_form_gate(text):
+    """The notes against JLCPCB's order form, line by line, with remarks of 200 characters at most: a fault stops the release
+    (Jason, 2026-12-24).  This table has every field, so one the check only notes as absent is a fault here too."""
+    faults, absent = ORDER.check(text)
+    if ORDER.self_test():
+        faults.append("tools/check_order_notes.py misses faults planted in a good file (--self-test)")
+    if faults or absent:
+        raise SystemExit("FAILED: FABRICATION_NOTES.txt against JLCPCB's order form of %s:\n  %s" % (ORDER.FORM_DATE, "\n  ".join(faults + absent)))
 
 
 def code_value_check(smt, refresh=False):
@@ -679,6 +695,7 @@ def main(argv):
     if thin:
         notes.append("")
         notes.append("THIN STOCK (fewer than 10x what %d boards need): %s" % (boards, "; ".join("%s %s stock %d need %d" % t for t in thin)))
+    order_form_gate("\n".join(notes) + "\n")
     open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write("\n".join(notes) + "\n")
     print("\n".join(notes))
     print("release in", OUT)

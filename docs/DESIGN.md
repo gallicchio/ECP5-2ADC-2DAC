@@ -87,6 +87,10 @@ the board measure itself.  Everything is simulated in iverilog (`make sim`, `mak
   codes typed wrong -- the DAC's 24.9 Ω loads were a 470 kΩ, the -4.4 V pump's 1.3 MΩ a 27 kΩ (a -1.3 V rail),
   the PHY's 2.49 kΩ RSET a 270 kΩ, the USB port's 27 Ω a 240 Ω, the 2.2 pF feedback capacitors a 1206
   resistor -- and every other check was green, because a code is only a name.
+* The release refuses to finish if `FABRICATION_NOTES.txt` does not follow JLCPCB's order form line by line, or if a remark
+  is not one line of at most 200 characters (Jason, 2026-12-24, at the form).  `tools/check_order_notes.py` is a copy of
+  ai-pcb-design's `tools/order_form/check_order_notes.py`: when the form changes, `FORM` changes there first.  The form's
+  fields and this board's values are `make_fab.JLC_PCB_FORM` and `JLC_PCBA_FORM`.
 * The build fails if any track on the six SMA feed nets is not `RF_W` (0.35 mm, the 50 Ω width): the cloud
   review found builds 1-25 had routed them at 0.15 mm because the first routing pass never consulted the RF set.
 * `python3 mfg/footprint_check.py` fetches EasyEDA's land pattern for every ordered code and lays it over the
@@ -273,7 +277,9 @@ Jason's upload of build 33 showed two faults in the preview, and both were the r
 * **D201, the 2835 LED, as read in JLCPCB's viewer** (Jason's screenshots, 2026-10-08): +180, and its CPL point 0.60 mm
   along its axis.  Our footprint is JLCPCB's own drawing, yet their viewer draws this part a half turn from it, about
   its body's centre, 0.30 mm from the drawing's origin, so every pad lands twice that away
-  (`jlc_rotation.VIEWER_HALF_TURN`; `make_fab.py` computes the move from the drawing).
+  (`jlc_rotation.VIEWER_HALF_TURN`; `make_fab.py` computes the move from the drawing).  **Out of date since JLCPCB replaced
+  that drawing (seen 2026-12-24): pin 1 is now on the small pad, and a release made today moves the point by -0.45 mm.  Our
+  footprint has the polarity wrong (REVB 33): settle the part before the next order, then read it in the viewer again.**
 * **`mfg/preview_check.py` computes the preview**: JLCPCB's own land drawing of every top-side part, placed where the
   upload CPL says and turned as it says, against the board's pads and courtyards.  Build 34's CPL: all 347 top-side
   placements land on their pads with their bodies the right way.  Build 33's: the six SMAs and both Pmod sockets
