@@ -4,7 +4,7 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-23 16:16, by Claude (Prompt 216).  The project lives in its own repository,
+Updated: **2026-12-23 16:34, by Claude (Prompt 216).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
 **Where we are (2026-12-23): board A is off the bench PC (bell saw no FT2232H at 15:19 and 15:38; the bench is working for
@@ -39,6 +39,7 @@ jumpered as below is not known: look before believing a row.
 | | |
 |---|---|
 | **2026-12-23** | board A not attached to bell (`lsusb` 15:19, 15:38: no FT2232H).  The bench's supplies, generators and scope are claimed by GPSDO-PYNQ-Z2; this project's Fluke45 claim of 2026-11-17 14:18:05 is still listed ("J602 RAILS +1V1"): CONFIGS 3 wants the Fluke, so it was left.  This session switched nothing on and touched no instrument. |
+| **What the session left running** (2026-12-23) | nothing: its simulations have ended.  `bringup/test_bench.py` has one failing case that today did not touch, `v2_sdg_swapped` (the word "adc_abs" in a verify row's hint): Jason to say whether the test or the hint is wrong. |
 | **Board on the bench** | **A**, reworked: FB6241 gone, a wire from R6222's +3V3 end to its left pad (VPHY 3.3 V); USB PROG through the D+/D- swapped cable.  Board B still in the bag. |
 | **Powered?** | **yes, from USB PROG** (+1V1 1.1041 V at 2026-11-19 08:43:10).  The E3646A is **not connected** to the board. |
 | **Cabled to the board** | J204 (DAC 1 OUT) -> SMA -> J101 (ADC A IN) (the gain check, 2026-11-18 16:00); the AMOD-P boards are off both boards (paused, Prompt 174).  JP101 TERM in.  An LED on J210 LED EXT (anode pin 1 +5V, cathode pin 2), JP2009 on EXT.  J401 (ETHERNET); both USB-C; the Fluke on J602 (RAILS) +1V1, black on GND.  The scope's CH4 went to another project (2026-11-18 16:1x); whether a U.FL pigtail is still on J108 TAP B is not known to the session. |

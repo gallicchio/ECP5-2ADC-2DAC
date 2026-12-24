@@ -6735,7 +6735,7 @@ could be causing the problem.
 
 (mid-turn, 15:07:) Record this as a prompt in CLAUDE_CODE_CHAT.md and your response there too.
 
-## Response 216 2026-12-23 15:07 - 15:44 Claude Fable 5.2
+## Response 216 2026-12-23 15:07 - 16:34 Claude Fable 5.2
 
 **No fault found in the design, and nothing could be measured: board A was not attached to bell** (`lsusb` at 15:19 and
 15:38 shows no FT2232H; the bench is working for GPSDO-PYNQ-Z2).  This session switched nothing on and touched no
@@ -6798,3 +6798,14 @@ Written and changed:
 * `tools/jlc_datasheet.py` follows LCSC's redirect when JLCPCB has no file id (it was how C91145's drawing was had).
 * REVB 36; BRINGUP_LOG row 2026-12-23; PIN_AUDIT's microSD row; the README's status row; STATUS rewritten (the board
   off the bench, the microSD steps first under "the next thing Jason does").
+
+Tests run, all against simulations (no board): `bench.py --sim v1b --only sd` with a card (10 pass, 0 FAIL) and with
+`--sim-fault no_card` (the new wording); `bench.py --sim step sd_scope`; `test_bench.py --quick` (167 checks, 0
+failed); `sdprobe.py --sim` (10 worlds, 0 failed); `./build.sh sdprobe` (timing met).  The whole `test_bench.py`
+(15:43-16:33, the PC under a load of 40): 201 cases ok, among them the new `step_sd_scope` and the reworded
+`v1b_missing`; **one FAIL, `v2_sdg_swapped`**: its output must not hold the word "adc_abs" and the verify row's hint
+names `--only adc_abs,...`; it runs `visit2.py` and `simbench.py`, which today's commits did not touch, and it has
+nothing of the microSD in it: left as found, for Jason to say.  The last case, the whole simulated visit 1B, was cut
+off by this session's own 50-minute limit at 65 pass, 0 FAIL, its `sd` rows passed.
+
+Commits (local, not pushed): 563f8ae (the review and its records), bd54cce (`sdprobe`), and this entry's.
