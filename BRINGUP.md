@@ -389,6 +389,9 @@ termination, DC coupled, centred on 0 V; code 8192 is 0 V, 16383 is +2 V (+1 V i
     single edge.  Expected: a 3.3 V edge with ringing under 10 % and no glitch.  Save the shot.  Ringing over 20 %: a
     stitching capacitor on the rev B list (`REVB.md`), and for now the lower rate (25 MS/s) which has the same edge.
 
+    **Rev A, both boards: D201 cannot light (REVB 33: its footprint has the polarity backwards; do not turn it round).  For
+    5.4 and 6.7 put a red LED on J210 LED EXT (anode pin 1 +5V, cathode pin 2), JP2009 on EXT, aimed at D103.**
+
 5.4 **The LED driver**: JP2009 to the on-board LED; `bench.py board dac 1 dc 8192`: the DAC 1 IOUTA node at 0.24 V makes
     24 mA through D201 (10 ohm sense: I = VA1 / 10 ohm, 0 to 48 mA): the red LED lit; `dac 1 dc 0` off; `dac 1 dc 16383`
     bright (48 mA; the XL-2835SURC is rated 60).  A 1 kHz sine on DAC 1 (`dac 1 sine 1e3`) flickers it.  Back to code 0
@@ -449,7 +452,7 @@ second; the running statistics (min, max, mean over 65536 samples) read in milli
     80 dB and the OPA2810's distortion say 70 is possible).  Then 100 kHz and 10 MHz.  Save the captures (`bringup/data`).
     *Pass:* amplitude and SFDR > 60 dB at 1 MHz.
 
-6.7 **First light**: the optical path.  JP2009 to the on-board LED, JP1203 to PHOTODIODE, JP202 (channel B's SRC) to ALT:
+6.7 **First light** (rev A: with an LED on J210, see 5.4): the optical path.  JP2009 to the on-board LED, JP1203 to PHOTODIODE, JP202 (channel B's SRC) to ALT:
     the photodiode receiver (U105, the transimpedance stage, TAP TIA on J109) feeds channel B.  `bench.py board dac 1
     dc 12288` (36 mA in D201): channel B's mean rises from the dark level; `dac 1 sine 1e3` with offset 8192 (a 1 kHz
     modulated LED): a 1 kHz sine on channel B's capture (decimate: `adc_config(decim=99)` gives 250 kS/s for 32 ms of

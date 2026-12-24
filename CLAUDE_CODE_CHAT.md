@@ -6948,3 +6948,50 @@ again, except `step_tap_n4v2`: they do not use what changed.
 go on to other gateware.  The bench steps are unchanged.
 
 Commits (local, not pushed): c59a67a (the fix, the simulation, the cases), then this record.
+
+## Prompt 219 2026-12-24 15:15 (relayed by the RabbitEars / wireless-white-rabbit session on bell, not typed here)
+
+Jason asks every board's agent to enforce a new pass criterion on FABRICATION_NOTES.txt before a release;
+ECP5-2ADC-2DAC's is close, with 3 faults. It matters for your next order, not for boards already made.
+His words today, at JLCPCB's order form: "The FABRICATION_NOTES.txt file needs to be in the same order as the JLCPCB web
+site. ... If it goes line by line, saying what should be selected, I'm less likely to mess it up. ... The Remark can only
+be 200 characters. Make both of these pass criteria. Tell the other agents to enforce this."
+The check: ai-pcb-design's tools/order_form/check_order_notes.py (commit 5697dc7; README beside it; the rule is in
+guide/manufacturing/fab-package-and-order.md under "Order form options"). Copy it into your tools/, call check() from your
+release script, and stop the release on any fault.
+Your 3 faults: Packaging stands after Special stencil (the form has it before); Layer Stackup needs its own line; there is
+no line PCB Remark (write none if the box stays empty).
+
+## Response 219 2026-12-24 15:15 - 15:25 Claude Opus 5.6
+
+(The time of the prompt is that of the session's first command after it.)
+
+**1. The criterion is in force.**  `tools/check_order_notes.py` is the shared check, byte for byte; `mfg/make_fab.py` calls it
+before it writes `FABRICATION_NOTES.txt` and stops on any fault, on a field that is absent, and if the check's own self-test
+fails.  The form table has Layer Stackup on its own line (JLC06161H-7628, with its look-alikes named), Impedance Test Report,
+PCB Remark (none), and Packaging before Special stencil.  Tried by running the whole release script into a scratch folder:
+the good notes pass; each of the three faults, a remark of 201 characters and a missing Impedance Test Report stop it and no
+notes are written.  The BOM and KiCad's own CPL come out identical to rev A's.
+
+**2. `mfg/release/` was not made again**: it is rev A as ordered on 2026-10-09, and its notes still have the three faults.  Any
+new order needs a new release.  On bell that needs `KICAD_APPIMAGE` set: the scripts look for KiCad 10.0.6, and 10.0.7 is
+what is installed (the trial used it).
+
+**3. Found on the way: D201 was not mounted backwards; our footprint has its polarity backwards (REVB 33 rewritten).**  The trial
+moved D201's placement point by a millimetre because JLCPCB has replaced its drawing of the LED: pin 1 is now on the small
+pad.  Board A's photo as delivered shows the LED's large half on our large pad, as drawn; on 2026-11-18 the meter found the
+anode on that pad.  So the large pad is the anode, and our footprint, copied from JLCPCB's old drawing, calls it the cathode.
+**The planned rework (turn the part round) is withdrawn: in place, its large pad would bridge the K and +5V lands by 0.56 mm.**
+Board B must have the same fault.  For the light path: an LED on J210 LED EXT, JP2009 on EXT.  Not settled by this: REVB 34,
+the driver.  Rev A's CPL, laid over JLCPCB's drawing of today, puts D201 about 1 mm off.
+
+**A mistake of this session's, and its cost.**  The first trial ran six copies of the release script side by side.  They share
+`mfg/jlc_footprint_cache.json`, whose drawings had passed their 30 days, so each fetched all 95 again and wrote over the
+others' file: about six times the requests to EasyEDA that were needed, and two runs stopped on drawings they had not got.
+The cache was checked after: all 95 parts of the BOM are there, fetched today, and 14 older entries; it is 79 kB smaller than
+before, so a few drawings of parts not on this board may be gone (they can be fetched again; the file is not in git).  The
+trials after that ran on copies, with no network.
+
+**Records.**  REVB 33, STATUS (the rework, the next order), BRINGUP 5.4 and 6.7, DESIGN.md, a BRINGUP_LOG row,
+`bringup/figs/revb33_d201_as_delivered.jpg`; and a rule in ai-pcb-design's guide/parts (committed there, not pushed).
+`build.py` was not run; nothing on the board or in the generators in `gen/` and `pcb/` was changed.

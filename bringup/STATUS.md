@@ -4,7 +4,7 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-24 14:45, by Claude (Prompt 218).  The project lives in its own repository,
+Updated: **2026-12-24 15:24, by Claude (Prompt 219).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
 **Where we are (2026-12-24): board A is off the bench PC (bell saw no FT2232H on 2026-12-23 at 15:19 and 15:38, nor on
@@ -19,7 +19,7 @@ four data lines at 25 and 50 MHz with a CRC on each line (and written, only if `
 line that does not reach the card is named too.  It passes in simulation (17 worlds, and the synthesised netlist)
 and its bit stream meets timing; nothing of it has run on a board.**
 
-**Where board A stood on 2026-11-19, not re-checked: board A alone, visit 3 (Prompt 174's three tests) done but for one fault.  (1) LEDs and the RGB LED: pass (REVB 30: blue dim, green bright).  (2) The noise source and the correlation: pass; with the measured gain (x100 / x1 = 100.86) T = 487 +- 189 K, room temperature within 1 sigma (the tutorial's 1.22; REVB 31 the shared floor).  (3) The light path: the receiver passes (a flashlight); D201 is mounted backwards (REVB 33, Jason reworks it later) and the LED driver does not sink current (REVB 34): the probe of `figs/revb34_driver_probe.png` is ready (DAC 1 asks 20 mA) whenever Jason has time.  Jumpers: JP101 TERM in, JP102 SMA, SW101 all off, JP1203 PD, JP202 ALT, all four GAIN shunts in (x1), JP2009 EXT with a test LED on J210 LED EXT.  One SMA cable, J204 DAC 1 OUT -> J101 ADC A IN.**  The README shows board A at work (2026-11-18 11:30, `photos/20261118_113014.jpg`).  Earlier, board A and the Icepi Zero DK0GFLAW each swept the same
+**Where board A stood on 2026-11-19, not re-checked: board A alone, visit 3 (Prompt 174's three tests) done but for one fault.  (1) LEDs and the RGB LED: pass (REVB 30: blue dim, green bright).  (2) The noise source and the correlation: pass; with the measured gain (x100 / x1 = 100.86) T = 487 +- 189 K, room temperature within 1 sigma (the tutorial's 1.22; REVB 31 the shared floor).  (3) The light path: the receiver passes (a flashlight); D201 is wired backwards by our footprint (REVB 33, 2026-12-24: **do not turn it round, that shorts +5V to its cathode land**; use J210 LED EXT) and the LED driver does not sink current (REVB 34): the probe of `figs/revb34_driver_probe.png` is ready (DAC 1 asks 20 mA) whenever Jason has time.  Jumpers: JP101 TERM in, JP102 SMA, SW101 all off, JP1203 PD, JP202 ALT, all four GAIN shunts in (x1), JP2009 EXT with a test LED on J210 LED EXT.  One SMA cable, J204 DAC 1 OUT -> J101 ADC A IN.**  The README shows board A at work (2026-11-18 11:30, `photos/20261118_113014.jpg`).  Earlier, board A and the Icepi Zero DK0GFLAW each swept the same
 AMOD-P tile on their own AMOD-P board at the same time (`amodp/README.md`).  p0 (the through, the calibration), p1-p3
 and **p4 with both switches off** are measured on both and make sense (BRINGUP_LOG).  Board A's p4 (2026-11-18 08:39,
 after a fresh load of lockin2; yesterday's failure was the lock-in bitstream, not the cables): peak -1.8 dB at 1.075
@@ -44,7 +44,7 @@ is still cabled and jumpered as below is not known: look before believing a row.
 | | |
 |---|---|
 | **2026-12-23, 2026-12-24** | board A not attached to bell (`lsusb` 2026-12-23 15:19 and 15:38, 2026-12-24 12:15: no FT2232H).  The bench's supplies and generators are claimed by GPSDO-PYNQ-Z2; this project's Fluke45 claim of 2026-11-17 14:18:05 is still listed ("J602 RAILS +1V1"): CONFIGS 3 wants the Fluke, so it was left.  The sessions of both days switched nothing on and touched no instrument. |
-| **What the session left running** (2026-12-24 14:45) | nothing: its simulations and builds have ended.  `gateware/bringup/build/sdprobe.bit` is the probe with the host (built 2026-12-24 11:28, 108 MHz reached at 100; not loaded into anything).  `bringup/test_bench.py`'s failing case `v2_sdg_swapped` is settled (Prompt 218): the test was right, and visit 2's `verify` did not recognise a generator on J301 CLK IN (REVB 26: the comparator chatters on a slow sine); fixed in `visit2.py`, simulated only. |
+| **What the session left running** (2026-12-24 15:24) | nothing: its simulations and builds have ended.  `gateware/bringup/build/sdprobe.bit` is the probe with the host (built 2026-12-24 11:28, 108 MHz reached at 100; not loaded into anything).  `bringup/test_bench.py`'s failing case `v2_sdg_swapped` is settled (Prompt 218): the test was right, and visit 2's `verify` did not recognise a generator on J301 CLK IN (REVB 26: the comparator chatters on a slow sine); fixed in `visit2.py`, simulated only. |
 | **Board on the bench** | **A**, reworked: FB6241 gone, a wire from R6222's +3V3 end to its left pad (VPHY 3.3 V); USB PROG through the D+/D- swapped cable.  Board B still in the bag. |
 | **Powered?** | **yes, from USB PROG** (+1V1 1.1041 V at 2026-11-19 08:43:10).  The E3646A is **not connected** to the board. |
 | **Cabled to the board** | J204 (DAC 1 OUT) -> SMA -> J101 (ADC A IN) (the gain check, 2026-11-18 16:00); the AMOD-P boards are off both boards (paused, Prompt 174).  JP101 TERM in.  An LED on J210 LED EXT (anode pin 1 +5V, cathode pin 2), JP2009 on EXT.  J401 (ETHERNET); both USB-C; the Fluke on J602 (RAILS) +1V1, black on GND.  The scope's CH4 went to another project (2026-11-18 16:1x); whether a U.FL pigtail is still on J108 TAP B is not known to the session. |
@@ -95,11 +95,15 @@ JP102 and JP202 on SMA, JP1203 on PD, the four GAIN shunts in (JP103, JP104, JP2
    the card has it): a pass is "ok four data lines at 25 MHz ... the CRC-16 right on DAT0, DAT1, DAT2 and DAT3".
    All of it has run in simulation only: 3e (ohms) proves what it says, 3f is a scope.
 
+**Before any new order at JLCPCB** (rev A again or rev B): make the release anew, do not upload `mfg/release/` as it lies.
+It is rev A's as ordered on 2026-10-09: its notes have three faults against JLCPCB's form of 2026-12-24, and its D201 line
+lands about 1 mm off JLCPCB's new drawing.  `mfg/make_fab.py` now stops on such notes (Prompt 219).
+
 **When there is time, the REVB 34 probe** (nothing to move first): the Fluke's black lead stays on J602 RAILS GND, the
 red one on a probe tip, at the five points of `figs/revb34_driver_probe.png`, the five readings typed into the chat.
 If the driver works: 1 R2509's lower pad 0.20 V; 2 R2508's upper pad (U202 pin 7) about 0.95 V; 3 R2508's lower pad
 (Q201 base) about 0.95 V; 4 Q201's lone pin (collector) about 3 V lit, 4.1 V with no current; 5 U202 pin 5 (VA1)
-0.20 V.  Later: D201's rework (REVB 33); the scope on J603 TAP -4V2 for REVB 31.
+0.20 V.  D201's rework is withdrawn (REVB 33: turned round it would short its two lands).  Later: the scope on J603 TAP -4V2 for REVB 31.
 
 **Before Prompt 174 (the AMOD-P march, paused)**, what was next (both boards' cables were on p11):
 
