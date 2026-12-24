@@ -15,7 +15,7 @@ bringup:                    ## build/bringup.bit: the register bus and every eng
 	./build.sh bringup
 sdprobe:                    ## build/sdprobe.bit: the microSD socket's lines, for a card that does not answer (FPGA only, never the flash)
 	./build.sh sdprobe
-sim-sdprobe:                ## host/sdprobe.py against rtl/sdprobe.v, an empty socket, a good card and eight faults (two minutes)
+sim-sdprobe:                ## host/sdprobe.py against rtl/sdprobe.v and rtl/sd_host.v with a socket and a card: 16 worlds (two minutes)
 	python3 host/sdprobe.py --sim
 
 sim: build/tb_top.vvp       ## the self-checking testbench (about a minute)

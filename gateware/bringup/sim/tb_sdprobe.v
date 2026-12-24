@@ -9,10 +9,14 @@
 //   5  the card has its supply (1) or not (0: an open VDD or VSS tail; it loads the lines and says nothing)
 //   6  pull-up resistors missing (the mask; CLK's is inside the FPGA and cannot be)
 //   7  a line's capacitance without a card, pF (12)        8  what a card's pin adds, pF (7)
+//   9  how long after the clock's edge the card's lines have their new levels, ns (12; the SD specification allows
+//      up to 14); from 1 ns after the edge until then they hold garbage, so a host that samples there reads wrong
+//  10  the card is already in SPI mode (1), as the bring-up design's check leaves it
+//  11  an old card (1): 2 GB, SD 1.0: no answer to CMD8 or CMD6, byte addresses, a version 1 CSD
 // A released line that was low rises after 0.6 R C (the time an RC takes to reach the input's threshold, about
 // 1.5 V of 3.3 V): R is the board's 47 k, or 60 k for the pull-up inside the FPGA on CLK; a ball that does not
-// reach the board has 4 pF.  The card answers in native SD mode (sd_native_model, below) while DAT3 is high and
-// in SPI mode (models2.v's sd_spi_model) while DAT3 is low.
+// reach the board has 4 pF.  The card is in native SD mode (sd_native_model, below) until a CMD0 finds DAT3 low:
+// from then on it is in SPI mode (models2.v's sd_spi_model) until its supply goes, as a real card is.
 // The UART runs at 100 MHz / UART_DIV (6: 16.7 Mbaud) to keep runs short.
 `timescale 1ns/1ps
 module tb_sdprobe;
@@ -26,7 +30,11 @@ module tb_sdprobe;
     reg uart_rx = 1; wire uart_tx;
     wire [7:0] leds;
     wire [5:0] p;                                          // the FPGA's six pins: CLK, CMD, DAT0, DAT1, DAT2, DAT3
-    sdprobe #(.UART_DIV(UART_DIV)) dut (
+`ifdef GATES                                                // the netlist yosys made of it (UART_DIV 6, HOST_TMO_BITS 16 set there)
+    sdprobe dut (
+`else
+    sdprobe #(.UART_DIV(UART_DIV), .HOST_TMO_BITS(16)) dut (
+`endif
         .clk_tcxo(clk_tcxo), .uart_rx(uart_rx), .uart_tx(uart_tx),
         .led0(leds[0]), .led1(leds[1]), .led2(leds[2]), .led3(leds[3]), .led4(leds[4]), .led5(leds[5]), .led6(leds[6]), .led7(leds[7]),
         .sd_clk(p[0]), .sd_cmd(p[1]), .sd_d(p[5:2]),
@@ -74,13 +82,17 @@ module tb_sdprobe;
     wire [5:0] cut = k_open[5:0] | k_ball[5:0];             // lines that do not get from the FPGA to the card
     wire powered = k_card != 0 && k_power != 0;
     wire c_clk  = cut[0] ? 1'b0 : p[0];
-    wire c_dat3 = cut[5] ? 1'b1 : p[5];                     // a card pulls its own DAT3 up
-    wire c_cmd, c_dat0;
-    pullup (c_cmd); pullup (c_dat0);
+    wire c_cmd, c_dat0, c_dat1, c_dat2, c_dat3;             // the card's own pins: high when nothing reaches them
+    pullup (weak1) u_cmd (c_cmd);   pullup (weak1) u_d0 (c_dat0); pullup (weak1) u_d1 (c_dat1);
+    pullup (weak1) u_d2  (c_dat2);  pullup (weak1) u_d3 (c_dat3);
     tranif0 s_cmd  (p[1], c_cmd,  cut[1]);
     tranif0 s_dat0 (p[2], c_dat0, cut[2]);
-    sd_native_model ncard (.present(powered), .clk(c_clk), .dat3(c_dat3), .cmd(c_cmd));
-    sd_spi_model    scard (.present(powered), .sck(c_clk), .cs_n(c_dat3), .mosi(c_cmd), .miso(c_dat0));
+    tranif0 s_dat1 (p[3], c_dat1, cut[3]);
+    tranif0 s_dat2 (p[4], c_dat2, cut[4]);
+    tranif0 s_dat3 (p[5], c_dat3, cut[5]);
+    sd_native_model ncard (.present(powered), .clk(c_clk), .cmd(c_cmd), .dat({c_dat3, c_dat2, c_dat1, c_dat0}));
+    // the SPI side of the card listens whenever DAT3 is low, except while a block is on the data lines
+    sd_spi_model    scard (.present(powered && !ncard.dbusy), .sck(c_clk), .cs_n(c_dat3), .mosi(c_cmd), .miso(c_dat0));
 
     // ---- the PC's UART: a sender, and a receiver that queues what the board says ---------------------------------
     realtime t_sent = 0;
@@ -129,14 +141,15 @@ module tb_sdprobe;
                 r = $fscanf(fi, "%d %f", id, val);
                 case (id)
                 1: k_card = val;  2: k_open = val;  3: k_ball = val;  4: k_bridge = val;  5: k_power = val;  6: k_nopull = val;
-                7: k_cb = val;    8: k_cc = val;
+                7: k_cb = val;    8: k_cc = val;    9: ncard.t_out = val;   10: ncard.spi = (val != 0);   11: ncard.old = (val != 0);
                 default: $display("tb_sdprobe: no knob %0d", id);
                 endcase
                 settle;
             end
             "E": begin
-                $display("tb_sdprobe: ended at %t; native commands %0d (CRC errors %0d); SPI commands %0d (CRC errors %0d, unknown %0d)",
-                         $time, ncard.cmds, ncard.crc_errors, scard.cmds, scard.crc_errors, scard.bad_cmds);
+                $display("tb_sdprobe: ended at %t; native commands %0d (CRC errors %0d, unknown %0d), blocks read %0d, written %0d (CRC wrong %0d); SPI commands %0d (CRC errors %0d, unknown %0d)",
+                         $time, ncard.cmds, ncard.crc_errors, ncard.bad_cmds, ncard.rd_blocks, ncard.wr_blocks, ncard.wr_crc_bad,
+                         scard.cmds, scard.crc_errors, scard.bad_cmds);
                 $fclose(fo); $finish;
             end
             default: begin $display("tb_sdprobe: unknown command %s", kind); $finish; end
@@ -145,26 +158,111 @@ module tb_sdprobe;
     end
 endmodule
 
-// A microSD card in native SD mode, as far as the probe goes: CMD0 (no answer), CMD8 (R7, the argument's low 12
-// bits echoed), CMD55 (R1), ACMD41 (R3; ready on the third try), CMD2 (R2, the CID: maker 03, "SD", "SIMSD").  It
-// listens only while DAT3 is high (a CMD0 with DAT3 low turns a real card to SPI mode: models2.v's sd_spi_model
-// answers those).  A command with a wrong CRC-7 gets no answer, as a real card gives none.  The command is sampled
-// on CLK's rising edge; the answer starts four clocks after the command's last bit and changes on falling edges.
-module sd_native_model (input present, input clk, input dat3, inout cmd);
-    reg drive = 0, q = 1;
-    assign cmd = (present && drive) ? q : 1'bz;
+// A microSD card in native SD mode, as far as the probe and its host (rtl/sd_host.v) go.  An SDHC card of 7.4 GB:
+//   CMD0 (no answer; with DAT3 low the card goes to SPI mode and this model falls silent until its supply goes),
+//   CMD8 (R7), CMD55 (R1), ACMD41 (R3; ready on the third try), CMD2 (R2, the CID: maker 03, "SD", "SIMSD"),
+//   CMD3 (R6: the address aaaa), CMD9 (R2, the CSD), CMD7 (R1 and busy on DAT0 for a while), CMD13, CMD16,
+//   ACMD6 (one data line or four), ACMD51 (the SCR, 8 bytes), CMD6 (the 64-byte switch status; function 1 of
+//   group 1 is high speed: from the end of that block the card's lines change after the RISING edge),
+//   CMD17 (a block: block 0 is a partition table ending 55 aa, the others a pattern of their number; an even block
+//   starts ten clocks after the command, under its own response, an odd one two hundred clocks after),
+//   CMD24 (a block written: its CRC-16 checked on every line used, the verdict 010 or 101 on DAT0 two clocks after
+//   the end bit, then busy for forty clocks; the last block written reads back).
+// A command with a wrong CRC-7 gets no answer, as a real card gives none.  The lines are sampled on CLK's rising
+// edge; the answer starts four clocks after the command's last bit; whatever the card drives has its new level
+// t_out after CLK's falling edge (high speed: its rising edge) and is garbage from t_hold after that edge until then.
+module sd_native_model (input present, input clk, inout cmd, inout [3:0] dat);
+    real t_out = 12.0, t_hold = 1.0;
+    reg c_drive = 0, c_q = 1;
+    reg [3:0] d_drive = 0, d_q = 4'hf;
+    assign cmd = (present && c_drive) ? c_q : 1'bz;
+    assign dat[0] = (present && d_drive[0]) ? d_q[0] : 1'bz;
+    assign dat[1] = (present && d_drive[1]) ? d_q[1] : 1'bz;
+    assign dat[2] = (present && d_drive[2]) ? d_q[2] : 1'bz;
+    assign dat[3] = (present && d_drive[3]) ? d_q[3] : 1'bz;
+
     reg [47:0]  sh = {48{1'b1}};
     reg [135:0] resp = 0;
-    integer nbits = 0, rlen = 0, rpos = 0, gap = 0, tries = 0, cmds = 0, crc_errors = 0;
-    reg rx = 0, app = 0;
+    integer nbits = 0, rlen = 0, rpos = 0, gap = 0, tries = 0, cmds = 0, crc_errors = 0, bad_cmds = 0;
+    integer rd_blocks = 0, wr_blocks = 0, wr_crc_bad = 0;
+    reg rx = 0, app = 0, spi = 0, wide = 0, hs = 0, hs_next = 0, sel = 0, old = 0;
+    wire [15:0]  rca = 16'haaaa;
     wire [119:0] cid = {8'h03, "SD", "SIMSD", 8'h10, 32'h12345678, 4'h0, 12'h16b};
+    // CSD version 2: 25 MHz, classes 5b5, 512-byte blocks, C_SIZE 15159 ((15159 + 1) x 512 kB = 7.4 GB)
+    wire [119:0] csd = {8'h40, 8'h0e, 8'h00, 8'h32, 12'h5b5, 4'h9, 4'h0, 6'h00, 22'd15159, 1'b0, 1'b1, 7'h7f, 7'h00,
+                        1'b0, 2'b00, 3'b010, 4'h9, 1'b0, 5'h00, 8'h00};
+    // an old card's CSD, version 1: 1024-byte blocks, C_SIZE 3771, multiplier 7 (3772 x 512 x 1024 bytes = 2.0 GB)
+    wire [119:0] csd1 = {2'b00, 6'h00, 8'h26, 8'h00, 8'h32, 12'h5b5, 4'ha, 4'b1000, 2'b00, 12'd3771, 12'hfff, 3'd7, 1'b1, 7'h7f, 7'h00,
+                         1'b0, 2'b00, 3'b100, 4'ha, 1'b0, 5'h00, 8'h00};
+    wire [31:0] ocr = old ? 32'h80ff8000 : 32'hc0ff8000;
+    // what goes out on the data lines: one entry an edge
+    reg [3:0] dq [0:4400];
+    integer dlen = 0, dpos = 0, dgap = 0;
+    reg [3:0] dmask = 4'h1;
+    reg [7:0] blk [0:511], wtmp [0:511], wmem [0:511];
+    reg [31:0] w_lba = 32'hffffffff, wr_lba = 0;
+    reg [15:0] qc0, qc1, qc2, qc3, wg0, wg1, wg2, wg3;
+    integer wr_state = 0, wr_n = 0;
+    reg [3:0] whi;
+    reg [7:0] wsh;
+    wire dbusy = dlen != 0 || wr_state != 0;                // a block is on the data lines, or one is awaited
+
     function [6:0] crc7(input [119:0] d, input integer n); integer j; reg [6:0] c; reg x; begin
         c = 0;
         for (j = n - 1; j >= 0; j = j - 1) begin x = d[j] ^ c[6]; c = {c[5:0], 1'b0}; if (x) c = c ^ 7'h09; end
         crc7 = c;
     end endfunction
+    function [15:0] crc16n(input [15:0] c, input d); reg x; begin
+        x = d ^ c[15]; crc16n = {c[14:0], 1'b0} ^ (x ? 16'h1021 : 16'h0000);
+    end endfunction
+    function [7:0] mbr(input integer k); begin              // one FAT32 partition from block 8192, and 55 aa
+        case (k)
+        450: mbr = 8'h0c;  455: mbr = 8'h20;  459: mbr = 8'he0;  460: mbr = 8'hec;  510: mbr = 8'h55;  511: mbr = 8'haa;
+        default: mbr = 8'h00;
+        endcase
+    end endfunction
     task answer48(input [39:0] body, input has_crc); begin
         resp = 0; resp[47:0] = {body, has_crc ? crc7({80'b0, body}, 40) : 7'h7f, 1'b1}; rlen = 48; rpos = 0; gap = 4;
+    end endtask
+    task answer136(input [119:0] body); begin
+        resp = {2'b00, 6'h3f, body, crc7(body, 120), 1'b1}; rlen = 136; rpos = 0; gap = 4;
+    end endtask
+    // kind 0: a block of the card; 1: the SCR (SD 3.0, one and four data lines); 2: the switch status
+    task load(input integer kind, input [31:0] a); integer k; begin
+        for (k = 0; k < 512; k = k + 1) case (kind)
+            0: blk[k] = (a == w_lba) ? wmem[k] : (a == 0) ? mbr(k) : (a * 7 + k * 13 + (k >> 8) * 5);
+            1: blk[k] = (k == 0) ? (old ? 8'h00 : 8'h02) : (k == 1) ? (old ? 8'ha5 : 8'h35) : (k == 2 && !old) ? 8'h80 : 8'h00;
+            default: blk[k] = (k == 1) ? 8'h64 : (k == 2 || k == 4 || k == 6 || k == 8 || k == 10 || k == 12) ? 8'h80 :
+                              (k == 3 || k == 5 || k == 7 || k == 9 || k == 11) ? 8'h01 : (k == 13) ? 8'h03 :
+                              (k == 16) ? (a[3:0] == 4'h1 ? 8'h01 : 8'h00) : 8'h00;
+        endcase
+    end endtask
+    task queue(input integer nbytes, input integer g); integer k, j, n; reg [7:0] b; reg [3:0] nb; begin
+        n = 0; qc0 = 0; qc1 = 0; qc2 = 0; qc3 = 0;
+        dq[n] = wide ? 4'h0 : 4'he; n = n + 1;              // the start bit
+        for (k = 0; k < nbytes; k = k + 1) begin
+            b = blk[k];
+            if (wide) begin
+                for (j = 1; j >= 0; j = j - 1) begin
+                    nb = j ? b[7:4] : b[3:0]; dq[n] = nb; n = n + 1;
+                    qc0 = crc16n(qc0, nb[0]); qc1 = crc16n(qc1, nb[1]); qc2 = crc16n(qc2, nb[2]); qc3 = crc16n(qc3, nb[3]);
+                end
+            end else for (j = 7; j >= 0; j = j - 1) begin dq[n] = {3'b111, b[j]}; n = n + 1; qc0 = crc16n(qc0, b[j]); end
+        end
+        for (k = 15; k >= 0; k = k - 1) begin dq[n] = wide ? {qc3[k], qc2[k], qc1[k], qc0[k]} : {3'b111, qc0[k]}; n = n + 1; end
+        dq[n] = 4'hf; n = n + 1;                            // the end bit
+        dlen = n; dpos = 0; dgap = g; dmask = wide ? 4'hf : 4'h1;
+    end endtask
+    task queue_low(input integer first, input [2:0] token, input integer n_busy, input integer g); integer n, k; begin
+        n = 0;                                              // DAT0 alone: a write's verdict if `first`, then busy, then high
+        if (first) begin
+            dq[n] = 4'he; n = n + 1;
+            for (k = 2; k >= 0; k = k - 1) begin dq[n] = {3'b111, token[k]}; n = n + 1; end
+            dq[n] = 4'hf; n = n + 1;
+        end
+        for (k = 0; k < n_busy; k = k + 1) begin dq[n] = 4'he; n = n + 1; end
+        dq[n] = 4'hf; n = n + 1;
+        dlen = n; dpos = 0; dgap = g; dmask = 4'h1;
     end endtask
     task decode; reg [5:0] c; reg [31:0] arg; begin
         c = sh[45:40]; arg = sh[39:8];
@@ -173,18 +271,42 @@ module sd_native_model (input present, input clk, input dat3, inout cmd);
             cmds = cmds + 1;
             if (app && c == 41) begin
                 tries = tries + 1;
-                answer48({2'b00, 6'h3f, (tries >= 3 ? 32'hc0ff8000 : 32'h00ff8000)}, 1'b0);
+                answer48({2'b00, 6'h3f, (tries >= 3 ? ocr : 32'h00ff8000)}, 1'b0);
+            end else if (app && c == 6) begin
+                wide = arg[1:0] == 2'b10; answer48({2'b00, 6'd6, 32'h00000920}, 1'b1);
+            end else if (app && c == 51) begin
+                answer48({2'b00, 6'd51, 32'h00000920}, 1'b1); load(1, 0); queue(8, 60);
             end else case (c)
-                0:  tries = 0;
-                8:  answer48({2'b00, 6'd8, 20'b0, arg[11:0]}, 1'b1);
+                0:  begin tries = 0; wide = 0; hs = 0; hs_next = 0; sel = 0; if (dat[3] === 1'b0) spi = 1; end
+                8:  if (!old) answer48({2'b00, 6'd8, 20'b0, arg[11:0]}, 1'b1);
                 55: answer48({2'b00, 6'd55, 32'h00000120}, 1'b1);
-                2:  begin resp = {2'b00, 6'h3f, cid, crc7(cid, 120), 1'b1}; rlen = 136; rpos = 0; gap = 4; end
-                default: ;
+                2:  answer136(cid);
+                3:  answer48({2'b00, 6'd3, rca, 16'h0500}, 1'b1);
+                9:  if (arg[31:16] == rca) answer136(old ? csd1 : csd);
+                7:  if (arg[31:16] == rca) begin sel = 1; answer48({2'b00, 6'd7, 32'h00000700}, 1'b1); queue_low(0, 3'b000, 72, 2); end
+                    else sel = 0;
+                13: if (arg[31:16] == rca) answer48({2'b00, 6'd13, 32'h00000900}, 1'b1);
+                16: answer48({2'b00, 6'd16, 32'h00000900}, 1'b1);
+                6:  if (sel && !old) begin
+                        answer48({2'b00, 6'd6, 32'h00000900}, 1'b1); load(2, arg); queue(64, 60);
+                        if (arg[31] && arg[3:0] == 4'h1) hs_next = 1;
+                    end
+                17: if (sel) begin
+                        if (old) arg = arg >> 9;            // byte addresses
+                        answer48({2'b00, 6'd17, 32'h00000900}, 1'b1); load(0, arg); queue(512, arg[0] ? 200 : 10);
+                        rd_blocks = rd_blocks + 1;
+                    end
+                24: if (sel) begin answer48({2'b00, 6'd24, 32'h00000900}, 1'b1); wr_lba = old ? arg >> 9 : arg; wr_state = 1; end
+                default: bad_cmds = bad_cmds + 1;
             endcase
             app = (c == 55);
         end
     end endtask
-    always @(posedge clk) if (present && dat3 !== 1'b0 && !drive && rlen == 0) begin
+    always @(negedge present) begin
+        spi = 0; wide = 0; hs = 0; hs_next = 0; sel = 0; app = 0; rx = 0; rlen = 0; dlen = 0; wr_state = 0; tries = 0;
+        c_drive = 0; d_drive = 0;
+    end
+    always @(posedge clk) if (present && !spi && !c_drive && rlen == 0) begin
         if (!rx) begin
             if (cmd === 1'b0) begin rx = 1; sh = {48{1'b0}}; nbits = 1; end
         end else begin
@@ -192,9 +314,54 @@ module sd_native_model (input present, input clk, input dat3, inout cmd);
             if (nbits == 48) begin rx = 0; decode; end
         end
     end
-    always @(negedge clk) if (present && rlen != 0) begin
-        if (gap > 0) gap = gap - 1;
-        else if (rpos < rlen) begin drive = 1; q = resp[rlen - 1 - rpos]; rpos = rpos + 1; end
-        else begin drive = 0; rlen = 0; end
+    // a block the host writes
+    always @(posedge clk) if (present && wr_state != 0) case (wr_state)
+        1: if (rlen == 0 && dat[0] === 1'b0) begin wr_state = 2; wr_n = 0; qc0 = 0; qc1 = 0; qc2 = 0; qc3 = 0; end
+        2: begin
+            qc0 = crc16n(qc0, dat[0] === 1'b1);
+            if (wide) begin
+                qc1 = crc16n(qc1, dat[1] === 1'b1); qc2 = crc16n(qc2, dat[2] === 1'b1); qc3 = crc16n(qc3, dat[3] === 1'b1);
+                if (wr_n % 2 == 0) whi = dat; else wtmp[wr_n / 2] = {whi, dat};
+                wr_n = wr_n + 1;
+                if (wr_n == 1024) begin wr_state = 3; wr_n = 0; end
+            end else begin
+                wsh = {wsh[6:0], dat[0] === 1'b1};
+                if (wr_n % 8 == 7) wtmp[wr_n / 8] = wsh;
+                wr_n = wr_n + 1;
+                if (wr_n == 4096) begin wr_state = 3; wr_n = 0; end
+            end
+        end
+        3: begin
+            wg0 = {wg0[14:0], dat[0] === 1'b1}; wg1 = {wg1[14:0], dat[1] === 1'b1};
+            wg2 = {wg2[14:0], dat[2] === 1'b1}; wg3 = {wg3[14:0], dat[3] === 1'b1};
+            wr_n = wr_n + 1;
+            if (wr_n == 16) wr_state = 4;
+        end
+        4: begin : verdict                                  // the end bit: the verdict two clocks on, then busy
+            integer k; reg ok;
+            ok = wg0 == qc0 && (!wide || (wg1 == qc1 && wg2 == qc2 && wg3 == qc3));
+            if (ok) begin for (k = 0; k < 512; k = k + 1) wmem[k] = wtmp[k]; w_lba = wr_lba; wr_blocks = wr_blocks + 1; end
+            else wr_crc_bad = wr_crc_bad + 1;
+            wr_state = 0;
+            queue_low(1, ok ? 3'b010 : 3'b101, 40, 2);
+        end
+        default: wr_state = 0;
+    endcase
+    // what the card drives: the response on CMD, a block (or busy) on the data lines
+    wire oedge = hs ? clk : ~clk;
+    always @(posedge oedge) if (present) begin
+        if (rlen != 0) begin
+            if (gap > 0) gap = gap - 1;
+            else if (rpos < rlen) begin c_drive <= #(t_out) 1'b1; c_q <= #(t_hold) $random; c_q <= #(t_out) resp[rlen - 1 - rpos]; rpos = rpos + 1; end
+            else begin c_drive <= #(t_out) 1'b0; rlen = 0; end
+        end
+        if (dlen != 0) begin
+            if (dgap > 0) dgap = dgap - 1;
+            else if (dpos < dlen) begin d_drive <= #(t_out) dmask; d_q <= #(t_hold) $random; d_q <= #(t_out) dq[dpos]; dpos = dpos + 1; end
+            else begin
+                d_drive <= #(t_out) 4'h0; dlen = 0;
+                if (hs_next) begin hs = 1; hs_next = 0; end
+            end
+        end
     end
 endmodule

@@ -4,9 +4,10 @@
     openFPGALoader -c ft2232 build/sdprobe.bit                  # into the FPGA only (never -f: the flash keeps bringup.bit)
     python3 host/sdprobe.py out --save ../../bringup/data/sdprobe_out.json     # the card OUT of J504: the lines alone
     python3 host/sdprobe.py in --against ../../bringup/data/sdprobe_out.json   # the card IN: the lines, then the card
-    python3 host/sdprobe.py --sim                               # the same procedure against the RTL, through ten worlds
+    python3 host/sdprobe.py card                                # a card that answers: only the host (data at 25 and 50 MHz)
+    python3 host/sdprobe.py --sim                               # the same procedure against the RTL, through 16 worlds
 
-Four checks, the first two with or without a card:
+Five checks, the first two with or without a card:
 
   lines   every line released and read (each has a pull-up: all read high), then each one driven low in turn and
           all six read: a line stuck low or stuck high, two lines bridged.
@@ -19,8 +20,14 @@ Four checks, the first two with or without a card:
   spi     CMD0 and CMD8 in SPI mode, as the bring-up design sends them, at 100 kHz: this needs DAT3 (chip select) and
           DAT0 (the answer) as well.
 
-Nothing is written to the card.  `verdict()` turns the four into sentences that name the tail of J504, the resistor
-and the FPGA ball (bringup/figs/microsd_tails.png).
+  host    (2026-12-24, between native and spi) a real host in the FPGA (rtl/sd_host.v): the card brought to its
+          transfer state at 400 kHz, then data: its SCR and block 0 on DAT0 alone, block 0 and eight more on all
+          four lines at 25 MHz at each sampling point (a CRC-16 per line: a data line that fails is named), then
+          50 MHz if the card has high speed.  `card` runs this alone.
+
+Nothing is written to the card unless --write-back is given: then its last block is written with its own bytes.
+`verdict()` turns the checks into sentences that name the tail of J504, the resistor and the FPGA ball
+(bringup/figs/microsd_tails.png).
 """
 import argparse
 import json
@@ -42,7 +49,10 @@ F_CLK = 100e6
 RISE_OWN = 3                        # cycles the timer counts on a line that rises at once (sim/tb_sdprobe.v, 0 pF)
 NS_PER_PF = 0.6 * 47.0              # a 47 k pull-up to the input's threshold (about 1.5 V of 3.3 V): 28 ns per pF
 REGS = dict(ID=0x00, VERSION=0x01, SCRATCH=0x02, PINS=0x03, RISE=0x04, PAT_ADDR=0x05, PAT_DATA=0x06, RUN=0x07, STEP=0x08,
-            DUMP_LEN=0x7E, DUMP=0x7F)
+            HOST_CTL=0x10, HOST_ARG=0x11, HOST_CMD=0x12, HOST_STAT=0x13, HOST_RESP0=0x14, HOST_RESP1=0x15, HOST_RESP2=0x16,
+            HOST_RESP3=0x17, HOST_RESP4=0x18, WBUF_ADDR=0x19, WBUF_DATA=0x1A, DUMP_SEL=0x1B, DUMP_LEN=0x7E, DUMP=0x7F)
+HOST_VERSION = 0x20261224           # the first bit stream with the host (rtl/sd_host.v)
+R1_ERRORS = 0xFDF98008              # the bits of a card's status that are errors
 LINES = ['clk', 'cmd', 'dat0', 'dat1', 'dat2', 'dat3']
 CLK, CMD, DAT0, DAT1, DAT2, DAT3 = (1 << k for k in range(6))
 # where each line is on the board: J504's tail (the card's pin number), the FPGA ball, the pull-up
@@ -82,12 +92,18 @@ class Pattern:
     read at the end of the low step is what a host samples on the rising edge."""
     def __init__(self):
         self.steps = []
+        self.cs = None
 
     def clock(self, cmd=1, cmd_drive=True, cs=None):
         """One clock.  cmd: the level on CMD (driven unless cmd_drive is False); cs: DAT3 driven to that level, or
-        None to leave DAT3 to its pull-up.  Returns the index of the low step."""
+        None to leave DAT3 to its pull-up.  Returns the index of the low step.  DAT3 never moves together with
+        CLK: when cs changes, CLK first stays low for one more step (a chip select that falls with the clock
+        leaves a card to guess whether that edge counts)."""
         drive = CLK | (CMD if cmd_drive else 0) | (DAT3 if cs is not None else 0)
         level = DAT0 | DAT1 | DAT2 | (CMD if cmd else 0) | (DAT3 if cs in (None, 1) else 0)
+        if self.steps and cs != self.cs:
+            self.steps.append(self.steps[-2])
+        self.cs = cs
         self.steps += [(level, drive), (level | CLK, drive)]
         return len(self.steps) - 2
 
@@ -103,11 +119,33 @@ class Pattern:
         return [self.clock(cmd=1, cmd_drive=False, **kw) for _ in range(n)]
 
 
+def best_phase(clean, period):
+    """The middle of the longest run of clean sampling points; they go round the clock's period (in cycles, 8 at most
+    are tried).  None if none is clean."""
+    n = min(period, 8)
+    ok = [k in clean for k in range(n)]
+    if not any(ok):
+        return None
+    if all(ok):
+        return min(1, n - 1)
+    best = None
+    for start in range(n):
+        if ok[start] and not ok[start - 1]:
+            length = 0
+            while ok[(start + length) % n]:
+                length += 1
+            if best is None or length > best[0]:
+                best = (length, (start + (length - 1) // 2) % n)
+    return best[1]
+
+
 class Probe:
     def __init__(self, transport):
         self.t = transport
         self.scale = getattr(transport, 'scale', 1.0)        # a simulated board's seconds per bench second
         self.step_s = getattr(transport, 'step_s', 5e-6)     # a pattern's step: 5 us, so a card's clock is 100 kHz
+        self.div_slow = getattr(transport, 'div_slow', 124)  # the host's clock while a card starts: 400 kHz
+        self.h = dict(en=False, wide=False, phase=1, div=self.div_slow, blen=512)
 
     def close(self): self.t.close()
     def __enter__(self): return self
@@ -276,10 +314,245 @@ class Probe:
         self.pins(0x3F & ~CLK, CLK)
         return out
 
-    def check(self, card=True):
+    # -- the host (rtl/sd_host.v): the card in native SD mode, with data, at speed ---------------------------------
+    def host(self, **kw):
+        """Set the host: en (it has the six lines and CLK runs), wide (four data lines), phase (the sampling point,
+        cycles after CLK rises), div (CLK's half period in cycles less one), blen (bytes in a block)."""
+        self.h.update(kw)
+        h = self.h
+        self.wr('HOST_CTL', int(h['en']) | int(h['wide']) << 1 | h['phase'] << 4 | h['div'] << 8 | h['blen'] << 16)
+
+    def cmd(self, index, arg=0, resp=1, busy=False, data=0):
+        """One command: resp 0 none, 1 48 bits, 2 136 bits; busy: wait while DAT0 is low after it; data 1 reads a
+        block, 2 writes the write buffer.  What came of it, the response's value among it."""
+        h = self.h
+        self.wr('HOST_ARG', arg)
+        self.wr('HOST_CMD', index | resp << 6 | int(busy) << 8 | data << 9)
+        period = 2 * (h['div'] + 1) / F_CLK
+        clocks = 48 + 16 + (0, 48, 136)[resp] + (8 * h['blen'] // (4 if h['wide'] else 1) + 32 if data else 0)
+        self.t.sleep(clocks * period / self.scale)
+        poll = max(5e-6, 20 * period)
+        for _ in range(3000):
+            st = self.rd('HOST_STAT')
+            if not st & 1:
+                break
+            self.t.sleep(poll / self.scale)
+        else:
+            raise IOError('the host never finished CMD%d' % index)
+        out = dict(index=index, no_response=bool(st >> 1 & 1), crc_bad=bool(st >> 2 & 1), dat_timeout=bool(st >> 3 & 1),
+                   dat_crc_bad=st >> 4 & 15, wr_status=st >> 8 & 7, end_bad=bool(st >> 11 & 1))
+        if resp == 0:
+            out['no_response'] = False
+        elif not out['no_response']:
+            w = 0
+            for k in range(2 if resp == 1 else 5):
+                w |= self.rd('HOST_RESP%d' % k) << 32 * k
+            out['rindex'] = w >> (40 if resp == 1 else 128) & 0x3F
+            out['value'] = w >> 8 & ((1 << (32 if resp == 1 else 120)) - 1)
+        return out
+
+    def data_in(self, index, arg, n=512, fetch=True, app=None):
+        """A command that brings n bytes back on the data lines (app: the card's address, for an ACMD)."""
+        self.host(blen=n)
+        if app is not None:
+            self.cmd(55, app << 16)
+        r = self.cmd(index, arg, data=1)
+        r['clean'] = not (r['no_response'] or r['crc_bad'] or r['dat_timeout'] or r['dat_crc_bad'] or r['end_bad'])
+        data = None
+        if fetch and not r['no_response'] and not r['dat_timeout']:
+            words = (n + 3) // 4
+            self.wr('DUMP_SEL', 1)
+            self.wr('DUMP_LEN', words)
+            self.t.write(ecp5bu._pack_r(REGS['DUMP']))
+            data = self.t.read(4 * words)[:n]
+            self.wr('DUMP_SEL', 0)
+        return r, data
+
+    def data_out(self, index, arg, data):
+        """A command that sends a block: the card's verdict is wr_status (2: taken, 5: its CRC wrong, 6: write error)."""
+        self.host(blen=len(data))
+        padded = data + bytes(-len(data) % 4)
+        self.wr('WBUF_ADDR', 0)
+        blob = b''.join(ecp5bu._pack_w(REGS['WBUF_DATA'], int.from_bytes(padded[k:k + 4], 'little')) for k in range(0, len(padded), 4))
+        for k in range(0, len(blob), 500):
+            self.t.write(blob[k:k + 500])
+        if self.rd('WBUF_ADDR') != len(padded) // 4 % 128:
+            raise IOError('the block to write did not arrive whole')
+        r = self.cmd(index, arg, data=2)
+        r['taken'] = not (r['no_response'] or r['dat_timeout'] or r['end_bad']) and r['wr_status'] == 2
+        return r
+
+    def card_up(self, tries=300):
+        """The card from CMD0 to the transfer state, on CLK and CMD alone, at the start-up clock."""
+        out = {'failed': None}
+        self.pins(0x3F, 0)
+        self.host(en=True, wide=False, phase=1, div=self.div_slow, blen=512)
+        period = 2 * (self.div_slow + 1) / F_CLK
+        self.t.sleep(200 * period / self.scale)               # more than the 74 clocks a card wants first
+        self.cmd(0, 0, resp=0)
+        r = self.cmd(8, 0x1AA)
+        out['v2'] = not r['no_response'] and not r['crc_bad'] and r['value'] & 0xFFF == 0x1AA
+        for n in range(1, tries + 1):
+            r55 = self.cmd(55, 0)
+            r = self.cmd(41, 0x40FF8000 if out['v2'] else 0x00FF8000)      # R3: no CRC in it
+            if r['no_response'] or r['value'] >> 31:
+                break
+            self.t.sleep(0.01)
+        out['acmd41_tries'] = n
+        if r['no_response']:
+            out['failed'] = 'ACMD41 gets no response (CMD55: %s)' % ('no response' if r55['no_response'] else 'status %08x' % r55['value'])
+            return out
+        out['ocr'] = '%08x' % r['value']
+        if not r['value'] >> 31:
+            out['failed'] = 'the card is not ready after %d ACMD41 (OCR %s)' % (n, out['ocr'])
+            return out
+        out['ccs'] = bool(r['value'] >> 30 & 1)                # block addresses (SDHC, SDXC) or byte addresses
+        r = self.cmd(2, 0, resp=2)
+        if r['no_response']:
+            out['failed'] = 'CMD2 (the CID) gets no response'
+            return out
+        cid = r['value'].to_bytes(15, 'big')
+        out['cid'] = {'hex': cid.hex(), 'maker': cid[0], 'oem': cid[1:3].decode('latin1'), 'name': cid[3:8].decode('latin1'),
+                      'serial': '%08x' % int.from_bytes(cid[9:13], 'big'), 'date': '%d-%02d' % (2000 + (cid[13] & 0xF) * 16 + (cid[14] >> 4), cid[14] & 0xF),
+                      'crc_ok': not r['crc_bad']}
+        r = self.cmd(3, 0)
+        if r['no_response'] or r['crc_bad']:
+            out['failed'] = 'CMD3 (the card\'s address) gets %s' % ('no response' if r['no_response'] else 'a response with a wrong CRC')
+            return out
+        out['rca'] = rca = r['value'] >> 16
+        r = self.cmd(9, rca << 16, resp=2)
+        if not r['no_response']:
+            csd = r['value']                                   # bits 127..8 of the register
+            out['csd'] = '%030x' % csd
+            if csd >> 118 == 1:                                # version 2: C_SIZE in bits 69..48
+                out['blocks'] = ((csd >> 40 & 0x3FFFFF) + 1) * 1024
+            elif csd >> 118 == 0:                              # version 1: C_SIZE 73..62, its multiplier 49..47, the block length 83..80
+                out['blocks'] = ((csd >> 54 & 0xFFF) + 1) << ((csd >> 39 & 7) + 2 + (csd >> 72 & 0xF) - 9)
+        r = self.cmd(7, rca << 16, busy=True)
+        if r['no_response'] or r['dat_timeout']:
+            out['failed'] = 'CMD7 (select) %s' % ('gets no response' if r['no_response'] else 'leaves DAT0 low: the card stays busy (or DAT0 is held low)')
+            return out
+        out['locked'] = bool(r['value'] >> 25 & 1)
+        self.cmd(16, 512)
+        return out
+
+    def scan(self, arg, period):
+        """Block `arg` read once at each sampling point of the clock's period: what was wrong each time."""
+        out = {}
+        for ph in range(min(period, 8)):
+            self.host(phase=ph)
+            r, _ = self.data_in(17, arg, 512, fetch=False)
+            out[ph] = {'crc_bad': r['dat_crc_bad'], 'cmd_bad': r['no_response'] or r['crc_bad'], 'timeout': r['dat_timeout'], 'end_bad': r['end_bad']}
+            if not r['clean']:
+                self.t.sleep(2e-3 / self.scale)                 # whatever the card was still sending has ended
+        return out
+
+    def run_blocks(self, addr, first, count):
+        """Blocks first..first+count-1 read: how many, and how many times each line's CRC (or anything else) was wrong."""
+        out = {'blocks': count, 'crc_bad': [0, 0, 0, 0], 'other_bad': 0}
+        for lba in range(first, first + count):
+            r, _ = self.data_in(17, addr(lba), 512, fetch=False)
+            for k in range(4):
+                out['crc_bad'][k] += r['dat_crc_bad'] >> k & 1
+            out['other_bad'] += r['no_response'] or r['crc_bad'] or r['dat_timeout'] or r['end_bad']
+        return out
+
+    def write_check(self, addr, lba, data):
+        """Write `data` to block lba and read it back."""
+        w = self.data_out(24, addr(lba), data)
+        st = self.cmd(13, self.rca << 16)
+        r, back = self.data_in(17, addr(lba), 512)
+        return {'block': lba, 'taken': w['taken'], 'wr_status': w['wr_status'], 'timeout': w['dat_timeout'], 'no_response': w['no_response'],
+                'status_after': None if st['no_response'] else '%08x' % st['value'], 'read_clean': r['clean'], 'same': back == data}
+
+    def card(self, write_back=False, exercise=False, blocks=8):
+        """The card brought up and its data lines tried: DAT0 alone, then all four at 25 MHz at every sampling point,
+        then at 50 MHz if the card has high speed.  write_back: the card's last block written with its own bytes.
+        exercise (the simulation's self-test): blocks 5 and 6 written with a pattern, on four lines and on one."""
+        out = {'up': self.card_up(), 'failed': None}
+        try:
+            if out['up']['failed']:
+                out['failed'] = out['up']['failed']
+                return out
+            self.rca = rca = out['up']['rca']
+            ccs = out['up']['ccs']
+            addr = lambda lba: lba if ccs else lba * 512
+
+            r, scr = self.data_in(51, 0, 8, app=rca)           # the SCR: 8 bytes on DAT0, still at the start-up clock
+            out['scr'] = {'clean': r['clean'], 'timeout': r['dat_timeout'], 'hex': scr.hex() if scr else None}
+            if not r['clean']:
+                out['failed'] = 'one data line: ' + ('no data comes back on DAT0' if r['dat_timeout'] else
+                                                     'the SCR arrives with a wrong CRC' if r['dat_crc_bad'] else 'ACMD51 is not answered right')
+                return out
+            four = bool(scr[1] & 4)
+            self.host(div=1, phase=1)                          # 25 MHz
+            r, b1 = self.data_in(17, addr(0), 512)
+            out['one_line'] = {'clean': r['clean'], 'timeout': r['dat_timeout'], 'crc_bad': r['dat_crc_bad'],
+                               'ends_55aa': bool(b1) and b1[510:] == b'\x55\xaa', 'block0': b1.hex() if b1 else None}
+            if exercise and r['clean']:
+                out['write_one_line'] = self.write_check(addr, 6, bytes((k * 29 + 7) & 0xFF for k in range(512)))
+            if not four:
+                out['failed'] = 'the card\'s SCR (%s) does not list four data lines' % scr.hex()
+                return out
+            self.cmd(55, rca << 16)
+            r = self.cmd(6, 2)                                 # ACMD6: four data lines
+            if r['no_response'] or r['crc_bad'] or r['value'] & R1_ERRORS:
+                out['failed'] = 'ACMD6 (four data lines) is not taken'
+                return out
+            self.host(wide=True)
+            sc = self.scan(addr(0), 4)
+            f = {'scan': sc, 'clean': [ph for ph, v in sc.items() if not any(v.values())]}
+            f['phase'] = best_phase(f['clean'], 4)
+            heard = [v for v in sc.values() if not v['cmd_bad'] and not v['timeout']]
+            f['dead_lines'] = [k for k in range(4) if heard and all(v['crc_bad'] >> k & 1 for v in heard)]
+            out['four_lines'] = f
+            if f['phase'] is not None:
+                self.host(phase=f['phase'])
+                r, b4 = self.data_in(17, addr(0), 512)
+                f['same_as_one_line'] = b4 == b1
+                f['more'] = self.run_blocks(addr, 1, blocks)
+                if exercise:
+                    out['write_four_lines'] = self.write_check(addr, 5, bytes((k * 37 + 11) & 0xFF for k in range(512)))
+                if write_back and out['up'].get('blocks'):
+                    last = out['up']['blocks'] - 1
+                    r, own = self.data_in(17, addr(last), 512)
+                    out['write_back'] = self.write_check(addr, last, own) if r['clean'] else {'block': last, 'taken': False, 'read_clean': False}
+                r, sw = self.data_in(6, 0x00FFFFF1, 64)        # CMD6, asking only: is function 1 of group 1 (high speed) there?
+                hs = {'asked': r['clean'], 'answered': not r['no_response'], 'offered': bool(r['clean'] and sw[13] & 2), 'switched': False}
+                if hs['offered']:
+                    r, sw = self.data_in(6, 0x80FFFFF1, 64)
+                    hs['switched'] = bool(r['clean'] and sw[16] & 0xF == 1)
+                if hs['switched']:
+                    self.t.sleep(1e-4 / self.scale)
+                    self.host(div=0)                           # 50 MHz
+                    hs['scan'] = sc = self.scan(addr(0), 2)
+                    hs['clean'] = [ph for ph, v in sc.items() if not any(v.values())]
+                    hs['phase'] = best_phase(hs['clean'], 2)
+                    if hs['phase'] is not None:
+                        self.host(phase=hs['phase'])
+                        hs['more'] = self.run_blocks(addr, 1, blocks)
+                        if exercise:
+                            out['write_50'] = self.write_check(addr, 7, bytes((k * 53 + 3) & 0xFF for k in range(512)))
+                out['high_speed'] = hs
+            return out
+        finally:
+            self.host(en=False, wide=False, phase=1, div=self.div_slow, blen=512)
+            self.pins(0x3F & ~CLK, CLK)
+
+    def check(self, card=True, write_back=False, exercise=False):
         out = {'ident': self.ident(), 'lines': self.lines(), 'rise_ns': self.rises()}
         if card:
             out['native'] = self.native()
+            ln = out['lines']
+            lines_ok = ln['released'] == 0x3F and all(ln['low_' + n] == 0x3F & ~(1 << k) for k, n in enumerate(LINES))
+            if int(out['ident']['version'], 16) < HOST_VERSION:
+                out['host_skipped'] = 'this bit stream (version %s) has no host: load the build/sdprobe.bit of 2026-12-24 or later' % out['ident']['version']
+            elif not out['native']['ready']:
+                out['host_skipped'] = 'the card did not come up in native SD mode'
+            elif not lines_ok:
+                out['host_skipped'] = 'the lines have faults'
+            else:
+                out['host'] = self.card(write_back=write_back, exercise=exercise)   # before SPI mode: a card stays in that
             out['spi'] = self.spi()
         self.pins(0x3F, 0)
         return out
@@ -288,6 +561,79 @@ class Probe:
 def where(name):
     tail, ball, res = WHERE[name]
     return '%s (J504 %s, FPGA %s%s)' % (name.upper(), tail, ball, ', ' + res if res else '')
+
+
+def verdict_host(h):
+    """What Probe.card() found, as sentences; then whether all of it was right, and the data lines that carry nothing."""
+    say, dead = [], []
+    up = h['up']
+    if up['failed']:
+        return ['FAULT the host (native SD mode at the start-up clock): %s.' % up['failed']], False, dead
+    cid, size = up['cid'], up.get('blocks')
+    say.append('ok    the host: ready after %d ACMD41 (OCR %s: %s); CID maker 0x%02x, name %r, serial %s, made %s; address %04x%s; selected%s.'
+               % (up['acmd41_tries'], up['ocr'], 'block addresses, SDHC or SDXC' if up['ccs'] else 'byte addresses, SDSC',
+                  cid['maker'], cid['name'], cid['serial'], cid['date'], up['rca'],
+                  '; %.1f GB (%d blocks)' % (size * 512 / 1e9, size) if size else '', ', and LOCKED' if up.get('locked') else ''))
+    if 'one_line' not in h:
+        say.append('FAULT %s: the card answers on CMD and %s (J504 tail 7, FPGA T14, R6504).' % (h['failed'], 'DAT0 does not bring its data'))
+        return say, False, ['dat0']
+    one = h['one_line']
+    if one['clean']:
+        say.append('ok    one data line (DAT0) at 25 MHz: block 0 read, its CRC-16 right; it %s.'
+                   % ('ends 55 aa (a partition table)' if one['ends_55aa'] else 'does not end 55 aa (no partition table on this card)'))
+    else:
+        say.append('FAULT one data line (DAT0) at 25 MHz: block 0 %s, though the SCR came right at the start-up clock: the edges at 25 MHz.'
+                   % ('never comes' if one['timeout'] else 'comes with a wrong CRC-16'))
+    wrote = []                                                # the writes, said after the reads
+    for key, lines in (('write_one_line', 'one line'), ('write_four_lines', 'four lines'), ('write_back', 'four lines'), ('write_50', 'four lines at 50 MHz')):
+        if key in h:
+            w = h[key]
+            good = w['taken'] and w.get('read_clean') and w.get('same')
+            wrote.append('%s a block written on %s (block %d%s): %s.' % ('ok   ' if good else 'FAULT', lines, w['block'], ', its own bytes' if key == 'write_back' else '',
+                       'the card took it (010) and it reads back the same' if good else
+                       'it could not be read first' if not w.get('read_clean', True) and not w['taken'] else
+                       'the card\'s verdict is %s' % format(w.get('wr_status', 0), '03b') if not w['taken'] else 'it reads back different'))
+    if 'four_lines' not in h:
+        say.append('FAULT four data lines: %s.' % h['failed'])
+        return say + wrote, False, dead
+    f = h['four_lines']
+    points = lambda phases: ', '.join('%d' % (10 * k) for k in phases) or 'none'
+    if f['phase'] is not None:
+        m = f['more']
+        if any(m['crc_bad']) or m['other_bad'] or not f.get('same_as_one_line'):
+            say.append('FAULT four data lines at 25 MHz: of %d more blocks the CRC-16 was wrong %s times on DAT0-3 (%d other failures)%s.'
+                       % (m['blocks'], '/'.join(map(str, m['crc_bad'])), m['other_bad'], '' if f.get('same_as_one_line') else '; block 0 differs from the read on one line'))
+        else:
+            say.append('ok    four data lines at 25 MHz: block 0 the same bytes as on one line; %d more blocks, the CRC-16 right on DAT0, DAT1, DAT2 and DAT3 '
+                       'every time.  Sampling points that read clean: %s ns after CLK rises at the pin (0 to 30 tried); %d used.'
+                       % (m['blocks'], points(f['clean']), 10 * f['phase']))
+    elif f['dead_lines']:
+        dead = ['dat%d' % k for k in f['dead_lines']]
+        say.append('FAULT four data lines: the CRC-16 is wrong on %s at every sampling point%s: %s not carry the card\'s data to the FPGA '
+                   '(the tail\'s solder joint, or the spring inside J504).'
+                   % (' and '.join(where(n) for n in dead), ' and right on the other lines' if len(dead) < 4 else '',
+                      'that line does' if len(dead) == 1 else 'those lines do'))
+    else:
+        say.append('FAULT four data lines at 25 MHz: no sampling point reads all four lines clean (lines with a wrong CRC-16 at 0, 10, 20, 30 ns: %s).'
+                   % ', '.join(format(v['crc_bad'], '04b') for v in f['scan'].values()))
+    hs = h.get('high_speed')
+    if hs:
+        if not hs['offered']:
+            say.append('      high speed (50 MHz): %s.' % ('the card does not offer it' if hs['asked'] else 'the card\'s answer to CMD6 did not come clean' if hs['answered']
+                                                           else 'the card gives CMD6 no answer (a card older than SD 1.10 has no high speed)'))
+        elif not hs['switched']:
+            say.append('ODD   high speed (50 MHz): the card offers it and did not switch.')
+        elif hs['phase'] is None:
+            say.append('ODD   high speed (50 MHz): the card switched, and neither sampling point (0, 10 ns after CLK rises) reads clean: 10 ns steps '
+                       'are coarse for a 20 ns clock; 25 MHz stands.')
+        else:
+            m = hs['more']
+            bad = any(m['crc_bad']) or m['other_bad']
+            say.append('%s high speed (50 MHz): the card switched; %d blocks, the CRC-16 %s; sampling point %d ns (clean: %s).'
+                       % ('ODD  ' if bad else 'ok   ', m['blocks'], 'wrong %s times on DAT0-3' % '/'.join(map(str, m['crc_bad'])) if bad else 'right on all four lines',
+                          10 * hs['phase'], points(hs['clean'])))
+    say += wrote
+    return say, not any(x.startswith('FAULT') for x in say), dead
 
 
 def verdict(r, base=None):
@@ -359,6 +705,12 @@ def verdict(r, base=None):
     else:
         say.append('FAULT native SD mode: no answer on CMD to CMD8, CMD55 or ACMD41%s.'
                    % (' (CMD went low after %s, but not as an answer: %s...)' % (noise[0], nat[noise[0]]['bits'][:24]) if noise else ''))
+    host_ok, dead = None, []
+    if 'host' in r:
+        more, host_ok, dead = verdict_host(r['host'])
+        say += more
+    elif nat['ready'] and r.get('host_skipped'):
+        say.append('      the host (data, at speed) was not tried: %s.' % r['host_skipped'])
     if spi_ok:
         say.append('ok    SPI mode: CMD0 answers 01%s.' % ('; CMD8 answers %02x %s' % (spi['cmd8']['r1'], spi['cmd8']['rest']) if spi['cmd8']['r1'] is not None else '; CMD8 gets no answer'))
     else:
@@ -366,8 +718,13 @@ def verdict(r, base=None):
     # the conclusion
     if bad:
         say.append('SO    the lines have the faults above: mend those first; what the card did means little until then.')
+    elif nat['ready'] and spi_ok and host_ok is False:
+        say.append('SO    the card is alive on CLK, CMD, DAT0 and DAT3 (all the bring-up design\'s SPI check needs)%s.'
+                   % (', and %s not carry data: four data lines cannot be used until that is mended' % ' and '.join(n.upper() + ' does' for n in dead) if dead
+                      else ', and its data fail as above'))
     elif nat['ready'] and spi_ok:
-        say.append('SO    the card and all its lines work from this design: if the bring-up design still gets no answer, the fault is in that design or its bit stream.')
+        say.append('SO    the card and all its lines work from this design%s: if the bring-up design still gets no answer, the fault is in that design or its bit stream.'
+                   % (', with data on all four lines at 25 MHz' if host_ok else ''))
     elif nat_any and not spi_ok:
         say.append('SO    the card lives (CLK, CMD, VDD and VSS reach it) and SPI mode fails: DAT3 (the chip select, J504 tail 2) or DAT0 (the answer, tail 7) does not reach it'
                    + ('.' if base is None else ': see the rise times above.'))
@@ -384,17 +741,36 @@ def verdict(r, base=None):
 
 # ---- the simulated board (sim/tb_sdprobe.v) ---------------------------------------------------------------------
 OSS = os.environ.get('OSS_CAD_SUITE', '/home/jason/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite')
-KNOBS = {'card': 1, 'open': 2, 'ball': 3, 'bridge': 4, 'power': 5, 'nopull': 6, 'cb': 7, 'cc': 8}
+KNOBS = {'card': 1, 'open': 2, 'ball': 3, 'bridge': 4, 'power': 5, 'nopull': 6, 'cb': 7, 'cc': 8, 't_out': 9, 'spi_mode': 10, 'old': 11}
 
 
-def build_sim():
-    vvp = os.path.join(TOP, 'build', 'tb_sdprobe.vvp')
-    srcs = [os.path.join(TOP, f) for f in ('sim/tb_sdprobe.v', 'rtl/sdprobe.v', 'rtl/uart.v', 'rtl/regbus.v',
-                                           'sim/ecp5_sim_models.v', 'sim/models2.v')]
-    if not os.path.exists(vvp) or any(os.path.getmtime(f) > os.path.getmtime(vvp) for f in srcs):
-        os.makedirs(os.path.dirname(vvp), exist_ok=True)
+RTL = ['rtl/sdprobe.v', 'rtl/sd_host.v', 'rtl/uart.v', 'rtl/regbus.v']
+
+
+def build_sim(gates=False):
+    """The simulator: of the RTL, or (gates) of the netlist yosys's synth_ecp5 makes of it, as the bit stream has it
+    but for the UART's rate and the host's timeout, which are the simulation's."""
+    def stale(target, srcs):
+        return not os.path.exists(target) or any(os.path.getmtime(f) > os.path.getmtime(target) for f in srcs)
+    rtl = [os.path.join(TOP, f) for f in RTL]
+    os.makedirs(os.path.join(TOP, 'build'), exist_ok=True)
+    flags = []
+    if gates:
+        syn = os.path.join(TOP, 'build', 'sdprobe_syn.v')
+        if stale(syn, rtl):
+            subprocess.check_call([os.path.join(OSS, 'bin', 'yosys'), '-q', '-p',
+                                   'read_verilog -defer %s; chparam -set UART_DIV 6 -set HOST_TMO_BITS 16 sdprobe; synth_ecp5 -top sdprobe; '
+                                   'write_verilog -noattr %s.tmp' % (' '.join(rtl), syn)], env=dict(os.environ, PATH=os.path.join(OSS, 'bin') + ':' + os.environ['PATH']))
+            os.replace(syn + '.tmp', syn)
+        design = [syn, os.path.join(TOP, 'sim/ecp5_gate_models.v')]
+        flags = ['-DGATES', '-I', os.path.join(OSS, 'share', 'yosys', 'ecp5')]
+    else:
+        design = rtl
+    vvp = os.path.join(TOP, 'build', 'tb_sdprobe_gates.vvp' if gates else 'tb_sdprobe.vvp')
+    srcs = [os.path.join(TOP, 'sim/tb_sdprobe.v')] + design + [os.path.join(TOP, f) for f in ('sim/ecp5_sim_models.v', 'sim/models2.v')]
+    if stale(vvp, srcs):
         tmp = '%s.%d' % (vvp, os.getpid())                    # whole or not at all: another run may be starting
-        subprocess.check_call([os.path.join(OSS, 'bin', 'iverilog'), '-g2012', '-o', tmp, '-s', 'tb_sdprobe'] + srcs)
+        subprocess.check_call([os.path.join(OSS, 'bin', 'iverilog'), '-g2012'] + flags + ['-o', tmp, '-s', 'tb_sdprobe'] + srcs)
         os.replace(tmp, vvp)
     return vvp
 
@@ -403,9 +779,11 @@ class SimTransport(ecp5bu.Transport):
     """The pipes of sim/tb_sdprobe.v (the protocol of sim/tb_cosim.v; see host/cosim.py)."""
     scale = 1e-3                    # simulated seconds per bench second
     step_s = 1e-6                   # patterns five times faster than on the board (the models do not mind): shorter runs
+    div_slow = 24                   # and the host's start-up clock 2 MHz for 400 kHz
+    gates = False                   # the netlist of yosys in place of the RTL
 
     def __init__(self, **knobs):
-        vvp = build_sim()
+        vvp = build_sim(self.gates)
         self.dir = tempfile.mkdtemp(prefix='sdprobe_sim_')
         self.cmd_path, self.resp_path = os.path.join(self.dir, 'cmd'), os.path.join(self.dir, 'resp')
         os.mkfifo(self.cmd_path); os.mkfifo(self.resp_path)
@@ -479,7 +857,12 @@ class SimTransport(ecp5bu.Transport):
 # the worlds of the self-test: the knobs, and words its verdict must (and must not) hold
 WORLDS = [
     ('a good card', dict(card=1), ['ok    lines', 'the card loads CLK, CMD, DAT0, DAT1, DAT2, DAT3', 'ready after 3', "name 'SIMSD', CRC right",
-                                   'SPI mode: CMD0 answers 01; CMD8 answers 01 000001aa', 'the card and all its lines work'], ['FAULT']),
+                                   'ok    the host: ready after', '7.9 GB (15523840 blocks)', 'ok    one data line (DAT0) at 25 MHz', 'it ends 55 aa',
+                                   'ok    a block written on one line (block 6)', 'ok    a block written on four lines (block 5)',
+                                   'ok    a block written on four lines at 50 MHz (block 7)',
+                                   'ok    four data lines at 25 MHz: block 0 the same bytes', 'read clean: 0, 10, 20 ns', '; 10 used',
+                                   'ok    high speed (50 MHz): the card switched; 8 blocks, the CRC-16 right on all four lines',
+                                   'SPI mode: CMD0 answers 01; CMD8 answers 01 000001aa', 'the card and all its lines work'], ['FAULT', 'ODD']),
     ('a card with no supply (an open VDD or VSS tail)', dict(card=1, power=0),
      ['ok    lines', 'the card loads CLK, CMD', 'FAULT native', 'FAULT SPI', 'although CLK and CMD reach it: its supply'], []),
     ('CLK open at the socket (tail 5 or its spring)', dict(card=1, open=1),
@@ -487,7 +870,15 @@ WORLDS = [
     ('CMD open at the socket (tail 3 or its spring)', dict(card=1, open=2),
      ['FAULT CMD (J504 tail 3, FPGA P12, R6503) rises no later', 'FAULT native', 'FAULT SPI', 'CMD does not reach it'], []),
     ('DAT0 open at the socket (tail 7)', dict(card=1, open=4),
-     ['FAULT DAT0 (J504 tail 7, FPGA T14, R6504) rises no later', 'ok    native', 'FAULT SPI', 'the card lives'], []),
+     ['FAULT DAT0 (J504 tail 7, FPGA T14, R6504) rises no later', 'ok    native', 'ok    the host: ready after',
+      'FAULT one data line: no data comes back on DAT0', 'FAULT SPI', 'the card lives'], []),
+    ('DAT2 open at the socket (tail 1 or its spring)', dict(card=1, open=16),
+     ['FAULT DAT2 (J504 tail 1, FPGA P13, R6501) rises no later', 'ok    native', 'ok    one data line (DAT0) at 25 MHz',
+      'FAULT four data lines: the CRC-16 is wrong on DAT2 (J504 tail 1, FPGA P13, R6501) at every sampling point and right on the other lines',
+      'ok    SPI', 'DAT2 does not carry data'], ['ok    four data lines']),
+    ('DAT3 open at the socket (tail 2 or its spring)', dict(card=1, open=32),
+     ['FAULT DAT3 (J504 tail 2, FPGA N12, R6502) rises no later', 'ok    native', 'ok    one data line (DAT0) at 25 MHz',
+      'FAULT four data lines: the CRC-16 is wrong on DAT3 (J504 tail 2, FPGA N12, R6502) at every sampling point', 'FAULT SPI', 'the card lives'], []),
     ('the FPGA ball of CMD not soldered (P12)', dict(card=1, ball=2),
      ['FAULT CMD (J504 tail 3, FPGA P12, R6503) reads LOW when released', 'FAULT native', 'mend those first'], ['ok    lines']),
     ('a solder bridge from CMD to +3V3', dict(card=1, bridge=1),
@@ -496,20 +887,36 @@ WORLDS = [
      ['FAULT CLK (J504 tail 5, FPGA T15) and DAT0 (J504 tail 7, FPGA T14, R6504) move together: bridged', 'mend those first'], ['ok    lines']),
     ('R6504 (DAT0\'s pull-up) missing', dict(card=1, nopull=4),
      ['FAULT DAT0 (J504 tail 7, FPGA T14, R6504) reads LOW when released'], ['ok    lines']),
+    ('a fast card (its lines settle 3 ns after the clock)', dict(card=1, t_out=3),
+     ['read clean: 0, 10, 20, 30 ns', 'ok    high speed (50 MHz)', 'clean: 0, 10)', 'the card and all its lines work'], ['FAULT', 'ODD']),
+    ('a card the bring-up design left in SPI mode', dict(card=1, spi_mode=1),
+     ['FAULT native', 'ok    SPI mode: CMD0 answers 01', 'stays there until its power is cycled'], ['the host']),
+    ('an old 2 GB card (byte addresses, no CMD8, no high speed)', dict(card=1, old=1),
+     ['OCR 80ff8000: byte addresses, SDSC', '2.0 GB (3862528 blocks)', 'ok    four data lines at 25 MHz', 'ok    a block written on four lines (block 5)',
+      'high speed (50 MHz): the card gives CMD6 no answer', 'the card and all its lines work'], ['FAULT', 'ODD']),
+    # `card` alone (the host and nothing else)
+    ('`card` on a card with no supply', dict(card=1, power=0),
+     ['FAULT the host (native SD mode at the start-up clock): ACMD41 gets no response (CMD55: no response)'], ['ok  '], 'card'),
+    ('`card --write-back` on a good card', dict(card=1),
+     ['ok    four data lines at 25 MHz', 'ok    a block written on four lines (block 15523839, its own bytes): the card took it (010)',
+      'ok    high speed (50 MHz)'], ['FAULT', 'ODD'], 'card'),
 ]
 
 
-def selftest(only=None, jobs=6):
+def selftest(only=None, jobs=4, gates=False):
     from concurrent.futures import ThreadPoolExecutor
+    SimTransport.gates = gates
 
-    def run(knobs, card=True):
+    def run(knobs, mode='in'):
         with Probe(SimTransport(**knobs)) as p:
-            return p.check(card=card)
+            if mode == 'card':
+                return {'ident': p.ident(), 'host': p.card(write_back=True)}
+            return p.check(card=mode == 'in', exercise=True)
     worlds = [w for w in WORLDS if not only or only in w[0]]
-    build_sim()                                               # once, before the simulators start side by side
+    build_sim(gates)                                          # once, before the simulators start side by side
     with ThreadPoolExecutor(jobs) as ex:                      # each world is its own simulator
-        f_base = ex.submit(run, dict(card=0), False)
-        futures = [ex.submit(run, w[1]) for w in worlds]
+        f_base = ex.submit(run, dict(card=0), 'out')
+        futures = [ex.submit(run, w[1], w[4] if len(w) > 4 else 'in') for w in worlds]
         base = f_base.result()
         results = [f.result() for f in futures]
     print('the socket empty:')
@@ -519,8 +926,8 @@ def selftest(only=None, jobs=6):
     if not all(t is not None and t > 100 for t in base['rise_ns'].values()) or base['lines']['released'] != 0x3F:
         failed += 1
         print('  FAIL: the empty socket\'s lines are not all high with a rise time')
-    for (name, knobs, must, must_not), r in zip(worlds, results):
-        text = verdict(r, base)
+    for (name, knobs, must, must_not, *mode), r in zip(worlds, results):
+        text = verdict_host(r['host'])[0] if mode == ['card'] else verdict(r, base)
         missing = [m for m in must if not any(m in s for s in text)]
         extra = [m for m in must_not if any(m in s for s in text)]
         print('%s  %s' % ('FAIL' if missing or extra else 'ok  ', name))
@@ -537,7 +944,11 @@ def selftest(only=None, jobs=6):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('what', nargs='?', choices=['out', 'in'], help='out: the socket empty (lines and rise times only); in: a card in (all four checks)')
+    ap.add_argument('what', nargs='?', choices=['out', 'in', 'card'], help='out: the socket empty (lines and rise times only); in: a card in (every check); '
+                    'card: only the host (a card that answers: its data lines at 25 and 50 MHz)')
+    ap.add_argument('--write-back', action='store_true', help="with in or card: also write the card's last block with its own bytes (four lines, 25 MHz)")
+    ap.add_argument('--jobs', type=int, default=4, help='with --sim: simulators side by side')
+    ap.add_argument('--gates', action='store_true', help="with --sim: the netlist yosys's synth_ecp5 makes of the RTL in place of the RTL (slower)")
     ap.add_argument('--port', default='auto', help="the FT2232H's channel B (default: found under /dev/serial/by-id)")
     ap.add_argument('--save', help='write the result to this JSON file')
     ap.add_argument('--against', help='the JSON of an `out` run: the rise times are compared with it')
@@ -545,12 +956,18 @@ def main():
     ap.add_argument('--only', help='with --sim: only the worlds whose name holds this')
     a = ap.parse_args()
     if a.sim:
-        return selftest(a.only)
+        return selftest(a.only, a.jobs, a.gates)
     if not a.what:
         ap.error('say `out` (the socket empty) or `in` (a card in), or --sim')
     base = json.load(open(a.against)) if a.against else None
     with Probe(ecp5bu.SerialTransport(a.port)) as p:
-        r = p.check(card=a.what == 'in')
+        if a.what == 'card':
+            r = {'ident': p.ident()}
+            if int(r['ident']['version'], 16) < HOST_VERSION:
+                raise SystemExit('this bit stream (version %s) has no host: load the build/sdprobe.bit of 2026-12-24 or later' % r['ident']['version'])
+            r['host'] = p.card(write_back=a.write_back)
+        else:
+            r = p.check(card=a.what == 'in', write_back=a.write_back)
     r['card'] = a.what
     r['time'] = subprocess.check_output(['date', '+%F %T']).decode().strip()
     if a.save:
@@ -558,8 +975,8 @@ def main():
             json.dump(r, f, indent=1)
     print('probe %(id)s version %(version)s, PLL %(lock)s; %(time)s; the card %(what)s' % dict(
         id=r['ident']['id'], version=r['ident']['version'], lock='locked' if r['ident']['pll_lock'] else 'NOT LOCKED', time=r['time'],
-        what='IN' if a.what == 'in' else 'OUT'))
-    for s in verdict(r, base):
+        what='OUT' if a.what == 'out' else 'IN'))
+    for s in (verdict_host(r['host'])[0] if a.what == 'card' else verdict(r, base)):
         print(s)
     return 0
 

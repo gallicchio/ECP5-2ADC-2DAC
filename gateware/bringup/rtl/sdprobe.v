@@ -11,11 +11,15 @@
 //     (an FPGA ball that does not reach the board), and the few picofarads a card adds to a line that reaches it;
 //   * any sequence of levels on the six lines at a steady rate, the lines sampled at every step: the card's wake-up
 //     in native SD mode (the answer comes back on CMD, which the bring-up design always drives) and in SPI mode,
-//     at 100 kHz, inside the SD specification's 100-400 kHz.
+//     at 100 kHz, inside the SD specification's 100-400 kHz;
+//   * (2026-12-24) a real host for the card in native SD mode (rtl/sd_host.v): commands with their CRC-7, blocks
+//     read and written on one data line or on all four with a CRC-16 per line, the card's clock up to 25 and
+//     50 MHz and the sampling point adjustable: every one of the six lines carrying data at speed, and which
+//     data line fails if one does.
 // Pin settings (sdprobe_extra.lpf): no pull inside the FPGA on CMD and DAT0-3, so what pulls them up is the board's
 // 47 k (R6501-R6505); a pull-up inside the FPGA on CLK, which has none on the board.
 //
-// One clock, 100 MHz from the PLL (pll_sdprobe, below), for the bus and everything else: the design meets 116 MHz.
+// One clock, 100 MHz from the PLL (pll_sdprobe, below), for the bus and everything else.
 // The lines, in every register: bit 0 CLK, 1 CMD, 2 DAT0, 3 DAT1, 4 DAT2, 5 DAT3.
 //
 // Register map (32-bit registers, 7-bit addresses; host/sdprobe.py has the same table):
@@ -32,11 +36,25 @@
 //   07 RUN       rw  write [11:0] the first step, [27:16] the last: the pattern plays, the pins stored at the end of
 //                    each step; then the lines go back to PINS.  Read [0] busy, [27:16] the step it is at.
 //   08 STEP      rw  [15:0] clock cycles a step lasts, less one (499: 5 us, so a clock made of two steps is 100 kHz)
+//   10 HOST_CTL  rw  [0] the host has the six lines (CLK runs; PINS, RISE and RUN are then without effect), [1] four
+//                    data lines, [6:4] the sampling point (cycles after CLK rises), [15:8] CLK's half period in
+//                    cycles less one (124: 400 kHz, 1: 25 MHz, 0: 50 MHz), [25:16] bytes in a data block (1-512)
+//   11 HOST_ARG  rw  the next command's argument
+//   12 HOST_CMD  wo  sends a command: [5:0] its index, [7:6] the response (0 none, 1 48 bits, 2 136 bits), [8] wait
+//                    while DAT0 is low after it, [10:9] data (0 none, 1 read a block into RBUF, 2 write WBUF)
+//   13 HOST_STAT ro  [0] busy, [1] no response, [2] the response's CRC-7 wrong, [3] the data never came (or DAT0
+//                    stayed low), [7:4] a read's CRC-16 wrong on DAT0-3, [10:8] the card's verdict on a write (010
+//                    taken), [11] an end bit wrong, [12] DAT0 as it reads now
+//   14-18 HOST_RESP  ro  the response: 14 its last 32 bits (a 48-bit one: CRC and end bit in [7:0], the 32-bit
+//                    value in 15's [7:0] and 14's [31:8]), up to 18's [7:0] for the first 8 of 136
+//   19 WBUF_ADDR rw  [6:0] the word of the write buffer the next write of 1A goes to
+//   1A WBUF_DATA wo  four bytes of the block to write, the first in [7:0]; the address steps on
+//   1B DUMP_SEL  rw  what 7F streams: 0 the pins stored by RUN, 1 the read buffer (four bytes a word, the first in [7:0])
 //   7E DUMP_LEN  rw  words a read of 7F streams
-//   7F DUMP      ro  the pins stored by RUN, from step 0: [5:0]
+//   7F DUMP      ro  the pins stored by RUN, from step 0: [5:0]; or the read buffer (DUMP_SEL)
 `default_nettype none
 
-module sdprobe #(parameter BUILD_ID = 32'h20261223, UART_DIV = 100) (
+module sdprobe #(parameter BUILD_ID = 32'h20261224, UART_DIV = 100, HOST_TMO_BITS = 26) (
     input  wire       clk_tcxo,
     input  wire       uart_rx,
     output wire       uart_tx,
@@ -58,6 +76,8 @@ module sdprobe #(parameter BUILD_ID = 32'h20261223, UART_DIV = 100) (
     wire [6:0]  addr; wire [31:0] wdata; wire we; reg [31:0] rdata;
     wire [15:0] dump_addr; reg [31:0] dump_data = 0; wire bus_active;
     reg  [15:0] dump_len = 0;
+    reg         dump_sel = 0;                              // what the dump streams: the pins a pattern stored, or the host's read buffer
+    reg  [31:0] rb_q = 0;
     regbus bus (.clk(clk), .rx_data(rx_data), .rx_valid(rx_valid), .tx_data(tx_data), .tx_start(tx_start), .tx_busy(tx_busy),
                 .addr(addr), .wdata(wdata), .we(we), .rdata(rdata), .dump_len(dump_len), .dump_addr(dump_addr), .dump_data(dump_data),
                 .active(bus_active));
@@ -107,7 +127,7 @@ module sdprobe #(parameter BUILD_ID = 32'h20261223, UART_DIV = 100) (
         pat_q <= pat_mem[step];
         if (step_end) cap_mem[step] <= pin_s;
         cap_q <= cap_mem[dump_addr[11:0]];
-        dump_data <= {26'b0, cap_q};
+        dump_data <= dump_sel ? rb_q : {26'b0, cap_q};
     end
     always @(posedge clk) begin
         run_d <= run_busy;                                 // the pattern's word is one cycle behind `step`
@@ -120,12 +140,64 @@ module sdprobe #(parameter BUILD_ID = 32'h20261223, UART_DIV = 100) (
         end
     end
 
-    // ---- the pads: the pattern while it plays, else PINS; the rise timer takes its one line -------------------
+    // ---- the host for native SD mode (rtl/sd_host.v), its read buffer and its write buffer ---------------------
+    reg         h_en = 0, h_wide = 0;
+    reg  [2:0]  h_phase = 3'd1;
+    reg  [7:0]  h_div = 8'd124;
+    reg  [9:0]  h_blen = 10'd512;
+    reg  [31:0] h_arg = 0;
+    wire        h_busy, h_cmd_tmo, h_cmd_crc, h_dat_tmo, h_end_bad;
+    wire [3:0]  h_dat_crc;
+    wire [2:0]  h_wstat;
+    wire [135:0] h_resp;
+    wire        rb_we;
+    wire [8:0]  rb_addr, wb_addr;
+    wire [7:0]  rb_data;
+    wire        h_clk_o, h_cmd_o, h_cmd_oe;
+    wire [3:0]  h_dat_o, h_dat_oe;
+    reg  [7:0]  wb_q = 0, wb_data = 0;                      // the byte at wb_addr, two cycles after wb_addr: the block RAM's
+                                                            // own output takes 6 ns, so a plain register follows it
+    sd_host #(.TMO_BITS(HOST_TMO_BITS)) host (
+        .clk(clk), .en(h_en), .div(h_div), .phase(h_phase), .wide(h_wide), .blen(h_blen),
+        .go(we && addr == 7'h12), .index(wdata[5:0]), .arg(h_arg), .rtype(wdata[7:6]), .rbusy(wdata[8]), .dmode(wdata[10:9]),
+        .busy(h_busy), .cmd_tmo(h_cmd_tmo), .cmd_crc_bad(h_cmd_crc), .dat_tmo(h_dat_tmo), .dat_crc_bad(h_dat_crc),
+        .dat_end_bad(h_end_bad), .wr_status(h_wstat), .resp(h_resp),
+        .rb_we(rb_we), .rb_addr(rb_addr), .rb_data(rb_data), .wb_addr(wb_addr), .wb_data(wb_data),
+        .clk_o(h_clk_o), .cmd_o(h_cmd_o), .cmd_oe(h_cmd_oe), .dat_o(h_dat_o), .dat_oe(h_dat_oe),
+        .cmd_i(pin_s[1]), .dat_i(pin_s[5:2]));
+    reg [7:0]  rbuf0 [0:127], rbuf1 [0:127], rbuf2 [0:127], rbuf3 [0:127];   // a block read: byte k in rbuf(k mod 4)
+    reg [7:0]  wbuf [0:511];                                                 // a block to write
+    reg [6:0]  wb_wa = 0;                                                    // the bus gives four bytes at a time:
+    reg [31:0] wb_word = 0;                                                  // they go in one a cycle
+    reg [1:0]  wb_n = 0;
+    reg        wb_act = 0;
+    always @(posedge clk) begin
+        if (rb_we && rb_addr[1:0] == 2'd0) rbuf0[rb_addr[8:2]] <= rb_data;
+        if (rb_we && rb_addr[1:0] == 2'd1) rbuf1[rb_addr[8:2]] <= rb_data;
+        if (rb_we && rb_addr[1:0] == 2'd2) rbuf2[rb_addr[8:2]] <= rb_data;
+        if (rb_we && rb_addr[1:0] == 2'd3) rbuf3[rb_addr[8:2]] <= rb_data;
+        rb_q <= {rbuf3[dump_addr[6:0]], rbuf2[dump_addr[6:0]], rbuf1[dump_addr[6:0]], rbuf0[dump_addr[6:0]]};
+        if (wb_act) wbuf[{wb_wa, wb_n}] <= wb_word[7:0];
+        wb_q <= wbuf[wb_addr];
+        wb_data <= wb_q;
+    end
+    always @(posedge clk) begin
+        if (we && addr == 7'h19) wb_wa <= wdata[6:0];
+        if (we && addr == 7'h1a) begin wb_word <= wdata; wb_n <= 0; wb_act <= 1'b1; end
+        else if (wb_act) begin
+            wb_word <= {8'h00, wb_word[31:8]}; wb_n <= wb_n + 1'b1;
+            if (wb_n == 2'd3) begin wb_act <= 1'b0; wb_wa <= wb_wa + 1'b1; end
+        end
+    end
+
+    // ---- the pads: the host if it has them; else the pattern while it plays, else PINS; the rise timer takes its
+    //      one line ------------------------------------------------------------------------------------------------
     always @(posedge clk) begin
         o  <= run_d ? pat_q[5:0]  : st_o;
         oe <= run_d ? pat_q[11:6] : st_oe;
         if (rs == R_LOW)  begin o[rline] <= 1'b0; oe[rline] <= 1'b1; end
         if (rs == R_WAIT) oe[rline] <= 1'b0;
+        if (h_en) begin o <= {h_dat_o, h_cmd_o, h_clk_o}; oe <= {h_dat_oe, h_cmd_oe, 1'b1}; end
     end
 
     // ---- the registers ----------------------------------------------------------------------------------
@@ -135,6 +207,9 @@ module sdprobe #(parameter BUILD_ID = 32'h20261223, UART_DIV = 100) (
         7'h05: pat_wa <= wdata[11:0];
         7'h06: pat_wa <= pat_wa + 1'b1;
         7'h08: step_div <= wdata[15:0];
+        7'h10: begin h_en <= wdata[0]; h_wide <= wdata[1]; h_phase <= wdata[6:4]; h_div <= wdata[15:8]; h_blen <= wdata[25:16]; end
+        7'h11: h_arg <= wdata;
+        7'h1b: dump_sel <= wdata[0];
         7'h7e: dump_len <= wdata[15:0];
         default: ;
     endcase
@@ -147,11 +222,21 @@ module sdprobe #(parameter BUILD_ID = 32'h20261223, UART_DIV = 100) (
         7'h05: rdata = {20'b0, pat_wa};
         7'h07: rdata = {4'b0, step, 15'b0, run_busy};
         7'h08: rdata = {16'b0, step_div};
+        7'h10: rdata = {6'b0, h_blen, h_div, 1'b0, h_phase, 2'b0, h_wide, h_en};
+        7'h11: rdata = h_arg;
+        7'h13: rdata = {19'b0, pin_s[2], h_end_bad, h_wstat, h_dat_crc, h_dat_tmo, h_cmd_crc, h_cmd_tmo, h_busy};
+        7'h14: rdata = h_resp[31:0];
+        7'h15: rdata = h_resp[63:32];
+        7'h16: rdata = h_resp[95:64];
+        7'h17: rdata = h_resp[127:96];
+        7'h18: rdata = {24'b0, h_resp[135:128]};
+        7'h19: rdata = {25'b0, wb_wa};
+        7'h1b: rdata = {31'b0, dump_sel};
         7'h7e: rdata = {16'b0, dump_len};
         default: rdata = 32'h0;
     endcase
 
-    // ---- the LEDs: LED0 beats (this design is loaded), LED1 the PLL's lock, LED2 the bus, LED3 a pattern or a timer --
+    // ---- the LEDs: LED0 beats (this design is loaded), LED1 the PLL's lock, LED2 the bus, LED3 a pattern, a timer or a command, LED4 the host --
     reg [26:0] beat = 0;
     always @(posedge clk) beat <= beat + 1'b1;
     reg [22:0] act_stretch = 0;
@@ -159,8 +244,9 @@ module sdprobe #(parameter BUILD_ID = 32'h20261223, UART_DIV = 100) (
     assign led0 = beat[26];
     assign led1 = pll_lock;
     assign led2 = act_stretch != 0;
-    assign led3 = run_busy || rs != R_IDLE;
-    assign {led7, led6, led5, led4} = 4'b0000;
+    assign led3 = run_busy || rs != R_IDLE || h_busy;
+    assign led4 = h_en;                                     // LED4: the host has the lines
+    assign {led7, led6, led5} = 3'b000;
 endmodule
 `default_nettype wire
 

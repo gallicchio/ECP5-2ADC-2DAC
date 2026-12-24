@@ -17,7 +17,7 @@ case "$1" in
   bringup) TOP=top;    SRC="rtl/top.v rtl/uart.v rtl/regbus.v rtl/cdc.v rtl/clkcount.v rtl/adc_capture.v rtl/dac_gen.v rtl/sdram_test.v rtl/pll_sys.v rtl/periph.v rtl/eth_test.v rtl/hdmi_test.v"
            [ -f rtl/tmds_enc.v ] && SRC="$SRC rtl/tmds_enc.v"
            cat ../ecp5_2adc_2dac.lpf bringup_extra.lpf > $LPF ;;      # the board's constraints, then this design's pulls
-  sdprobe) TOP=sdprobe; SRC="rtl/sdprobe.v rtl/uart.v rtl/regbus.v"
+  sdprobe) TOP=sdprobe; SRC="rtl/sdprobe.v rtl/sd_host.v rtl/uart.v rtl/regbus.v"
            cat ../ecp5_2adc_2dac.lpf sdprobe_extra.lpf > $LPF ;;      # no pull inside the FPGA on CMD and DAT0-3; one on CLK
   *) echo "usage: $0 blink|bringup|sdprobe"; exit 2 ;;
 esac

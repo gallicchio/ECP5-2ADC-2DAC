@@ -46,8 +46,9 @@ the user's group (on bell the `openocd` package's `60-openocd.rules` does; the o
 ## The microSD probe (`sdprobe`)
 
 A second small design, for the card that does not answer (`bringup/CONFIGS.md` section 3): `rtl/sdprobe.v`,
-`sdprobe_extra.lpf`, `host/sdprobe.py`, `sim/tb_sdprobe.v`; `./build.sh sdprobe` makes `build/sdprobe.bit` (one 100 MHz
-clock, 122 MHz reached).  It replaces the scratch design of 2026-11-16 that was never kept.  It has the bring-up
+`rtl/sd_host.v`, `sdprobe_extra.lpf`, `host/sdprobe.py`, `sim/tb_sdprobe.v`; `./build.sh sdprobe` makes
+`build/sdprobe.bit` (one 100 MHz clock; 108 MHz reached with the host in, 2026-12-24).  It replaces the scratch
+design of 2026-11-16 that was never kept.  It has the bring-up
 design's register bus and its own ID, and uses nothing but the socket's six lines, the serial channel and four LEDs
 (LED0 beats while it is loaded).  **Load it into the FPGA only**: the flash keeps the bring-up design, which comes
 back at the next power cycle or press of SW303 PROG.
@@ -56,7 +57,9 @@ back at the next power cycle or press of SW303 PROG.
 openFPGALoader -c ft2232 build/sdprobe.bit
 python3 host/sdprobe.py out --save ../../bringup/data/sdprobe_out.json      # the card OUT of J504
 python3 host/sdprobe.py in --against ../../bringup/data/sdprobe_out.json    # the card IN
-python3 host/sdprobe.py --sim                                               # no board: the RTL, an empty socket, a good card, eight faults
+python3 host/sdprobe.py card                                                # a card that answers: only the host (its data lines at 25 and 50 MHz)
+python3 host/sdprobe.py --sim                                               # no board: the RTL with a socket and a card, 16 worlds (2 minutes)
+python3 host/sdprobe.py --sim --gates                                       # the same against the netlist yosys makes of the RTL (slower)
 ```
 
 | check | what it does | what it can find |
@@ -64,18 +67,40 @@ python3 host/sdprobe.py --sim                                               # no
 | lines | all six released and read, then each driven low in turn and all six read | a line stuck low, a line the FPGA cannot pull low (bridged to +3V3), two lines bridged |
 | rise | each line held low, released, the time until it reads high counted in 10 ns steps: through the board's 47 k that is about 28 ns per pF (CLK has no resistor on the board and uses the pull-up inside the FPGA) | a line that never rises has no pull-up on it: its FPGA ball does not reach the board.  A card adds 5-10 pF to every line that reaches it, so `in` against `out` says, line by line, whether the tail's solder and the spring carry it to the card |
 | native | the card's wake-up in native SD mode at 100 kHz: CMD0, CMD8, CMD55 + ACMD41 until ready, CMD2 (the CID) | needs CLK, CMD, VDD and VSS only: the answers come back on CMD (which the bring-up design always drives, so it cannot do this) |
+| host | (2026-12-24, between native and spi) a real host in the FPGA, `rtl/sd_host.v`: the card brought to its transfer state at 400 kHz (CMD0, CMD8, ACMD41, CMD2, CMD3, CMD9, CMD7), its SCR and block 0 read on DAT0 alone, then four data lines (ACMD6): block 0 at each sampling point at 25 MHz, eight more blocks, then 50 MHz if the card has high speed (CMD6) | every one of the six lines carrying data at speed: a CRC-16 is checked on each data line by itself, so a line that does not carry the card's data is named; which sampling points read clean (the width of the eye in 10 ns steps); the card's identity and size |
 | spi | CMD0 and CMD8 in SPI mode at 100 kHz | needs DAT3 (chip select) and DAT0 (the answer) as well |
 
-`verdict()` turns the four into sentences that name J504's tail, the FPGA ball and the resistor.  Nothing is written to
-the card.  A card that has once answered in SPI mode stays in SPI mode until its power is cycled, so `in` tries native
+`verdict()` turns the five into sentences that name J504's tail, the FPGA ball and the resistor.  Nothing is written to
+the card unless `--write-back` is given: then the host writes the card's last block with the bytes it has just read
+from it (the card's own verdict on the write, 010, says its CRC-16 came right on all four lines).  A card that has once answered in SPI mode stays in SPI mode until its power is cycled, so `in` tries native
 mode first; a card the bring-up design has already woken will answer `spi` and not `native`.
 
-**Simulated only so far (2026-12-23): board A was not on the bench.**  `--sim` runs the same Python against the RTL
+**Simulated only so far (2026-12-24): board A was not on the bench.**  `--sim` runs the same Python against the RTL
 with a socket, its pull-ups and capacitances, and a card that speaks both modes: an empty socket, a good card, a card
-without its supply, CLK, CMD or DAT0 open at the socket, CMD's ball open, CMD bridged to +3V3, DAT0 bridged to CLK,
-and a pull-up missing; each world's verdict is checked.  What only the board can say: the real rise times (the
+without its supply, CLK, CMD, DAT0, DAT2 or DAT3 open at the socket, CMD's ball open, CMD bridged to +3V3, DAT0
+bridged to CLK, a pull-up missing, a fast card, a card left in SPI mode, and `card` alone on a dead and on a good
+card; each world's verdict is checked (16 worlds, 0 failed).  The simulated card is an SDHC card with data: blocks
+on one line or four with a CRC-16 per line, a block that starts under its own response, the bus-width and
+high-speed switches, a write with its verdict and busy; its lines hold garbage from 1 ns after the clock's edge
+until they settle (12 ns), so a sampling point inside that window reads wrong, as on a real card.  With `--gates`
+the design is the netlist of yosys's `synth_ecp5` (`sim/ecp5_gate_models.v` has the block RAM yosys ships only as
+a black box).  What only the board can say: the real rise times (the
 47 k lines should come out at 10-20 pF, 300-600 ns), how much a real card adds, and whether a pin with no pull-up at
-all reads low or drifts high by its own leakage (the timer then shows a rise far slower than 47 k would give).
+all reads low or drifts high by its own leakage (the timer then shows a rise far slower than 47 k would give).  For
+the host: which sampling points read clean with the pins' own delays in the loop (in simulation 0 to 20 ns after
+CLK rises at 25 MHz; at 50 MHz there are only two points 10 ns apart, so high speed may read "no point clean" on a
+board that is sound: 25 MHz is the test, 50 MHz a bonus); a real card's timing (how long it takes to be ready, how
+long before a block starts); an old SDSC card (byte addresses, no CMD8: written for, not simulated).
+
+### `rtl/sd_host.v` by itself
+
+The host uses nothing of the probe and can be lifted into another design (a recorder to the card, a boot loader).
+One command at a time: 48 bits out with their CRC-7, no response or 48 or 136 bits back with its CRC-7 checked, and
+with it one block of 1 to 512 bytes read or written on one data line or four, a CRC-16 per line.  Its clock is the
+design's clock divided (`div`); the lines are read `phase` cycles after CLK rises, and what the host itself drives
+is masked out of what it reads cycle by cycle, so the sampling point may lie a whole clock late.  The top of the
+file says how the pins must be registered around it; `sdprobe.v`'s registers 10-1B are an example of its use and
+`host/sdprobe.py`'s `Probe.card_up()` of the order of commands a card wants.
 
 ## What the simulation says about timing
 
