@@ -66,6 +66,8 @@ FAULTS = {
     "gens_swapped":  "visit 2: SDG CH1 is on ADC B IN and the 33220A on ADC A IN (harmless)",
     "scope_swapped": "visit 2: scope CH1 is on DAC 2 OUT and CH2 on DAC 1 OUT (harmless)",
     "sdg_swapped":   "visit 2: SDG CH1 is on CLK IN and SDG CH2 on ADC A IN (not harmless: their voltage limits differ)",
+    "hp_sdg2_swapped": "visit 2: the 33220A is on CLK IN and SDG CH2 on ADC B IN (not harmless either)",
+    "clkin_deaf":    "CLK IN counts nothing of a sine too slow for its comparator, in place of twice a cycle (nobody has measured which)",
     "no_gen_b":      "visit 2: the 33220A's cable is not on the board",
     "no_scope_clk":  "visit 2: nothing on scope CH3",
     "scope_10x":     "visit 2: a 10x probe instead of a BNC cable on scope CH1",
@@ -85,6 +87,8 @@ CODES_PER_VOLT = 2048.0      # ADC codes per volt at the SMA at gain x1: +-1 V i
 DAC_OPEN_VOLTS_PER_CODE = 2.0 / 8192     # DAC OUT open circuit: code 8192 is 0 V, 16383 is +2 V, 0 is -2 V (BRINGUP.md stage 5)
 CLK_OUT_HIGH = 3.3           # CLK OUT open circuit: a 3.3 V output behind 49.9 ohm
 SOURCE_OHMS = 50.0           # every source on this bench: the generators, DAC OUT, CLK OUT
+CLKIN_CLEAN_SLEW = 0.6e6     # V/s at the crossing: below this the real one chatters and counts each cycle twice (REVB 26: clean at 0.94 V/us,
+                             # 1.86 counts a cycle at 0.31, 2 at 0.09; how it counts far below that nobody has measured)
 CLKIN_MIN_VPP = 0.02         # the CLK IN comparator (TLV3501, 6 mV of hysteresis) counts anything above about this
 NOISE_10K_CODES_PEAK = 0.13  # 10 kohm's Johnson noise in ADC codes at x1: 12.9 nV/rtHz x sqrt(12 MHz) = 45 uV rms = 0.09 codes rms,
                              # stood in for by a sine of that rms (0.13 peak); the simulator multiplies it by the gain
@@ -141,6 +145,7 @@ class SimBench:
             return
         self.plugged.update(sd=1, usb=1, link=1)
         self.usb_prog = True
+        self.clkin_deaf = False
         self.boots_from_flash = True
         self.fpga_configured = True
         if name in ("selftest", "coldboot"):
@@ -191,6 +196,10 @@ class SimBench:
             w["scope1"], w["scope2"] = w["scope2"], w["scope1"]
         elif name == "sdg_swapped":
             w["adc_a"], w["clk_in"] = "sdg2", "sdg1"
+        elif name == "hp_sdg2_swapped":
+            w["adc_b"], w["clk_in"] = "sdg2", "hp"
+        elif name == "clkin_deaf":
+            self.clkin_deaf = True
         elif name == "no_gen_b":
             for k in ("adc_a", "adc_b"):
                 if w[k] == "hp":
@@ -308,7 +317,9 @@ class SimBench:
         if wired in ("sdg1", "sdg2", "hp"):
             sig = self.generator_signal(wired)
             if sig is not None and sig["kind"] in ("SINE", "SQUARE") and 0.5 * sig["open_vpp"] >= CLKIN_MIN_VPP:   # JP3001 in: half
-                return 2, sig["freq"]
+                slow = sig["kind"] == "SINE" and math.pi * sig["freq"] * 0.5 * sig["open_vpp"] < CLKIN_CLEAN_SLEW
+                if not (slow and self.clkin_deaf):
+                    return 2, sig["freq"] * (2 if slow else 1)
         return 0, hz
 
     def generator_signal(self, name):

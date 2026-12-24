@@ -84,6 +84,7 @@ python3 bringup/bench.py --sim --sim-fault crossed,no_card v1b --only sd,dc_tran
 python3 bringup/bench.py --sim step gain_x10 --sim-as-found  # visit 3: the jumper was NOT moved
 python3 bringup/test_bench.py                                # everything: 22 minutes with 8 side by side, PASS or FAIL at the end
 python3 bringup/test_bench.py --quick                        # 6 s: no co-simulation
+python3 bringup/test_bench.py --only v2                      # only the co-simulated commands with "v2" in their names
 ```
 
 `--sim-fault` takes names from `simbench.FAULTS` (`short`, `overcurrent`, `rail_low`, `rail_skipped`, `rail_twice`,
@@ -115,6 +116,11 @@ says nothing about these, which are first exercised on hardware:
 * **The instruments' real behaviour:** how fast the Fluke reads and what it shows with the probe in the air; the
   scope's measurements (how long they take to follow a change, whether its frequency reading is good to 0.1 %),
   putting its settings back, how long a waveform takes to fetch in `step poweron`; the E3646A's mode reports.
+* **A slow sine on J301 CLK IN:** the simulated comparator counts a sine twice a cycle below 0.6 V/us at the crossing, as
+  REVB 26 measured at 1 MHz.  `v2`'s verify uses 10 and 15 kHz, 100 mVpp, where nobody has measured it: verify
+  therefore asks only that CLK IN counts at least half the sine's frequency more than with every generator off.  If the
+  real one counts nothing there (the fault `clkin_deaf`), a generator on CLK IN reads "reaches neither"; when SDG CH2 has
+  taken its place on an ADC input, the visit still stops and names the right cables.
 * **Every analog threshold:** the simulated chain is ideal (quantisation and one code of noise), so no pass window
   for noise, SFDR, flatness, cross-talk, offsets, capture phase or SDRAM latency has been stressed.  The supply
   currents, the rails, the power-on ramps, the DAC clock's overshoot, the LED-to-photodiode path and the taps are

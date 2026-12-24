@@ -364,6 +364,14 @@ def long_commands():
         # ... a swap that is not harmless: one sentence, nothing tested, the bench put back
         ("v2_sdg_swapped", SIM + fault(7, "sdg_swapped") + ["v2"], 1,
          ["STOPPED after verify", "-> swap the two BNC cables at the generator", "the scope put back as found", "are off"], ["adc_abs", "see the last line"]),
+        # ... and the other one: the advice names the right two cables, not the SDG's
+        ("v2_hp_sdg2_swapped", SIM + fault(9, "hp_sdg2_swapped") + ["v2"], 1,
+         ["STOPPED after verify: The 33220A is on CLK IN", "the scope put back as found", "are off"],
+         ["adc_abs", "see the last line", "swap the two BNC cables at the generator", "CH1 and CH2 are on each other's"]),
+        # ... the same with a CLK IN that does not count the slow sine: still the right two cables
+        ("v2_hp_sdg2_deaf", SIM + fault(10, "hp_sdg2_swapped,clkin_deaf") + ["v2"], 1,
+         ["STOPPED after verify: SDG1032X CH2 is on ADC B IN and the 33220A on neither", "the scope put back as found", "are off"],
+         ["swap the two BNC cables at the generator", "CH1 and CH2 are on each other's"]),
         # ... a missing generator cable, a 10x probe, nothing on CH3
         ("v2_missing", SIM + fault(8, "no_gen_b,scope_10x,no_scope_clk") + ["v2", "--only", "adc_abs,dac_dc_scope,clkout_scope"], 0,
          ["reaches neither ADC input nor CLK IN", "a 10x probe is on this channel", "scope CH3 does not follow CLK OUT", "no generator reaches ADC B IN (verify)",
@@ -429,9 +437,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--quick", action="store_true", help="parts 1 to 3 and the commands that need no simulated board")
     ap.add_argument("--jobs", type=int, default=8, help="how many co-simulations run side by side")
+    ap.add_argument("--only", metavar="TEXT", help="only the co-simulated commands whose name contains TEXT (without clearing the simulated boards' logs first, as a full run does)")
     a = ap.parse_args()
     t0 = time.time()
     os.makedirs(OUT, exist_ok=True)
+    if a.only:
+        import cosim
+        cosim.build()
+        run_side_by_side([c for c in long_commands() if a.only in c[0]], a.jobs)
+        print("\n%d commands, %d failed, %.0f s" % (len(results), results.count(False), time.time() - t0))
+        return 0 if results and all(results) else 1
     sim_dir = os.path.join(HERE, "data", "sim")
     if not a.quick:                                   # a full run starts from empty logs: its last commands read what its first ones logged.
         for name in os.listdir(sim_dir):              # (--quick leaves them: it would wipe a full run's logs and reports and rebuild only a few)

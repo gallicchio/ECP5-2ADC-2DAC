@@ -28,6 +28,7 @@ DAC_CHECK = {1: (12288, +1.0), 2: (4096, -1.0)}   # verify's DC codes: +0.5 V an
 SCOPE_CHANNELS = (1, 2, 3)       # the scope channels this visit changes (CH4 is left alone: a tap, in visit 3)
 SWAP_SDG = ('swap the two BNC cables at the generator, so that SDG CH1 feeds an ADC input and SDG CH2 feeds CLK IN (the tests drive the two to '
             'different voltages); then "v2 ready" again.  Nothing was tested')
+SWAP_HP = 'SDG CH2\'s cable belongs on CLK IN and the 33220A\'s on ADC B IN: put those two right, then "v2 ready" again.  Nothing was tested'
 HP_OFF_CLK = 'its cable belongs on ADC B IN (and SDG1032X CH2\'s on CLK IN): move it, then "v2 ready" again.  Nothing was tested'
 TIMEBASES = [s * d for d in (1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3) for s in (1, 2, 5)]      # the scope's 1-2-5 steps, seconds per division
 
@@ -204,9 +205,12 @@ def verify_v2(b):
                     "3.3 V and 0 V on scope CH3", "pass" if f.scope_clk else "FAIL",
                     "" if f.scope_clk else "scope CH3 does not follow CLK OUT: is its BNC cable on?  clkout_scope is skipped; after: `bench.py v2 --only clkout_scope`"))
 
-    # the generators, one at a time, small: where does each arrive?
+    # the generators, one at a time, small: where does each arrive?  On CLK IN a sine this slow and small is not counted
+    # once a cycle: the comparator chatters on it (REVB 26), so what tells is that CLK IN counts much more than with
+    # every generator off, not that it counts the right frequency.
+    clk_idle = bd.clocks(gates=2)["clk_in"]
     arrives = {}                                      # source -> 'a', 'b', 'clk', 'both' or None
-    state = {}
+    state, counted = {}, {}
     for src in ("sdg1", "hp"):
         b.tone(src, VERIFY_HZ[src], VERIFY_VPP)
         b.sleep(0.3)
@@ -220,11 +224,12 @@ def verify_v2(b):
             state[src] = {"gain": 100, "term": True} if clipped else analysis.jumper_state(w[on[0]]["pkpk"] / VERIFY_PKPK)
         elif len(on) == 2:
             arrives[src] = "both"
-        elif abs(clk - VERIFY_HZ[src]) <= 0.05 * VERIFY_HZ[src] + b.count_step_hz():
+        elif clk - clk_idle >= 0.5 * VERIFY_HZ[src]:
             arrives[src] = "clk"
         else:
             arrives[src] = None
-        b.record("verify_gen", quiet=True, source=src, pkpk_a=w["a"]["pkpk"], pkpk_b=w["b"]["pkpk"], clk_in=clk, arrives=arrives[src])
+        b.record("verify_gen", quiet=True, source=src, pkpk_a=w["a"]["pkpk"], pkpk_b=w["b"]["pkpk"], clk_in=clk, clk_idle=clk_idle, arrives=arrives[src])
+        counted[src] = clk
     for src, want in (("sdg1", "a"), ("hp", "b")):
         expected = "ADC %s IN: %.0f codes pp for %.0f mVpp (gain x1, TERM in)" % (want.upper(), VERIFY_PKPK, 1000 * VERIFY_VPP)
         got = arrives[src]
@@ -245,7 +250,7 @@ def verify_v2(b):
                 rows.append(row("verify", name, words, expected, "pass" if got == want else "info",
                                 "" if got == want else "the two generators are on each other's ADC channel: accepted, the tests use them as they are"))
         elif got == "clk":
-            rows.append(row("verify", name, "on CLK IN (it counts %.0f kHz)" % (VERIFY_HZ[src] / 1e3), expected, "FAIL", SWAP_SDG if src == "sdg1" else HP_OFF_CLK))
+            rows.append(row("verify", name, "on CLK IN (it counts %s for the %.0f kHz sine)" % (hz(counted[src]), VERIFY_HZ[src] / 1e3), expected, "FAIL", SWAP_SDG if src == "sdg1" else HP_OFF_CLK))
         elif got == "both":
             rows.append(row("verify", name, "both ADC channels swing", expected, "FAIL", "one cable cannot feed two inputs: a T-piece, or the two inputs joined"))
         else:
@@ -265,13 +270,17 @@ def verify_v2(b):
     b.tone_off("sdg2")
     clk_off = bd.clocks(gates=2)["clk_in"]
     sdg2_on_adc = [ch for ch in ("a", "b") if w[ch]["pkpk"] >= SEEN_CODES]
+    # SDG CH2 on an ADC input has taken some generator's place: the 33220A's if SDG CH1 is where it belongs (this does
+    # not lean on CLK IN having counted the 33220A's slow sine)
+    hp_misplaced = arrives["hp"] == "clk" or (bool(sdg2_on_adc) and arrives["hp"] is None and arrives["sdg1"] in ("a", "b"))
     f.clk_gen = abs(clk_on - 10e6) <= visit1.freq_tolerance(b, 10e6) and clk_off == 0
     value = "CLK IN counts %s with it on, %s with it off" % (hz(clk_on), hz(clk_off))
     expected = "10,000,000 Hz with it on, 0 Hz with it off"
     if f.clk_gen:
         rows.append(row("verify", "SDG1032X CH2", value, expected, "pass"))
     elif sdg2_on_adc:
-        rows.append(row("verify", "SDG1032X CH2", "on ADC %s IN (it swings %d codes)" % (sdg2_on_adc[0].upper(), w[sdg2_on_adc[0]]["pkpk"]), expected, "FAIL", SWAP_SDG))
+        rows.append(row("verify", "SDG1032X CH2", "on ADC %s IN (it swings %d codes)" % (sdg2_on_adc[0].upper(), w[sdg2_on_adc[0]]["pkpk"]), expected, "FAIL",
+                        SWAP_HP if hp_misplaced else SWAP_SDG))
     elif clk_off != 0:
         rows.append(row("verify", "SDG1032X CH2", value, expected, "FAIL",
                         "CLK IN counts with every generator off: the visit-1 SMA cable from CLK OUT is still on it?  clkin_levels and tcxo_ppm are skipped"))
@@ -282,11 +291,12 @@ def verify_v2(b):
 
     # the swaps that are not harmless: the SDG's two channels carry different limits, and the 33220A has none
     stop = None
-    if arrives["sdg1"] == "clk" or sdg2_on_adc:
+    if hp_misplaced:
+        stop = "%s: the 33220A's cable belongs on ADC B IN and SDG1032X CH2's on CLK IN; move them, then \"v2 ready\" again." % (
+            "The 33220A is on CLK IN" if arrives["hp"] == "clk" else "SDG1032X CH2 is on ADC %s IN and the 33220A on neither" % sdg2_on_adc[0].upper())
+    elif arrives["sdg1"] == "clk" or sdg2_on_adc:
         stop = ("SDG1032X CH1 and CH2 are on each other's connectors (CH1 must feed an ADC input, CH2 must feed CLK IN: the tests drive them to "
                 "different voltages): swap the two BNC cables at the generator, then \"v2 ready\" again.")
-    elif arrives["hp"] == "clk":
-        stop = "The 33220A is on CLK IN: its cable belongs on ADC B IN (and SDG1032X CH2's on CLK IN); move it, then \"v2 ready\" again."
     return f, rows, stop
 
 
