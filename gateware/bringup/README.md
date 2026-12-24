@@ -57,8 +57,8 @@ back at the next power cycle or press of SW303 PROG.
 openFPGALoader -c ft2232 build/sdprobe.bit
 python3 host/sdprobe.py out --save ../../bringup/data/sdprobe_out.json      # the card OUT of J504
 python3 host/sdprobe.py in --against ../../bringup/data/sdprobe_out.json    # the card IN
-python3 host/sdprobe.py card                                                # a card that answers: only the host (its data lines at 25 and 50 MHz)
-python3 host/sdprobe.py --sim                                               # no board: the RTL with a socket and a card, 16 worlds (2 minutes)
+python3 host/sdprobe.py card                                                # a card that answers, taken out and pushed back in: only the host (its data lines at 25 and 50 MHz)
+python3 host/sdprobe.py --sim                                               # no board: the RTL with a socket and a card, 17 worlds (2 minutes)
 python3 host/sdprobe.py --sim --gates                                       # the same against the netlist yosys makes of the RTL (slower)
 ```
 
@@ -78,13 +78,27 @@ mode first; a card the bring-up design has already woken will answer `spi` and n
 **Simulated only so far (2026-12-24): board A was not on the bench.**  `--sim` runs the same Python against the RTL
 with a socket, its pull-ups and capacitances, and a card that speaks both modes: an empty socket, a good card, a card
 without its supply, CLK, CMD, DAT0, DAT2 or DAT3 open at the socket, CMD's ball open, CMD bridged to +3V3, DAT0
-bridged to CLK, a pull-up missing, a fast card, a card left in SPI mode, and `card` alone on a dead and on a good
-card; each world's verdict is checked (16 worlds, 0 failed).  The simulated card is an SDHC card with data: blocks
+bridged to CLK, a pull-up missing, a fast card, a card left in SPI mode, an old 2 GB card (byte addresses, no
+CMD8, no high speed), and `card` alone on a dead and on a good card; each world's verdict is checked (17 worlds,
+0 failed).  The simulated card is an SDHC card with data: blocks
 on one line or four with a CRC-16 per line, a block that starts under its own response, the bus-width and
 high-speed switches, a write with its verdict and busy; its lines hold garbage from 1 ns after the clock's edge
 until they settle (12 ns), so a sampling point inside that window reads wrong, as on a real card.  With `--gates`
 the design is the netlist of yosys's `synth_ecp5` (`sim/ecp5_gate_models.v` has the block RAM yosys ships only as
-a black box).  What only the board can say: the real rise times (the
+a black box): the empty socket, the good card and `card --write-back` pass on it as on the RTL (2026-12-24, 41
+minutes for the three on a busy bench PC; `--only "good card"` picks them).
+
+**The simulated card and the host have one author, so a misreading of the SD specification would be in both.**
+What stands against that: the frames and CRCs were checked against the specification's own examples (CMD0
+`40 00 00 00 00 95`, CMD8 `48 00 00 01 aa 87`, CMD17 of block 0 ending `55`; the CRC-16 of 512 bytes of ff is
+7fa1), and the host was read, not run, against a card model by other people (`bench/verilog/sdModel.v` of
+github.com/mczerski/SD-card-controller, the opencores SD card controller): its command sampling, the start of a
+response, a block's start bit, the high nibble first with DAT3 its top bit, each line's CRC-16 top bit first, the
+end bit, and a write's verdict on DAT0 (start, 010, end, then low while busy) are what `rtl/sd_host.v` sends and
+expects.  That model was not simulated with the host: it is not in this repository, and running it is Jason's to
+allow.  Things about it worth knowing if it ever is: no CMD8 (an SD 1.0 card), byte addresses, data on four lines
+only, no CMD6, CMD13 or ACMD51, its OCR's ready bit upside down (set for 63 clocks after CMD0, clear after), and
+three switches that make it send a wrong CRC (`add_wrong_data_crc`, `add_wrong_cmd_crc`, `add_wrong_cmd_indx`).  What only the board can say: the real rise times (the
 47 k lines should come out at 10-20 pF, 300-600 ns), how much a real card adds, and whether a pin with no pull-up at
 all reads low or drifts high by its own leakage (the timer then shows a rise far slower than 47 k would give).  For
 the host: which sampling points read clean with the pins' own delays in the loop (in simulation 0 to 20 ns after

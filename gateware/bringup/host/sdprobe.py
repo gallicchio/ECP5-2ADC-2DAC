@@ -5,7 +5,7 @@
     python3 host/sdprobe.py out --save ../../bringup/data/sdprobe_out.json     # the card OUT of J504: the lines alone
     python3 host/sdprobe.py in --against ../../bringup/data/sdprobe_out.json   # the card IN: the lines, then the card
     python3 host/sdprobe.py card                                # a card that answers: only the host (data at 25 and 50 MHz)
-    python3 host/sdprobe.py --sim                               # the same procedure against the RTL, through 16 worlds
+    python3 host/sdprobe.py --sim                               # the same procedure against the RTL, through 17 worlds
 
 Five checks, the first two with or without a card:
 
@@ -568,7 +568,11 @@ def verdict_host(h):
     say, dead = [], []
     up = h['up']
     if up['failed']:
-        return ['FAULT the host (native SD mode at the start-up clock): %s.' % up['failed']], False, dead
+        say.append('FAULT the host (native SD mode at the start-up clock): %s.' % up['failed'])
+        if 'no response' in up['failed']:                     # what `card` by itself most often meets
+            say.append('      A card that has been in SPI mode since it got its power answers nothing in native mode: this script\'s `in` run ends with an SPI'
+                       ' check and the bring-up design\'s card check is one.  Take the card out, push it back in, and run this again.')
+        return say, False, dead
     cid, size = up['cid'], up.get('blocks')
     say.append('ok    the host: ready after %d ACMD41 (OCR %s: %s); CID maker 0x%02x, name %r, serial %s, made %s; address %04x%s; selected%s.'
                % (up['acmd41_tries'], up['ocr'], 'block addresses, SDHC or SDXC' if up['ccs'] else 'byte addresses, SDSC',

@@ -6809,3 +6809,102 @@ nothing of the microSD in it: left as found, for Jason to say.  The last case, t
 off by this session's own 50-minute limit at 65 pass, 0 FAIL, its `sd` rows passed.
 
 Commits (local, not pushed): 563f8ae (the review and its records), bd54cce (`sdprobe`), and this entry's.
+
+## Prompt 217 2026-12-24 10:51 (relayed by the big-plans session on bell to every active session, not typed here)
+
+Relayed from Jason by the big-plans session: write your project's gateware and firmware today, and simulate and debug
+it, before 11:30 pm tonight (2026-12-24, Pacific).
+
+His words to me, at 10:50 am and a few minutes after:
+"Tell all of the active claude agents that they should write gateware and firmware today before 11:30pm before tokens
+expire. Simulate and debug it."
+"They should each simulate and debug."
+
+So each session does its own project: write it, simulate it, debug it. The token allowance runs out at 11:30 pm, so
+before then leave your files and notes in a state the next session can pick up.
+
+Three things from me, not from Jason:
+- This is a relay. It is not his approval of anything your own rules make you ask him about (ordering, pushing,
+  installing). He follows each session and can confirm there.
+- `bell` is at a load of 63 on 32 cores right now. His standing rule for this machine: `nice` every process, leave two
+  cores free, `OMP_NUM_THREADS=2`, and stop only processes you started, by PID. Keep simulations small, or run them one
+  at a time.
+- If your project has neither an FPGA nor a microcontroller, this does not apply. Say so in your own session.
+
+No reply to me is needed. Report in your own session.
+
+## Response 217 2026-12-24 10:51 - 12:23 Claude Fable 5.2
+
+**Written, simulated and debugged today: an SD-card host in the FPGA for the microSD probe.  Nothing ran on a board**
+(board A is not on bell: `lsusb` at 12:15 shows no FT2232H); no instrument was touched, nothing was pushed, ordered or
+installed.
+
+**What was chosen, and why.**  The prompt is a relay, to every session, of "write gateware and firmware ... simulate
+and debug it".  This board has no microcontroller, so there is no firmware of that kind; its bring-up gateware
+exists.  The one open question that gateware can help with is the microSD card that never answered (Prompt 216): the
+probe design of 2026-12-23 could say whether a card answers on CMD, but put no data on DAT0-DAT3 at speed, so a data
+line that does not reach the card would have gone unseen.  So the piece written is a real host.  Jason can redirect
+this: other gateware this board lacks is a USB device on USB USER (blocked by REVB 20 on rev A), a stand-alone scope
+on HDMI (the tutorial's idea 20), and a processor-with-C chapter for the tutorial; none was started.
+
+**What was written** (commits below):
+
+* `gateware/bringup/rtl/sd_host.v` (new, about 270 lines, uses nothing of the probe): native SD mode, one command at
+  a time: 48 bits out with their CRC-7; no response, 48 or 136 bits back with the CRC-7 checked; with it one block of
+  1 to 512 bytes read or written on DAT0 alone or on four lines, a CRC-16 on each line; a read may start under its
+  own response; a write takes the card's verdict (010) and waits out busy; R1b busy; CLK is the 100 MHz clock
+  divided (400 kHz to 50 MHz); the lines are read a settable number of 10 ns steps after CLK rises, and what the
+  host itself drives is masked from what it reads, so the sampling point may lie more than a clock late.
+* `rtl/sdprobe.v`: registers 10-1B (control, argument, command, status, response, write buffer, read-buffer dump);
+  version 20261224.  `build/sdprobe.bit` rebuilt: 108.24 MHz reached at 100 (seed 1).
+* `host/sdprobe.py`: `card_up()` (CMD0, CMD8, ACMD41, CMD2, CMD3, CMD9, CMD7, CMD16), the SCR and block 0 on DAT0,
+  ACMD6, block 0 at every sampling point on four lines, eight more blocks, CMD6 and 50 MHz; a line whose CRC-16 is
+  wrong at every point is named with its tail of J504, its ball and its resistor.  `in` runs it between the native
+  and the SPI checks; `card` runs it alone; `--write-back` writes the card's last block with its own bytes; the
+  simulation's worlds also write blocks 5, 6 and 7.  Nothing is written to a real card without `--write-back`.
+* `sim/tb_sdprobe.v`: the simulated card now carries data (an SDHC card, or an old 2 GB one with byte addresses and
+  no CMD8 or CMD6), switches width and speed, checks a write's CRC per line, and holds garbage on its lines from 1 ns
+  after the clock edge until they settle (12 ns), so a wrong sampling point reads wrong.
+* `sim/ecp5_gate_models.v` and `--sim --gates`: the same Python against the netlist yosys makes of the RTL (the
+  block RAM model is new; yosys ships it as a black box).
+* README (the probe's section, and `sd_host.v` by itself), CONFIGS 3d, STATUS, a BRINGUP_LOG row.
+
+**What simulation found and what was fixed.**
+
+* The old SPI check read its answer one bit early once the testbench passed DAT3 through to the card: the pattern
+  dropped chip select in the same step as CLK fell.  `Pattern.clock` now leaves CLK low one step when chip select
+  changes (a real card would have counted that edge too).
+* Yosys refused two initialised output registers in one declaration; one port per line.
+* Timing: 83-87 MHz at first (the write buffer's block RAM, then a byte multiplexer, then the CRC-16 in one cycle).
+  The buffer is now a byte wide with a register behind it: 108 MHz.
+* A card left in SPI mode (by the bring-up design's check, or by this script's own SPI check) answers nothing in
+  native mode until it loses power: the host check runs before the SPI check, the verdict says so, and `card` alone
+  tells Jason to take the card out and push it back in.
+* An old card's path (no CMD8, byte addresses, no CMD6) was written and at first not simulated: now a world.
+
+**Results.**  `python3 host/sdprobe.py --sim`: 17 worlds, 0 failed (last run 12:23): a good card, a card without
+supply, CLK, CMD, DAT0, DAT2 or DAT3 open, CMD's ball open, CMD to +3V3, DAT0 to CLK, a pull-up missing, a fast card,
+a card left in SPI mode, an old 2 GB card, `card` on a dead and on a good card, and the empty socket.  The good card:
+ready after 3 ACMD41, 7.9 GB, block 0 on one line and four, sampling points 0, 10 and 20 ns clean and 30 ns not,
+50 MHz, writes on one line, four lines and at 50 MHz read back.  DAT2 open: "the CRC-16 is wrong on DAT2 (J504 tail
+1, FPGA P13, R6501) at every sampling point and right on the other lines".  The netlist (`--sim --gates --only "good
+card"`): 3 worlds, 0 failed, 41 minutes.  CRCs against the SD specification's examples: CMD0 ...95, CMD8 ...87,
+512 bytes of ff give 7fa1.
+
+**What this does not show.**  Real pads and a real card: which sampling points are clean on the board, and 50 MHz
+at all (two points 10 ns apart: it may fail on a sound board; 25 MHz is the test).  The simulated card and the host
+have one author.  To put something independent against it, a card model by other people (`sdModel.v` of the
+opencores SD card controller) was fetched into the session's scratch directory and read: its command sampling, the
+start of a response and of a block, the nibble order, each line's CRC-16 and a write's verdict are what `sd_host.v`
+sends and expects.  **It was not run with the host**: the session's permission check declined that run, so whether
+to simulate against code fetched from outside is Jason's to say.  Nothing of it is in the repository; the README
+notes that model's quirks for whoever does run it, and the unfinished `--ext` option for it was taken back out.
+
+**Machine.**  bell was at a load of 44-63: every run was niced, at most four simulators and one build at a time; the
+one process stopped was this session's own superseded build, by its PID.
+
+**Open, for Jason.**  (1) The bench steps are unchanged: STATUS, "The next thing Jason does" (the card in a PC
+reader first).  (2) `bringup/test_bench.py`'s `v2_sdg_swapped` still fails as on 2026-12-23: is the test or the hint
+wrong?  (3) Whether to go on to other gateware (above).
+
+Commits (local, not pushed): e48813d (the host, the probe, the simulation, the bit stream), then the records.
