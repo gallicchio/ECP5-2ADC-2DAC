@@ -6908,3 +6908,43 @@ reader first).  (2) `bringup/test_bench.py`'s `v2_sdg_swapped` still fails as on
 wrong?  (3) Whether to go on to other gateware (above).
 
 Commits (local, not pushed): e48813d (the host, the probe, the simulation, the bit stream), then the records.
+
+## Prompt 218 2026-12-24 14:22
+
+Continue as Opus
+
+## Response 218 2026-12-24 14:22 - 14:45 Claude Opus 5.6
+
+(The model changed here; the time of the prompt is that of the session's first command after it.)  Nothing ran on a
+board (`lsusb` at 14:22: no FT2232H); no instrument was touched; nothing was pushed.
+
+**The open question of Responses 216 and 217, `v2_sdg_swapped`, is answered: the test was right.**  It was put there as
+"is the test or the hint wrong", after the note of 2026-11-16 (18:15) that called it the tool's test against its own
+message.  Neither was the fault.  The case has SDG1032X CH1 on J301 CLK IN and CH2 on J101 ADC A IN, and visit 2's
+`verify` said two things that contradict each other: CH1 "reaches neither ADC input nor CLK IN", look for its cable and
+run `--only adc_abs,...` again; and, two rows down, swap the two cables.
+
+* **Why.**  `verify` sends each generator as a 10 or 15 kHz sine of 100 mVpp, and called it "on CLK IN" only if CLK IN
+  counted that frequency within 5 % and one count.  Simulated, it counted 12,000 for 10,000 (a 1 ms gate, and the
+  counter's own hand-over to a clock this slow).  On the board it would be further off: REVB 26 measured each
+  crossing counted twice below 0.3-0.9 V/us, and this sine crosses at 0.003 V/us.
+* **A second fault beside it**, found by adding the case: with the 33220A on CLK IN and SDG CH2 on J102 ADC B IN,
+  `verify` said to swap the SDG's two cables, which leaves the 33220A on CLK IN.
+* **What was at stake: the advice only.**  Both swaps already stopped the visit before any test level went out.
+
+**What changed.**  `visit2.py`: a generator is on CLK IN if CLK IN counts at least half its frequency more than with
+every generator off (read first); SDG CH2 on an ADC input while SDG CH1 is on the other means the 33220A is the one
+misplaced, whatever CLK IN counted; the row gives the count it saw.  `simbench.py`: the simulated CLK IN counts a sine
+twice a cycle below 0.6 V/us, as REVB 26 has it (it used to count it cleanly and so hid this), and two faults,
+`hp_sdg2_swapped` and `clkin_deaf` (a slow sine not counted at all: nobody has measured 10 kHz there).
+`test_bench.py`: two cases for them, and `--only TEXT` for some of the co-simulated commands.  README and STATUS say so.
+
+**Checked.**  Before the fix, on the new simulation: `v2_sdg_swapped` and `v2_hp_sdg2_swapped` fail, `v2_swapped`
+passes.  After it: `--only v2` on the final code: 7 commands, 0 failed (the whole visit 61 pass, 0 FAIL, CLK IN's level and TCXO tests among
+them; both harmless swaps; the three harmful ones; the missing cables; `step_tap_n4v2`), 700 s.  `--quick`: 167 checks, 0 failed.  The visit-1 and visit-3 co-simulated cases were not run
+again, except `step_tap_n4v2`: they do not use what changed.
+
+**Still for Jason**: whether to simulate the SD host against the card model from outside (Response 217), and whether to
+go on to other gateware.  The bench steps are unchanged.
+
+Commits (local, not pushed): c59a67a (the fix, the simulation, the cases), then this record.

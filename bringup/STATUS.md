@@ -4,7 +4,7 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-24 12:16, by Claude (Prompt 217).  The project lives in its own repository,
+Updated: **2026-12-24 14:45, by Claude (Prompt 218).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
 **Where we are (2026-12-24): board A is off the bench PC (bell saw no FT2232H on 2026-12-23 at 15:19 and 15:38, nor on
@@ -44,7 +44,7 @@ is still cabled and jumpered as below is not known: look before believing a row.
 | | |
 |---|---|
 | **2026-12-23, 2026-12-24** | board A not attached to bell (`lsusb` 2026-12-23 15:19 and 15:38, 2026-12-24 12:15: no FT2232H).  The bench's supplies and generators are claimed by GPSDO-PYNQ-Z2; this project's Fluke45 claim of 2026-11-17 14:18:05 is still listed ("J602 RAILS +1V1"): CONFIGS 3 wants the Fluke, so it was left.  The sessions of both days switched nothing on and touched no instrument. |
-| **What the session left running** (2026-12-24 12:16) | nothing: its simulations and builds have ended.  `gateware/bringup/build/sdprobe.bit` is the probe with the host (built 2026-12-24 11:28, 108 MHz reached at 100; not loaded into anything).  `bringup/test_bench.py` has one failing case that neither day touched, `v2_sdg_swapped` (the word "adc_abs" in a verify row's hint): Jason to say whether the test or the hint is wrong. |
+| **What the session left running** (2026-12-24 14:45) | nothing: its simulations and builds have ended.  `gateware/bringup/build/sdprobe.bit` is the probe with the host (built 2026-12-24 11:28, 108 MHz reached at 100; not loaded into anything).  `bringup/test_bench.py`'s failing case `v2_sdg_swapped` is settled (Prompt 218): the test was right, and visit 2's `verify` did not recognise a generator on J301 CLK IN (REVB 26: the comparator chatters on a slow sine); fixed in `visit2.py`, simulated only. |
 | **Board on the bench** | **A**, reworked: FB6241 gone, a wire from R6222's +3V3 end to its left pad (VPHY 3.3 V); USB PROG through the D+/D- swapped cable.  Board B still in the bag. |
 | **Powered?** | **yes, from USB PROG** (+1V1 1.1041 V at 2026-11-19 08:43:10).  The E3646A is **not connected** to the board. |
 | **Cabled to the board** | J204 (DAC 1 OUT) -> SMA -> J101 (ADC A IN) (the gain check, 2026-11-18 16:00); the AMOD-P boards are off both boards (paused, Prompt 174).  JP101 TERM in.  An LED on J210 LED EXT (anode pin 1 +5V, cathode pin 2), JP2009 on EXT.  J401 (ETHERNET); both USB-C; the Fluke on J602 (RAILS) +1V1, black on GND.  The scope's CH4 went to another project (2026-11-18 16:1x); whether a U.FL pigtail is still on J108 TAP B is not known to the session. |
