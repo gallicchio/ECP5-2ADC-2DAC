@@ -59,6 +59,7 @@ python3 host/sdprobe.py out --save ../../bringup/data/sdprobe_out.json      # th
 python3 host/sdprobe.py in --against ../../bringup/data/sdprobe_out.json    # the card IN
 python3 host/sdprobe.py card                                                # a card that answers, taken out and pushed back in: only the host (its data lines at 25 and 50 MHz)
 python3 host/sdprobe.py --sim                                               # no board: the RTL with a socket and a card, 17 worlds (2 minutes)
+python3 host/sdprobe.py --sim --ext DIR                                     # the host against a card model by other people, in DIR (below; 15 seconds)
 python3 host/sdprobe.py --sim --gates                                       # the same against the netlist yosys makes of the RTL (slower)
 ```
 
@@ -88,15 +89,21 @@ the design is the netlist of yosys's `synth_ecp5` (`sim/ecp5_gate_models.v` has 
 a black box): the empty socket, the good card and `card --write-back` pass on it as on the RTL (2026-12-24, 41
 minutes for the three on a busy bench PC; `--only "good card"` picks them).
 
-**The simulated card and the host have one author, so a misreading of the SD specification would be in both.**
+**The simulated card and the host have one author, so a misreading of the SD specification could be in both.**
 What stands against that: the frames and CRCs were checked against the specification's own examples (CMD0
 `40 00 00 00 00 95`, CMD8 `48 00 00 01 aa 87`, CMD17 of block 0 ending `55`; the CRC-16 of 512 bytes of ff is
-7fa1), and the host was read, not run, against a card model by other people (`bench/verilog/sdModel.v` of
-github.com/mczerski/SD-card-controller, the opencores SD card controller): its command sampling, the start of a
-response, a block's start bit, the high nibble first with DAT3 its top bit, each line's CRC-16 top bit first, the
-end bit, and a write's verdict on DAT0 (start, 010, end, then low while busy) are what `rtl/sd_host.v` sends and
-expects.  That model was not simulated with the host: it is not in this repository, and running it is Jason's to
-allow.  Things about it worth knowing if it ever is: no CMD8 (an SD 1.0 card), byte addresses, data on four lines
+7fa1), and **the host works a card model by other people** (`bench/verilog/sdModel.v` of
+github.com/mczerski/SD-card-controller, the opencores SD card controller, unmodified; `--sim --ext DIR`, 2026-12-24:
+24 checks, 0 failed).  They are: the card brought up on CLK and CMD (its CID's 136 bits as the model holds them), blocks
+read on four lines at 25 and 50 MHz at every sampling point with the bytes of the model's disk, blocks written that the
+model finds right (010) and that read back, and a wrong CRC-7 or CRC-16 noticed each way.  Four faults planted in
+`rtl/sd_host.v` (either CRC's polynomial, two lines' CRCs swapped in a write, a byte's nibbles swapped in a read) each
+fail it.  **Not covered by it**, so still resting on our own card alone: data on one line, CMD8, CMD6 (high speed),
+CMD13, ACMD51, and any output delay (the model has none).
+
+The model is not in this repository (LGPL): DIR needs its `sdModel.v` and, from `rtl/verilog/`, `sd_crc_7.v` and
+`sd_crc_16.v`.  Things about it worth knowing: a clock edge at time 0 leaves its state machine stuck, so
+`sim/tb_sdprobe.v` holds its clock low for the first microsecond; no CMD8 (an SD 1.0 card), byte addresses, data on four lines
 only, no CMD6, CMD13 or ACMD51, its OCR's ready bit upside down (set for 63 clocks after CMD0, clear after), and
 three switches that make it send a wrong CRC (`add_wrong_data_crc`, `add_wrong_cmd_crc`, `add_wrong_cmd_indx`).  What only the board can say: the real rise times (the
 47 k lines should come out at 10-20 pF, 300-600 ns), how much a real card adds, and whether a pin with no pull-up at

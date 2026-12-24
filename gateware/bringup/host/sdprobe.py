@@ -32,6 +32,7 @@ Nothing is written to the card unless --write-back is given: then its last block
 import argparse
 import json
 import os
+import random
 import statistics
 import struct
 import subprocess
@@ -745,15 +746,20 @@ def verdict(r, base=None):
 
 # ---- the simulated board (sim/tb_sdprobe.v) ---------------------------------------------------------------------
 OSS = os.environ.get('OSS_CAD_SUITE', '/home/jason/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite')
-KNOBS = {'card': 1, 'open': 2, 'ball': 3, 'bridge': 4, 'power': 5, 'nopull': 6, 'cb': 7, 'cc': 8, 't_out': 9, 'spi_mode': 10, 'old': 11}
+KNOBS = {'card': 1, 'open': 2, 'ball': 3, 'bridge': 4, 'power': 5, 'nopull': 6, 'cb': 7, 'cc': 8, 't_out': 9, 'spi_mode': 10, 'old': 11, 'ext_bad_data_crc': 12, 'ext_bad_cmd_crc': 13}
 
 
 RTL = ['rtl/sdprobe.v', 'rtl/sd_host.v', 'rtl/uart.v', 'rtl/regbus.v']
 
 
-def build_sim(gates=False):
+EXT_FILES = ('sdModel.v', 'sd_crc_7.v', 'sd_crc_16.v')       # the card model from elsewhere (README: where it is)
+EXT_DISK = random.Random(1).randbytes(4096)                  # what its card holds: eight blocks
+
+
+def build_sim(gates=False, ext=None):
     """The simulator: of the RTL, or (gates) of the netlist yosys's synth_ecp5 makes of it, as the bit stream has it
-    but for the UART's rate and the host's timeout, which are the simulation's."""
+    but for the UART's rate and the host's timeout, which are the simulation's.  ext: a directory with EXT_FILES,
+    whose card then takes the place of the testbench's own."""
     def stale(target, srcs):
         return not os.path.exists(target) or any(os.path.getmtime(f) > os.path.getmtime(target) for f in srcs)
     rtl = [os.path.join(TOP, f) for f in RTL]
@@ -770,8 +776,14 @@ def build_sim(gates=False):
         flags = ['-DGATES', '-I', os.path.join(OSS, 'share', 'yosys', 'ecp5')]
     else:
         design = rtl
-    vvp = os.path.join(TOP, 'build', 'tb_sdprobe_gates.vvp' if gates else 'tb_sdprobe.vvp')
+    vvp = os.path.join(TOP, 'build', 'tb_sdprobe%s%s.vvp' % ('_gates' if gates else '', '_ext' if ext else ''))
     srcs = [os.path.join(TOP, 'sim/tb_sdprobe.v')] + design + [os.path.join(TOP, f) for f in ('sim/ecp5_sim_models.v', 'sim/models2.v')]
+    if ext:
+        disk = os.path.join(TOP, 'build', 'ext_disk.hex')
+        with open(disk, 'w') as f:
+            f.write(''.join('%02x\n' % b for b in EXT_DISK))
+        srcs += [os.path.join(ext, f) for f in EXT_FILES]
+        flags += ['-DEXTCARD', '-DEXT_RAMDISK="%s"' % disk, '-DEXT_LOG="%s"' % os.path.join(TOP, 'build', 'ext_card.log')]
     if stale(vvp, srcs):
         tmp = '%s.%d' % (vvp, os.getpid())                    # whole or not at all: another run may be starting
         subprocess.check_call([os.path.join(OSS, 'bin', 'iverilog'), '-g2012'] + flags + ['-o', tmp, '-s', 'tb_sdprobe'] + srcs)
@@ -785,9 +797,10 @@ class SimTransport(ecp5bu.Transport):
     step_s = 1e-6                   # patterns five times faster than on the board (the models do not mind): shorter runs
     div_slow = 24                   # and the host's start-up clock 2 MHz for 400 kHz
     gates = False                   # the netlist of yosys in place of the RTL
+    ext = None                      # a directory with the card model from elsewhere, in place of the testbench's own
 
     def __init__(self, **knobs):
-        vvp = build_sim(self.gates)
+        vvp = build_sim(self.gates, self.ext)
         self.dir = tempfile.mkdtemp(prefix='sdprobe_sim_')
         self.cmd_path, self.resp_path = os.path.join(self.dir, 'cmd'), os.path.join(self.dir, 'resp')
         os.mkfifo(self.cmd_path); os.mkfifo(self.resp_path)
@@ -946,6 +959,98 @@ def selftest(only=None, jobs=4, gates=False):
     return 1 if failed else 0
 
 
+def ext_check(ext, gates=False):
+    """The host against a card model its author did not write: sdModel.v of the opencores "SD card controller"
+    (bench/verilog/sdModel.v, rtl/verilog/sd_crc_7.v and sd_crc_16.v of github.com/mczerski/SD-card-controller, in
+    the directory `ext`; LGPL, not kept in this repository).  The model is an SD 1.0 card: no CMD8, byte addresses,
+    data on four lines only (so nothing here is on one line), no CMD6, CMD13 or ACMD51.  Its ready bit in the OCR
+    is upside down (set for the 63 clocks after CMD0, clear ever after), so that bit is not looked at.  It changes
+    its lines as CLK falls with no delay: every sampling point reads clean."""
+    SimTransport.gates, SimTransport.ext = gates, ext
+    done, failed = [], []
+
+    def check(name, ok, detail=''):
+        done.append(name)
+        if not ok:
+            failed.append(name)
+        print('%s  %s%s' % ('ok  ' if ok else 'FAIL', name, '  (%s)' % detail if detail else ''), flush=True)
+
+    def clean_points(sc):
+        return [ph for ph in sorted(sc) if not (sc[ph]['crc_bad'] or sc[ph]['cmd_bad'] or sc[ph]['timeout'] or sc[ph]['end_bad'])]
+
+    def block(n):
+        return EXT_DISK[512 * n:512 * n + 512]
+    with Probe(SimTransport(card=1)) as p:
+        p.pins(0x3F, 0)
+        p.host(en=True, wide=False, phase=1, div=p.div_slow, blen=512)
+        p.t.sleep(200 * 2 * (p.div_slow + 1) / F_CLK / p.scale)
+        p.cmd(0, 0, resp=0)
+        r = p.cmd(8, 0x1AA)
+        check('CMD8 gets no answer (an SD 1.0 card)', r['no_response'])
+        r = p.cmd(55, 0)
+        check('CMD55: a response, index 55, its CRC-7 right', not r['no_response'] and not r['crc_bad'] and r.get('rindex') == 55, str(r))
+        r = p.cmd(41, 0x00FF8000)
+        check('ACMD41: the OCR', not r['no_response'] and r.get('value', 0) & 0x7FFFFFFF == 0x00FF8000, str(r))
+        r = p.cmd(2, 0, resp=2)
+        check('CMD2: 136 bits, the CID the model holds, its CRC-7 right', not r['no_response'] and r.get('value') == 0x1b534d534d49202010025166450082 and not r['crc_bad'],
+              '%030x, CRC %s' % (r.get('value', 0), 'wrong' if r['crc_bad'] else 'right'))
+        r = p.cmd(3, 0)
+        rca = r.get('value', 0) >> 16
+        check('CMD3: the card\'s address', not r['no_response'] and not r['crc_bad'] and rca == 0x2000, '%04x' % rca)
+        r = p.cmd(7, rca << 16, busy=True)
+        check('CMD7: selected', not r['no_response'] and not r['crc_bad'] and not r['dat_timeout'], str(r))
+        p.cmd(55, rca << 16)
+        r = p.cmd(6, 2)
+        check('ACMD6: four data lines', not r['no_response'] and not r['crc_bad'], str(r))
+        p.cmd(16, 512)
+
+        p.host(wide=True, div=1)
+        pts = clean_points(p.scan(0, 4))
+        check('25 MHz: block 0 read at each sampling point, all four clean', pts == [0, 1, 2, 3], str(pts))
+        p.host(phase=1)
+        for n in (0, 1, 7):
+            r, d = p.data_in(17, 512 * n)
+            check('block %d read: the bytes of the model\'s disk, the CRC-16 right on all four lines' % n, r['clean'] and d == block(n), str(r))
+        new = random.Random(2).randbytes(512)
+        r = p.data_out(24, 512 * 3, new)
+        check('block 3 written: the model finds the CRC-16 right on all four lines (its verdict 010)', r['taken'], 'verdict %s' % format(r['wr_status'], '03b'))
+        r, d = p.data_in(17, 512 * 3)
+        check('  it reads back the same', r['clean'] and d == new, str(r))
+        for n in (2, 4):
+            r, d = p.data_in(17, 512 * n)
+            check('  block %d beside it is untouched' % n, r['clean'] and d == block(n), str(r))
+
+        p.t.world(ext_bad_data_crc=1)
+        r, d = p.data_in(17, 0)
+        check('the model made to send a wrong CRC-16: the host says so on every line, the bytes still right', r['dat_crc_bad'] == 15 and d == block(0), str(r))
+        r = p.data_out(24, 512 * 5, new)
+        check('the model made to find the CRC-16 wrong: the host reports a verdict that is not 010', not r['taken'] and not r['dat_timeout'] and not r['no_response'],
+              'verdict %s' % format(r['wr_status'], '03b'))
+        p.t.world(ext_bad_data_crc=0)
+        r, d = p.data_in(17, 0)
+        check('  and block 0 reads clean again', r['clean'] and d == block(0), str(r))
+        p.t.world(ext_bad_cmd_crc=1)
+        r = p.cmd(16, 512)
+        check('the model made to send a wrong CRC-7: the host says so', r['crc_bad'] and not r['no_response'], str(r))
+        p.t.world(ext_bad_cmd_crc=0)
+        r = p.cmd(16, 512)
+        check('  and the next response is clean', not r['crc_bad'] and not r['no_response'], str(r))
+
+        p.host(div=0)
+        pts = clean_points(p.scan(0, 2))
+        check('50 MHz: block 0 read at both sampling points, both clean', pts == [0, 1], str(pts))
+        p.host(phase=0)
+        r, d = p.data_in(17, 512)
+        check('50 MHz: block 1 read', r['clean'] and d == block(1), str(r))
+        new = random.Random(3).randbytes(512)
+        r = p.data_out(24, 512 * 6, new)
+        check('50 MHz: block 6 written (verdict 010)', r['taken'], 'verdict %s' % format(r['wr_status'], '03b'))
+        r, d = p.data_in(17, 512 * 6)
+        check('  it reads back the same', r['clean'] and d == new, str(r))
+    print('\n%d checks against the card model from elsewhere, %d failed' % (len(done), len(failed)))
+    return 1 if failed else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('what', nargs='?', choices=['out', 'in', 'card'], help='out: the socket empty (lines and rise times only); in: a card in (every check); '
@@ -953,12 +1058,18 @@ def main():
     ap.add_argument('--write-back', action='store_true', help="with in or card: also write the card's last block with its own bytes (four lines, 25 MHz)")
     ap.add_argument('--jobs', type=int, default=4, help='with --sim: simulators side by side')
     ap.add_argument('--gates', action='store_true', help="with --sim: the netlist yosys's synth_ecp5 makes of the RTL in place of the RTL (slower)")
+    ap.add_argument('--ext', metavar='DIR', help='with --sim: the host against the opencores card model in DIR (sdModel.v, sd_crc_7.v, sd_crc_16.v; '
+                    'the README says where they are) in place of the worlds')
     ap.add_argument('--port', default='auto', help="the FT2232H's channel B (default: found under /dev/serial/by-id)")
     ap.add_argument('--save', help='write the result to this JSON file')
     ap.add_argument('--against', help='the JSON of an `out` run: the rise times are compared with it')
     ap.add_argument('--sim', action='store_true', help='run the procedure against rtl/sdprobe.v in iverilog, through its worlds; no board')
     ap.add_argument('--only', help='with --sim: only the worlds whose name holds this')
     a = ap.parse_args()
+    if a.ext and not a.sim:
+        ap.error('--ext goes with --sim')
+    if a.sim and a.ext:
+        return ext_check(os.path.abspath(a.ext), a.gates)
     if a.sim:
         return selftest(a.only, a.jobs, a.gates)
     if not a.what:

@@ -6995,3 +6995,32 @@ trials after that ran on copies, with no network.
 **Records.**  REVB 33, STATUS (the rework, the next order), BRINGUP 5.4 and 6.7, DESIGN.md, a BRINGUP_LOG row,
 `bringup/figs/revb33_d201_as_delivered.jpg`; and a rule in ai-pcb-design's guide/parts (committed there, not pushed).
 `build.py` was not run; nothing on the board or in the generators in `gen/` and `pcb/` was changed.
+
+## Prompt 220 2026-12-24 15:28
+
+Yes
+
+(The answer to: "May I run that downloaded OpenCores card model in simulation against our SD host?", to be run only in the
+scratch folder.  The time is that of the session's first command after it.)
+
+## Response 220 2026-12-24 15:28 - 15:31 Claude Opus 5.6
+
+**Our SD host works a card model that neither of us wrote: 24 checks, 0 failed.**  The model is `sdModel.v` of the opencores
+SD card controller, unmodified; its three files were read through first (their only file access is one disk image read and one
+log written).  It ran in a scratch copy of the gateware.  The host brings the card up, reads the model's 136-bit CID, reads
+blocks on four lines at 25 and 50 MHz with the right bytes at every sampling point, writes blocks that the model accepts and
+that read back the same, and notices a wrong CRC-7 and CRC-16.
+
+**The first run failed 23 of 24, and the host was not the cause.**  The undriven clock line's x -> 1 at time 0 is a clock edge to
+the model before its own start values settle, and leaves its state machine stuck in state 0.  The testbench now holds that
+model's clock low for the first microsecond; nothing in the host or the model was changed.
+
+**The checks can fail**: four faults planted in copies of the host (each CRC's polynomial, two lines' CRCs swapped in a write, a
+byte's nibbles swapped in a read) gave 13, 23, 2 and 10 failures.  Our own 17 worlds, rerun because the testbench changed:
+0 failed.
+
+**Not covered by this model**, so still resting on our own simulated card: data on one line, CMD8, CMD6 (high speed), CMD13,
+ACMD51, and output delays (it has none).  It was run against the RTL, not the synthesised netlist.  Nothing ran on a board.
+
+In the repository: the `--ext DIR` option of `host/sdprobe.py`, the hook in `sim/tb_sdprobe.v`, README, STATUS, a log row.  The
+model itself is not (LGPL; the README says where it is).  `rtl/` and `build/sdprobe.bit` are unchanged.

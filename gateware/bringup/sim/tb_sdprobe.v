@@ -13,6 +13,7 @@
 //      up to 14); from 1 ns after the edge until then they hold garbage, so a host that samples there reads wrong
 //  10  the card is already in SPI mode (1), as the bring-up design's check leaves it
 //  11  an old card (1): 2 GB, SD 1.0: no answer to CMD8 or CMD6, byte addresses, a version 1 CSD
+//  12, 13  only with the card model from elsewhere (EXTCARD, below): it sends a wrong CRC-16, a wrong CRC-7
 // A released line that was low rises after 0.6 R C (the time an RC takes to reach the input's threshold, about
 // 1.5 V of 3.3 V): R is the board's 47 k, or 60 k for the pull-up inside the FPGA on CLK; a ball that does not
 // reach the board has 4 pF.  The card is in native SD mode (sd_native_model, below) until a CMD0 finds DAT3 low:
@@ -90,9 +91,23 @@ module tb_sdprobe;
     tranif0 s_dat1 (p[3], c_dat1, cut[3]);
     tranif0 s_dat2 (p[4], c_dat2, cut[4]);
     tranif0 s_dat3 (p[5], c_dat3, cut[5]);
+`ifdef EXTCARD
+    // A card model from elsewhere in place of this file's, to try the host against something its author did not
+    // write (host/sdprobe.py --sim --ext DIR): sdModel.v of the opencores "SD card controller", which is not in this
+    // repository (gateware/bringup/README.md says where it is).  It is an SD 1.0 card with byte addresses that
+    // sends and takes data on four lines only, and changes its lines as CLK falls, with no delay.  Knobs 12 and 13
+    // make it send a wrong CRC-16 (and find one in what it is sent) and a wrong CRC-7.
+    // Its clock is held low for the first microsecond: the line's x -> 1 at time 0 is a clock edge to it, before its
+    // own start values have settled, and leaves its state machine in a state (0) it has no way out of.
+    reg  e_on = 0;
+    initial #1000 e_on = 1;
+    wire e_clk = e_on & c_clk;
+    sdModel #(.ramdisk(`EXT_RAMDISK), .log_file(`EXT_LOG)) ecard (.sdClk(e_clk), .cmd(c_cmd), .dat({c_dat3, c_dat2, c_dat1, c_dat0}));
+`else
     sd_native_model ncard (.present(powered), .clk(c_clk), .cmd(c_cmd), .dat({c_dat3, c_dat2, c_dat1, c_dat0}));
     // the SPI side of the card listens whenever DAT3 is low, except while a block is on the data lines
     sd_spi_model    scard (.present(powered && !ncard.dbusy), .sck(c_clk), .cs_n(c_dat3), .mosi(c_cmd), .miso(c_dat0));
+`endif
 
     // ---- the PC's UART: a sender, and a receiver that queues what the board says ---------------------------------
     realtime t_sent = 0;
@@ -141,15 +156,24 @@ module tb_sdprobe;
                 r = $fscanf(fi, "%d %f", id, val);
                 case (id)
                 1: k_card = val;  2: k_open = val;  3: k_ball = val;  4: k_bridge = val;  5: k_power = val;  6: k_nopull = val;
-                7: k_cb = val;    8: k_cc = val;    9: ncard.t_out = val;   10: ncard.spi = (val != 0);   11: ncard.old = (val != 0);
+                7: k_cb = val;    8: k_cc = val;
+`ifdef EXTCARD
+                12: ecard.add_wrong_data_crc = (val != 0);          13: ecard.add_wrong_cmd_crc = (val != 0);
+`else
+                9: ncard.t_out = val;   10: ncard.spi = (val != 0);   11: ncard.old = (val != 0);
+`endif
                 default: $display("tb_sdprobe: no knob %0d", id);
                 endcase
                 settle;
             end
             "E": begin
+`ifdef EXTCARD
+                $display("tb_sdprobe: ended at %t; the card was the model from elsewhere (its own log: %s)", $time, `EXT_LOG);
+`else
                 $display("tb_sdprobe: ended at %t; native commands %0d (CRC errors %0d, unknown %0d), blocks read %0d, written %0d (CRC wrong %0d); SPI commands %0d (CRC errors %0d, unknown %0d)",
                          $time, ncard.cmds, ncard.crc_errors, ncard.bad_cmds, ncard.rd_blocks, ncard.wr_blocks, ncard.wr_crc_bad,
                          scard.cmds, scard.crc_errors, scard.bad_cmds);
+`endif
                 $fclose(fo); $finish;
             end
             default: begin $display("tb_sdprobe: unknown command %s", kind); $finish; end
