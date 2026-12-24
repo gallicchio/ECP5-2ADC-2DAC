@@ -6775,14 +6775,26 @@ anything in either mode.
 
 Written and changed:
 
-* `bringup/CONFIGS.md` section 3, rewritten: what is ruled out and why, then 3a the card in a PC's reader, 3b 3.3 V
-  and 0 V on tails 4 and 6, 3c ohms from each tail to its resistor and for bridges (board unpowered), 3d-3e the card
-  back in and `bench.py v1b --only sd`, 3f a scope on the tails.  `bringup/figs/microsd_tails.png` names the nine tails
-  and the five resistors on the photo of board A's back (`make_figs.microsd_tails`).
+* `bringup/CONFIGS.md` section 3, rewritten: what is ruled out and why, then 3a the card in a PC's reader, 3b the
+  card back in and `bench.py v1b --only sd`, 3c 3.3 V and 0 V on tails 4 and 6, 3d the probe design (below), 3e ohms
+  from each tail to its resistor and for bridges (board unpowered), 3f a scope on the tails.
+  `bringup/figs/microsd_tails.png` names the nine tails and the five resistors on the photo of board A's back
+  (`make_figs.microsd_tails`).
 * `ecp5bu.sd_check`: CMD0 up to five times (each after its own 80 clocks), and the result keeps the pins at rest and
   every byte DAT0 gave; `visit1` puts that in its rows ("CMD0 5 times, DAT0 high throughout; at rest every line high").
   `bench.py step sd_scope`: 80 clocks and CMD0 at 49 kHz, 150 times, for a probe on a tail.  Run against the simulated
   board only: with a card (pass, 10 rows), without one (the new wording), the step (3 CMD0, 3 answered).
+* **A probe design in place of the lost `sdbang`**, kept and simulated this time: `gateware/bringup/rtl/sdprobe.v`
+  (`build/sdprobe.bit`, one 100 MHz clock, 122 MHz reached; FPGA only, never the flash), `host/sdprobe.py`,
+  `sim/tb_sdprobe.v`.  Four checks: (1) each of the six lines driven low alone and all six read: stuck lines and
+  bridges (the tight spots at tails 3, 4, 5 among them); (2) each line's rise time through its pull-up in 10 ns
+  steps, with no pull inside the FPGA on the five 47 k lines: a line that never rises has an open FPGA ball, and a
+  card adds its 5-10 pF to every line that reaches it, so card in against card out says line by line whether the
+  tail's solder and the spring carry it to the card (CLK, which has nothing else to probe, included); (3) the
+  card's wake-up in native SD mode at 100 kHz, which needs CLK and CMD only; (4) CMD0 and CMD8 in SPI mode.  Its
+  verdict names the tail, the ball and the resistor.  `sdprobe.py --sim` runs the same Python against the RTL with
+  a socket and a card: an empty socket, a good card and eight faults, each verdict right (10 worlds, 0 failed,
+  16:13).  **It has not run on a board.**  Jason's part of it: the card out for one run, back in for the next.
 * `tools/jlc_datasheet.py` follows LCSC's redirect when JLCPCB has no file id (it was how C91145's drawing was had).
 * REVB 36; BRINGUP_LOG row 2026-12-23; PIN_AUDIT's microSD row; the README's status row; STATUS rewritten (the board
   off the bench, the microSD steps first under "the next thing Jason does").

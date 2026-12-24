@@ -4,7 +4,7 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-23 15:40, by Claude (Prompt 216).  The project lives in its own repository,
+Updated: **2026-12-23 16:16, by Claude (Prompt 216).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
 **Where we are (2026-12-23): board A is off the bench PC (bell saw no FT2232H at 15:19 and 15:38; the bench is working for
@@ -76,14 +76,15 @@ JP102 and JP202 on SMA, JP1203 on PD, the four GAIN shunts in (JP103, JP104, JP2
 
 1. The card out of J504 microSD (push it in a millimetre and let go) and into a card reader on any PC: does the PC
    show a disk?  If not, the card is dead and another one goes in.
-2. Board A back on bell by J501 USB PROG.  The Fluke on volts, black on an SMA jack's body, red on J504's tail 4 (VDD):
-   3.3 V; then tail 6 (VSS): 0 V.  The picture [`figs/microsd_tails.png`](figs/microsd_tails.png) numbers the nine
-   tails: tail 9 is the one nearest the printed word "microSD", so tail 4 is the sixth from that end.
-3. The card (or a new one) back in, label out, until it clicks; then the session runs
-   `python3 bringup/bench.py v1b --only sd`.  Its row now says how many CMD0 went out, what DAT0 did and what the pins
-   read at rest.
-4. Still silent with a card a PC reads: CONFIGS 3c (ohms, the board unpowered) and 3f (`bench.py step sd_scope` with
-   a scope probe on tails 5, 3 and 7).
+2. Board A back on bell by J501 USB PROG, the card (or a new one) back in, label out, until it clicks; then the
+   session runs `python3 bringup/bench.py v1b --only sd`.  Its row now says how many CMD0 went out, what DAT0 did and
+   what the pins read at rest.
+3. Still silent: the Fluke on volts, black on an SMA jack's body, red on J504's tail 4 (VDD): 3.3 V; then tail 6
+   (VSS): 0 V.  The picture [`figs/microsd_tails.png`](figs/microsd_tails.png) numbers the nine tails: tail 9 is the
+   one nearest the printed word "microSD", so tail 4 is the sixth from that end.
+4. Then the probe design (CONFIGS 3d): the session loads `gateware/bringup/build/sdprobe.bit` into the FPGA and runs
+   `sdprobe.py` twice, Jason takes the card out for the first run and pushes it back in for the second.  It names the
+   line that does not reach the card.  It has run in simulation only: 3e (ohms) proves what it says, 3f is a scope.
 
 **When there is time, the REVB 34 probe** (nothing to move first): the Fluke's black lead stays on J602 RAILS GND, the
 red one on a probe tip, at the five points of `figs/revb34_driver_probe.png`, the five readings typed into the chat.

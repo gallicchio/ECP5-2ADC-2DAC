@@ -13,6 +13,10 @@ blink:                      ## build/blink.bit: LEDs, CLK OUT, a serial greeting
 	./build.sh blink
 bringup:                    ## build/bringup.bit: the register bus and every engine
 	./build.sh bringup
+sdprobe:                    ## build/sdprobe.bit: the microSD socket's lines, for a card that does not answer (FPGA only, never the flash)
+	./build.sh sdprobe
+sim-sdprobe:                ## host/sdprobe.py against rtl/sdprobe.v, an empty socket, a good card and eight faults (two minutes)
+	python3 host/sdprobe.py --sim
 
 sim: build/tb_top.vvp       ## the self-checking testbench (about a minute)
 	cd rtl && $(VVP) -n ../build/tb_top.vvp | grep -v 'VCD info' | tail -80
@@ -42,4 +46,4 @@ lut:
 clean:
 	rm -rf build/*.json build/*.config build/*.log build/*.vvp build/*.vcd build/*.out build/cosim_*
 
-.PHONY: all blink bringup sim sim-blink sim-eth sim-hdmi cosim test lut clean
+.PHONY: all blink bringup sdprobe sim sim-blink sim-eth sim-hdmi sim-sdprobe cosim test lut clean

@@ -2,6 +2,7 @@
 # Synthesise, place, route and pack one of the bring-up designs against the generated LPF.
 #   ./build.sh blink      -> build/blink.bit    (rtl/blink.v: LEDs, CLK OUT, a serial greeting)
 #   ./build.sh bringup    -> build/bringup.bit  (rtl/top.v: the register bus and every engine)
+#   ./build.sh sdprobe    -> build/sdprobe.bit  (rtl/sdprobe.v: the microSD socket's six lines; FPGA only, never the flash)
 # The tools are the oss-cad-suite's; set OSS_CAD_SUITE if yours is elsewhere.  Load a bitstream with
 #   openFPGALoader -c ft2232 build/bringup.bit          (into the FPGA, until the next power cycle)
 #   openFPGALoader -c ft2232 -f build/bringup.bit       (into the flash: it boots by itself from then on)
@@ -16,12 +17,14 @@ case "$1" in
   bringup) TOP=top;    SRC="rtl/top.v rtl/uart.v rtl/regbus.v rtl/cdc.v rtl/clkcount.v rtl/adc_capture.v rtl/dac_gen.v rtl/sdram_test.v rtl/pll_sys.v rtl/periph.v rtl/eth_test.v rtl/hdmi_test.v"
            [ -f rtl/tmds_enc.v ] && SRC="$SRC rtl/tmds_enc.v"
            cat ../ecp5_2adc_2dac.lpf bringup_extra.lpf > $LPF ;;      # the board's constraints, then this design's pulls
-  *) echo "usage: $0 blink|bringup"; exit 2 ;;
+  sdprobe) TOP=sdprobe; SRC="rtl/sdprobe.v rtl/uart.v rtl/regbus.v"
+           cat ../ecp5_2adc_2dac.lpf sdprobe_extra.lpf > $LPF ;;      # no pull inside the FPGA on CMD and DAT0-3; one on CLK
+  *) echo "usage: $0 blink|bringup|sdprobe"; exit 2 ;;
 esac
 NAME=${1}
 BUILD_ID=$(date +%Y%m%d)
 cd rtl   # $readmemh("sine_lut.hex") is relative to the working directory
-CHPARAM=""; [ "$TOP" = top ] && CHPARAM="chparam -set BUILD_ID 32'h$BUILD_ID $TOP;"
+CHPARAM=""; [ "$TOP" = top ] || [ "$TOP" = sdprobe ] && CHPARAM="chparam -set BUILD_ID 32'h$BUILD_ID $TOP;"
 yosys -q -l ../build/$NAME.yosys.log -p "read_verilog -defer $(for f in $SRC; do echo ../$f; done | tr '\n' ' '); $CHPARAM synth_ecp5 -top $TOP -json ../build/$NAME.json" || { tail -30 ../build/$NAME.yosys.log; exit 1; }
 cd ..
 # nextpnr's result moves some 10 % from seed to seed, and the design has two 125 MHz domains since 2026-11-15:

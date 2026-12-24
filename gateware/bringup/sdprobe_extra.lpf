@@ -1,0 +1,11 @@
+# Pin settings for the microSD probe (rtl/sdprobe.v) only, appended to the generated ../ecp5_2adc_2dac.lpf by
+# build.sh (a later IOBUF line for a port replaces the earlier one's settings).
+# CMD and DAT0-3: no pull inside the FPGA, so the only thing that lifts a released line is the board's 47 k
+# (R6503, R6504, R6505, R6501, R6502): a line that never rises has no path from its FPGA ball to its resistor.
+IOBUF PORT "sd_cmd" IO_TYPE=LVCMOS33 PULLMODE=NONE;
+IOBUF PORT "sd_d[0]" IO_TYPE=LVCMOS33 PULLMODE=NONE;
+IOBUF PORT "sd_d[1]" IO_TYPE=LVCMOS33 PULLMODE=NONE;
+IOBUF PORT "sd_d[2]" IO_TYPE=LVCMOS33 PULLMODE=NONE;
+IOBUF PORT "sd_d[3]" IO_TYPE=LVCMOS33 PULLMODE=NONE;
+# CLK has no resistor on the board: the FPGA's own pull-up, so its rise can be timed too (compare card in, card out).
+IOBUF PORT "sd_clk" IO_TYPE=LVCMOS33 PULLMODE=UP;

@@ -838,7 +838,7 @@ def test_sd(b):
     r = b.bd.sd_check()
     if not r.get("card"):
         return [row("sd", "the card", "no answer (%s)" % sd_silence(r), "a card that answers", "FAIL",
-                    "bringup/CONFIGS.md section 3 (figs/microsd_tails.png): the card in a PC's reader, 3.3 V on J504's tail 4, another card")]
+                    "bringup/CONFIGS.md section 3 (figs/microsd_tails.png): 3.3 V on J504's tail 4, then the probe design (3d)")]
     rows = [row("sd", "initialisation", ("ready after %d ACMD41" % r["acmd41_tries"]) if r.get("ready") else "never left idle", "ready", "pass" if r.get("ready") else "FAIL",
                 "" if r.get("ready") else "the card answers but does not initialise: another card first")]
     if not r.get("ready"):

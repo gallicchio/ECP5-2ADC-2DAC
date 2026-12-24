@@ -26,7 +26,7 @@ run on a board.  The procedure that uses it is [`../../BRINGUP.md`](../../BRINGU
 | `host/ecp5bu.py` | The driver: `Board('/dev/ttyUSB1')`, `ident()`, `leds()`, `clocks()`, `capture()`, `adc_stats()`, `dac()`, `si5351_set()`, `phy_id()`, `sdram_test()`, `sdram_scan()`, and a command line.  I2C and MDIO are bit-banged through the GPIO register (about 50 us a bit over the UART: a Si5351 image takes a second). |
 | `host/si5351.py` | The Si5351 arithmetic (from the GPSDO board's driver, which ran on real parts). |
 | `host/test_sim.py` | `make test`: the Python driver's own bytes through `tb_file.v`, replies checked (17 checks, PASS). |
-| `build.sh`, `Makefile` | `./build.sh blink|bringup` (tries placer seeds until every clock meets its constraint); `make sim`, `make test`, `make sim-blink`, `make sim-eth`, `make sim-hdmi`, `make cosim`.  Tools: the oss-cad-suite (`OSS_CAD_SUITE`). |
+| `build.sh`, `Makefile` | `./build.sh blink|bringup|sdprobe` (tries placer seeds until every clock meets its constraint); `make sim`, `make test`, `make sim-blink`, `make sim-eth`, `make sim-hdmi`, `make cosim`.  Tools: the oss-cad-suite (`OSS_CAD_SUITE`). |
 
 ## Loading
 
@@ -42,6 +42,40 @@ The FT2232H enumerates as 0403:6010 with two interfaces: A is the JTAG (openFPGA
 `ftdi_sio` driver while it runs), B the serial channel (`/dev/ttyUSB1` when nothing else is plugged in; check with
 `ls /dev/serial/by-id/`).  openFPGALoader needs USB permission on 0403:6010: a udev rule giving it to
 the user's group (on bell the `openocd` package's `60-openocd.rules` does; the oss-cad-suite ships none), or run it as root.
+
+## The microSD probe (`sdprobe`)
+
+A second small design, for the card that does not answer (`bringup/CONFIGS.md` section 3): `rtl/sdprobe.v`,
+`sdprobe_extra.lpf`, `host/sdprobe.py`, `sim/tb_sdprobe.v`; `./build.sh sdprobe` makes `build/sdprobe.bit` (one 100 MHz
+clock, 122 MHz reached).  It replaces the scratch design of 2026-11-16 that was never kept.  It has the bring-up
+design's register bus and its own ID, and uses nothing but the socket's six lines, the serial channel and four LEDs
+(LED0 beats while it is loaded).  **Load it into the FPGA only**: the flash keeps the bring-up design, which comes
+back at the next power cycle or press of SW303 PROG.
+
+```sh
+openFPGALoader -c ft2232 build/sdprobe.bit
+python3 host/sdprobe.py out --save ../../bringup/data/sdprobe_out.json      # the card OUT of J504
+python3 host/sdprobe.py in --against ../../bringup/data/sdprobe_out.json    # the card IN
+python3 host/sdprobe.py --sim                                               # no board: the RTL, an empty socket, a good card, eight faults
+```
+
+| check | what it does | what it can find |
+|---|---|---|
+| lines | all six released and read, then each driven low in turn and all six read | a line stuck low, a line the FPGA cannot pull low (bridged to +3V3), two lines bridged |
+| rise | each line held low, released, the time until it reads high counted in 10 ns steps: through the board's 47 k that is about 28 ns per pF (CLK has no resistor on the board and uses the pull-up inside the FPGA) | a line that never rises has no pull-up on it: its FPGA ball does not reach the board.  A card adds 5-10 pF to every line that reaches it, so `in` against `out` says, line by line, whether the tail's solder and the spring carry it to the card |
+| native | the card's wake-up in native SD mode at 100 kHz: CMD0, CMD8, CMD55 + ACMD41 until ready, CMD2 (the CID) | needs CLK, CMD, VDD and VSS only: the answers come back on CMD (which the bring-up design always drives, so it cannot do this) |
+| spi | CMD0 and CMD8 in SPI mode at 100 kHz | needs DAT3 (chip select) and DAT0 (the answer) as well |
+
+`verdict()` turns the four into sentences that name J504's tail, the FPGA ball and the resistor.  Nothing is written to
+the card.  A card that has once answered in SPI mode stays in SPI mode until its power is cycled, so `in` tries native
+mode first; a card the bring-up design has already woken will answer `spi` and not `native`.
+
+**Simulated only so far (2026-12-23): board A was not on the bench.**  `--sim` runs the same Python against the RTL
+with a socket, its pull-ups and capacitances, and a card that speaks both modes: an empty socket, a good card, a card
+without its supply, CLK, CMD or DAT0 open at the socket, CMD's ball open, CMD bridged to +3V3, DAT0 bridged to CLK,
+and a pull-up missing; each world's verdict is checked.  What only the board can say: the real rise times (the
+47 k lines should come out at 10-20 pF, 300-600 ns), how much a real card adds, and whether a pin with no pull-up at
+all reads low or drifts high by its own leakage (the timer then shows a rise far slower than 47 k would give).
 
 ## What the simulation says about timing
 
