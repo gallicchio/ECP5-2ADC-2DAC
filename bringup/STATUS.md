@@ -16,8 +16,8 @@ CONFIGS 3 is rewritten for that (ten minutes, [`figs/microsd_tails.png`](figs/mi
 rev B should change.  On 2026-12-24 (Prompt 217, gateware written and simulated, no board) the probe design of
 CONFIGS 3d got an SD host of its own (`gateware/bringup/rtl/sd_host.v`): a card that answers is then read on all
 four data lines at 25 and 50 MHz with a CRC on each line (and written, only if `--write-back` is given), so a data
-line that does not reach the card is named too.  It passes in simulation (17 worlds, and the synthesised netlist) and its bit stream meets timing; nothing of it
-has run on a board.**
+line that does not reach the card is named too.  It passes in simulation (17 worlds, and the synthesised netlist)
+and its bit stream meets timing; nothing of it has run on a board.**
 
 **Where board A stood on 2026-11-19, not re-checked: board A alone, visit 3 (Prompt 174's three tests) done but for one fault.  (1) LEDs and the RGB LED: pass (REVB 30: blue dim, green bright).  (2) The noise source and the correlation: pass; with the measured gain (x100 / x1 = 100.86) T = 487 +- 189 K, room temperature within 1 sigma (the tutorial's 1.22; REVB 31 the shared floor).  (3) The light path: the receiver passes (a flashlight); D201 is mounted backwards (REVB 33, Jason reworks it later) and the LED driver does not sink current (REVB 34): the probe of `figs/revb34_driver_probe.png` is ready (DAC 1 asks 20 mA) whenever Jason has time.  Jumpers: JP101 TERM in, JP102 SMA, SW101 all off, JP1203 PD, JP202 ALT, all four GAIN shunts in (x1), JP2009 EXT with a test LED on J210 LED EXT.  One SMA cable, J204 DAC 1 OUT -> J101 ADC A IN.**  The README shows board A at work (2026-11-18 11:30, `photos/20261118_113014.jpg`).  Earlier, board A and the Icepi Zero DK0GFLAW each swept the same
 AMOD-P tile on their own AMOD-P board at the same time (`amodp/README.md`).  p0 (the through, the calibration), p1-p3
