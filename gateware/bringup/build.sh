@@ -27,6 +27,13 @@ cd rtl   # $readmemh("sine_lut.hex") is relative to the working directory
 CHPARAM=""; [ "$TOP" = top ] || [ "$TOP" = sdprobe ] && CHPARAM="chparam -set BUILD_ID 32'h$BUILD_ID $TOP;"
 yosys -q -l ../build/$NAME.yosys.log -p "read_verilog -defer $(for f in $SRC; do echo ../$f; done | tr '\n' ' '); $CHPARAM synth_ecp5 -top $TOP -json ../build/$NAME.json" || { tail -30 ../build/$NAME.yosys.log; exit 1; }
 cd ..
+# An inout pin the synthesis tied to a constant is driven, and its readers are cut off (the microSD's DAT0, November 2026).
+python3 - build/$NAME.json $TOP <<'PY' || exit 1
+import json, sys
+m = json.load(open(sys.argv[1]))['modules'][sys.argv[2]]
+bad = [p for p, v in m['ports'].items() if v['direction'] == 'inout' and any(isinstance(b, str) for b in v['bits'])]
+if bad: sys.exit('inout pins tied to a constant by the synthesis: %s (only read, or assigned plain z?  Use BB cells with T = 1, as rtl/top.v does for sd_d)' % ', '.join(bad))
+PY
 # nextpnr's result moves some 10 % from seed to seed, and the design has two 125 MHz domains since 2026-11-15:
 # try seeds until every clock meets its constraint; if none of eight does, keep the last one and say so.
 OK=0

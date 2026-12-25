@@ -43,9 +43,12 @@ The FT2232H enumerates as 0403:6010 with two interfaces: A is the JTAG (openFPGA
 `ls /dev/serial/by-id/`).  openFPGALoader needs USB permission on 0403:6010: a udev rule giving it to
 the user's group (on bell the `openocd` package's `60-openocd.rules` does; the oss-cad-suite ships none), or run it as root.
 
+**Input-only bits of an inout port** (`sd_d[2:0]`) are `BB` cells with T = 1 in `rtl/top.v`: left alone or assigned plain z, yosys ties them to 0
+and the FPGA drives them (the silent microSD of November 2026).  `build.sh` stops on it.
+
 ## The microSD probe (`sdprobe`)
 
-A second small design, for the card that does not answer (`bringup/CONFIGS.md` section 3): `rtl/sdprobe.v`,
+A second small design, made for a card that did not answer (`bringup/CONFIGS.md` section 3; it does now): `rtl/sdprobe.v`,
 `rtl/sd_host.v`, `sdprobe_extra.lpf`, `host/sdprobe.py`, `sim/tb_sdprobe.v`; `./build.sh sdprobe` makes
 `build/sdprobe.bit` (one 100 MHz clock; 108 MHz reached with the host in, 2026-12-24).  It replaces the scratch
 design of 2026-11-16 that was never kept.  It has the bring-up

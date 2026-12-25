@@ -158,10 +158,16 @@ class Board:
         return list(struct.unpack('<%dI' % len(codes), raw))
 
     def resync(self):
-        """Five 0x00 bytes complete any half-sent write and read the ID up to five times; drop the replies."""
+        """Five 0x00 bytes complete any half-sent write and read the ID up to five times; drop the replies.  Then see that
+        they are gone: just after the board was plugged in they can come later than 50 ms (2026-12-24), and every read
+        after that would get the answer to an earlier one.  VERSION is no reply to a 0x00."""
         self.t.write(b'\x00' * 5)
-        self.t.sleep(0.05)
-        self.t.flush()
+        for wait in (0.05, 0.2, 0.5, 1.0):
+            self.t.sleep(wait)
+            self.t.flush()
+            if self.rd('VERSION') != ID and self.rd('ID') == ID:
+                return
+        raise IOError('board: the replies stay out of step with the reads')
 
     def ident(self):
         i = self.rd('ID')

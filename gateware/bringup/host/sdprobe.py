@@ -5,7 +5,7 @@
     python3 host/sdprobe.py out --save ../../bringup/data/sdprobe_out.json     # the card OUT of J504: the lines alone
     python3 host/sdprobe.py in --against ../../bringup/data/sdprobe_out.json   # the card IN: the lines, then the card
     python3 host/sdprobe.py card                                # a card that answers: only the host (data at 25 and 50 MHz)
-    python3 host/sdprobe.py --sim                               # the same procedure against the RTL, through 17 worlds
+    python3 host/sdprobe.py --sim                               # the same procedure against the RTL, through 20 worlds
 
 Five checks, the first two with or without a card:
 
@@ -14,11 +14,14 @@ Five checks, the first two with or without a card:
   rise    each line held low, released, and the time it takes to read high again counted in 10 ns steps.  Through the
           board's 47 k (CLK: the pull-up inside the FPGA) that time is the line's capacitance: about 28 ns per pF.
           A line that never rises has no pull-up on it: its FPGA ball does not reach the board.  A line a card is on
-          rises later than it does with the socket empty (a card's pin is 5-10 pF): compare `in` with `out`.
+          changes its time against the socket empty: later by the card's 5-10 pF, or EARLIER where the card has a
+          pull-up of its own (measured 2026-12-24: one card on all five lines, one on DAT3 alone; CLK has none, so it
+          is always later).  Compare `in` with `out`.  A line whose data come with right CRCs is good whatever its time.
   native  the card's wake-up in native SD mode at 100 kHz: CMD0, CMD8, CMD55 + ACMD41 until ready, CMD2.  The answers
           come back on CMD, so this needs only CLK and CMD (and VDD, VSS).
   spi     CMD0 and CMD8 in SPI mode, as the bring-up design sends them, at 100 kHz: this needs DAT3 (chip select) and
-          DAT0 (the answer) as well.
+          DAT0 (the answer) as well.  After `native` its silence says nothing: a card keeps the mode it came up in until
+          its power goes.  A fair SPI test is a card fresh from its power, before anything else speaks to it.
 
   host    (2026-12-24, between native and spi) a real host in the FPGA (rtl/sd_host.v): the card brought to its
           transfer state at 400 kHz, then data: its SCR and block 0 on DAT0 alone, block 0 and eight more on all
@@ -641,6 +644,26 @@ def verdict_host(h):
     return say, not any(x.startswith('FAULT') for x in say), dead
 
 
+CHANGED, SAME = 40, 16              # ns a rise time moves, either way, when a card is on the line; and what counts as no change
+
+
+def proven(r):
+    """The lines that have carried the card's own answers or data, with right CRCs: no rise time can say otherwise."""
+    good, nat, h = set(), r.get('native') or {}, r.get('host') or {}
+    if any(nat.get(k) and nat[k].get('framed') for k in ('cmd8', 'cmd55', 'acmd41')):
+        good |= {'clk', 'cmd'}
+    if (h.get('one_line') or {}).get('clean'):
+        good.add('dat0')
+    f = h.get('four_lines') or {}
+    if f.get('phase') is not None:
+        good |= {'dat0', 'dat1', 'dat2', 'dat3'}
+    elif f.get('dead_lines') and len(f['dead_lines']) < 4:
+        good |= {'dat%d' % k for k in range(4) if k not in f['dead_lines']}
+    if ((r.get('spi') or {}).get('cmd0') or {}).get('r1') == 1:
+        good |= {'clk', 'cmd', 'dat0', 'dat3'}
+    return good
+
+
 def verdict(r, base=None):
     """What a check() result says, as sentences.  `base` is the result with the socket empty, for the rise times."""
     say = []
@@ -676,22 +699,26 @@ def verdict(r, base=None):
             say.append('ODD   %s rises in %.0f ns: %.0f pF through 47 k is outside anything a track and a card make.' % (where(name), t, t / NS_PER_PF))
     ok_rise = [n for n in LINES if rs[n] is not None and n not in bad]
     say.append('      rise times: ' + ', '.join('%s %s' % (n.upper(), 'never' if rs[n] is None else '%.0f ns' % rs[n]) for n in LINES)
-               + '  (through 47 k that is about %s)' % ', '.join('%s %.0f pF' % (n.upper(), rs[n] / NS_PER_PF) for n in ok_rise if n != 'clk'))
+               + ('' if 'native' in r else '  (through 47 k that is about %s)' % ', '.join('%s %.0f pF' % (n.upper(), rs[n] / NS_PER_PF) for n in ok_rise if n != 'clk')))
     on_card = None
     if base is not None:
-        on_card, off_card = [], []
+        on_card, off_card, sooner, sure = [], [], [], proven(r)
         for name in ok_rise:
             b = base['rise_ns'].get(name)
             if b is None:
                 continue
             d = rs[name] - b
-            (on_card if d >= 40 else off_card if d <= 16 else []).append(name)
-            if 16 < d < 40:
-                say.append('ODD   %s rises %.0f ns later with the card in: too little to call.' % (where(name), d))
+            (on_card if abs(d) >= CHANGED or name in sure else off_card if abs(d) <= SAME else []).append(name)
+            if d <= -CHANGED:
+                sooner.append(name)
+            if SAME < abs(d) < CHANGED and name not in sure:
+                say.append('ODD   %s rises %.0f ns %s with the card in: too little to call.' % (where(name), abs(d), 'later' if d > 0 else 'sooner'))
         if on_card:
-            say.append('ok    the card loads %s (each rises 40 ns or more later than with the socket empty).' % ', '.join(n.upper() for n in on_card))
+            say.append('ok    the card is on %s%s%s.' % (', '.join(n.upper() for n in on_card),
+                       ' (rise times changed by 40 ns or more against the socket empty, or its data came through)',
+                       '; it has pull-ups of its own on %s' % ', '.join(n.upper() for n in sooner) if sooner else ''))
         for name in off_card:
-            say.append('FAULT %s rises no later with the card in than with the socket empty: the line does not reach the '
+            say.append('FAULT %s rises as it does with the socket empty: the line does not reach the '
                        'card (the tail\'s solder joint, or the spring inside J504).' % where(name))
     if 'native' not in r:
         return say
@@ -718,6 +745,8 @@ def verdict(r, base=None):
         say.append('      the host (data, at speed) was not tried: %s.' % r['host_skipped'])
     if spi_ok:
         say.append('ok    SPI mode: CMD0 answers 01%s.' % ('; CMD8 answers %02x %s' % (spi['cmd8']['r1'], spi['cmd8']['rest']) if spi['cmd8']['r1'] is not None else '; CMD8 gets no answer'))
+    elif nat_any and host_ok:
+        say.append('      SPI mode: CMD0 gets no answer.  That says nothing here: the card has just come up in native mode, and keeps it until its power goes.')
     else:
         say.append('FAULT SPI mode: CMD0 gets %s (DAT0 gave %s).' % ('no answer' if spi['cmd0']['r1'] is None else 'R1 = %02x' % spi['cmd0']['r1'], spi['cmd0']['seen']))
     # the conclusion
@@ -730,6 +759,8 @@ def verdict(r, base=None):
     elif nat['ready'] and spi_ok:
         say.append('SO    the card and all its lines work from this design%s: if the bring-up design still gets no answer, the fault is in that design or its bit stream.'
                    % (', with data on all four lines at 25 MHz' if host_ok else ''))
+    elif nat_any and host_ok:
+        say.append('SO    the card and all its lines work from this design, with data on all four lines at 25 MHz.  SPI mode is a separate test: a card fresh from its power.')
     elif nat_any and not spi_ok:
         say.append('SO    the card lives (CLK, CMD, VDD and VSS reach it) and SPI mode fails: DAT3 (the chip select, J504 tail 2) or DAT0 (the answer, tail 7) does not reach it'
                    + ('.' if base is None else ': see the rise times above.'))
@@ -746,7 +777,8 @@ def verdict(r, base=None):
 
 # ---- the simulated board (sim/tb_sdprobe.v) ---------------------------------------------------------------------
 OSS = os.environ.get('OSS_CAD_SUITE', '/home/jason/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite')
-KNOBS = {'card': 1, 'open': 2, 'ball': 3, 'bridge': 4, 'power': 5, 'nopull': 6, 'cb': 7, 'cc': 8, 't_out': 9, 'spi_mode': 10, 'old': 11, 'ext_bad_data_crc': 12, 'ext_bad_cmd_crc': 13}
+KNOBS = {'card': 1, 'open': 2, 'ball': 3, 'bridge': 4, 'power': 5, 'nopull': 6, 'cb': 7, 'cc': 8, 't_out': 9, 'spi_mode': 10, 'old': 11, 'ext_bad_data_crc': 12, 'ext_bad_cmd_crc': 13,
+         'pull': 14, 'pull3': 15, 'lock': 16}
 
 
 RTL = ['rtl/sdprobe.v', 'rtl/sd_host.v', 'rtl/uart.v', 'rtl/regbus.v']
@@ -873,7 +905,7 @@ class SimTransport(ecp5bu.Transport):
 
 # the worlds of the self-test: the knobs, and words its verdict must (and must not) hold
 WORLDS = [
-    ('a good card', dict(card=1), ['ok    lines', 'the card loads CLK, CMD, DAT0, DAT1, DAT2, DAT3', 'ready after 3', "name 'SIMSD', CRC right",
+    ('a good card', dict(card=1), ['ok    lines', 'the card is on CLK, CMD, DAT0, DAT1, DAT2, DAT3 (', 'ready after 3', "name 'SIMSD', CRC right",
                                    'ok    the host: ready after', '7.9 GB (15523840 blocks)', 'ok    one data line (DAT0) at 25 MHz', 'it ends 55 aa',
                                    'ok    a block written on one line (block 6)', 'ok    a block written on four lines (block 5)',
                                    'ok    a block written on four lines at 50 MHz (block 7)',
@@ -881,20 +913,20 @@ WORLDS = [
                                    'ok    high speed (50 MHz): the card switched; 8 blocks, the CRC-16 right on all four lines',
                                    'SPI mode: CMD0 answers 01; CMD8 answers 01 000001aa', 'the card and all its lines work'], ['FAULT', 'ODD']),
     ('a card with no supply (an open VDD or VSS tail)', dict(card=1, power=0),
-     ['ok    lines', 'the card loads CLK, CMD', 'FAULT native', 'FAULT SPI', 'although CLK and CMD reach it: its supply'], []),
+     ['ok    lines', 'the card is on CLK, CMD', 'FAULT native', 'FAULT SPI', 'although CLK and CMD reach it: its supply'], []),
     ('CLK open at the socket (tail 5 or its spring)', dict(card=1, open=1),
-     ['FAULT CLK (J504 tail 5, FPGA T15) rises no later with the card in', 'the card loads CMD', 'FAULT native', 'CLK does not reach it'], ['ok    native']),
+     ['FAULT CLK (J504 tail 5, FPGA T15) rises as it does with the socket empty', 'the card is on CMD', 'FAULT native', 'CLK does not reach it'], ['ok    native']),
     ('CMD open at the socket (tail 3 or its spring)', dict(card=1, open=2),
-     ['FAULT CMD (J504 tail 3, FPGA P12, R6503) rises no later', 'FAULT native', 'FAULT SPI', 'CMD does not reach it'], []),
+     ['FAULT CMD (J504 tail 3, FPGA P12, R6503) rises as it does with the socket empty', 'FAULT native', 'FAULT SPI', 'CMD does not reach it'], []),
     ('DAT0 open at the socket (tail 7)', dict(card=1, open=4),
-     ['FAULT DAT0 (J504 tail 7, FPGA T14, R6504) rises no later', 'ok    native', 'ok    the host: ready after',
+     ['FAULT DAT0 (J504 tail 7, FPGA T14, R6504) rises as it does with the socket empty', 'ok    native', 'ok    the host: ready after',
       'FAULT one data line: no data comes back on DAT0', 'FAULT SPI', 'the card lives'], []),
     ('DAT2 open at the socket (tail 1 or its spring)', dict(card=1, open=16),
-     ['FAULT DAT2 (J504 tail 1, FPGA P13, R6501) rises no later', 'ok    native', 'ok    one data line (DAT0) at 25 MHz',
+     ['FAULT DAT2 (J504 tail 1, FPGA P13, R6501) rises as it does with the socket empty', 'ok    native', 'ok    one data line (DAT0) at 25 MHz',
       'FAULT four data lines: the CRC-16 is wrong on DAT2 (J504 tail 1, FPGA P13, R6501) at every sampling point and right on the other lines',
       'ok    SPI', 'DAT2 does not carry data'], ['ok    four data lines']),
     ('DAT3 open at the socket (tail 2 or its spring)', dict(card=1, open=32),
-     ['FAULT DAT3 (J504 tail 2, FPGA N12, R6502) rises no later', 'ok    native', 'ok    one data line (DAT0) at 25 MHz',
+     ['FAULT DAT3 (J504 tail 2, FPGA N12, R6502) rises as it does with the socket empty', 'ok    native', 'ok    one data line (DAT0) at 25 MHz',
       'FAULT four data lines: the CRC-16 is wrong on DAT3 (J504 tail 2, FPGA N12, R6502) at every sampling point', 'FAULT SPI', 'the card lives'], []),
     ('the FPGA ball of CMD not soldered (P12)', dict(card=1, ball=2),
      ['FAULT CMD (J504 tail 3, FPGA P12, R6503) reads LOW when released', 'FAULT native', 'mend those first'], ['ok    lines']),
@@ -911,6 +943,13 @@ WORLDS = [
     ('an old 2 GB card (byte addresses, no CMD8, no high speed)', dict(card=1, old=1),
      ['OCR 80ff8000: byte addresses, SDSC', '2.0 GB (3862528 blocks)', 'ok    four data lines at 25 MHz', 'ok    a block written on four lines (block 5)',
       'high speed (50 MHz): the card gives CMD6 no answer', 'the card and all its lines work'], ['FAULT', 'ODD']),
+    # the two cards of board A as they measured there on 2026-12-24
+    ('a card with pull-ups on every line, that keeps native mode', dict(card=1, pull=37, pull3=37, lock=1, t_out=3),
+     ['the card is on CLK, CMD, DAT0, DAT1, DAT2, DAT3 (', 'pull-ups of its own on CMD, DAT0, DAT1, DAT2, DAT3', 'the card and all its lines work', 'That says nothing here'], ['FAULT', 'ODD']),
+    ('a card with a pull-up on DAT3 alone, that keeps native mode', dict(card=1, pull3=50, lock=1, t_out=3),
+     ['the card is on CLK, CMD, DAT0, DAT1, DAT2, DAT3 (', 'pull-ups of its own on DAT3', 'the card and all its lines work'], ['FAULT', 'ODD']),
+    ('the same with DAT3 open at the socket', dict(card=1, pull3=50, lock=1, t_out=3, open=32),
+     ['FAULT DAT3 (J504 tail 2, FPGA N12, R6502) rises as it does', 'the CRC-16 is wrong on DAT3'], ['all its lines work']),
     # `card` alone (the host and nothing else)
     ('`card` on a card with no supply', dict(card=1, power=0),
      ['FAULT the host (native SD mode at the start-up clock): ACMD41 gets no response (CMD55: no response)'], ['ok  '], 'card'),

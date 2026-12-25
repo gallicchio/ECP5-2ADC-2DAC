@@ -378,14 +378,18 @@ module top #(parameter BUILD_ID = 32'h20261115, UART_DIV = 25, GATE_CYCLES = 25_
 
     // ---- microSD in SPI mode: one byte per register write ---------------------------------------------------
     wire spi_sck, spi_mosi;
+    // DAT0 is its data output; DAT1 and DAT2 are unused (pulled up).  Three input cells by name, their outputs off: from
+    // `assign sd_d[2:0] = 3'bzzz` beside the driven sd_d[3], and from no assign at all, yosys 0.70 ties the three pins
+    // to constant 0 and cuts their readers off, so the bit streams until 2026-12-24 held DAT0 down and never heard a card.
+    wire [2:0] sd_in;
+    BB sd_bb [2:0] (.I(1'b0), .T(1'b1), .O(sd_in), .B(sd_d[2:0]));
     spi_byte spi (.clk(clk), .div(spi_go ? wdata[23:16] : spi_div), .start(spi_go), .tx(wdata[7:0]), .busy(spi_busy), .rx(spi_rx),
-                  .sck(spi_sck), .mosi(spi_mosi), .miso(sd_d[0]));
+                  .sck(spi_sck), .mosi(spi_mosi), .miso(sd_in[0]));
     assign sd_clk  = spi_sck;
     assign sd_cmd  = spi_mosi;                          // CMD is the card's data input in SPI mode
     assign sd_d[3] = spi_cs;                            // DAT3 is its chip select
-    assign sd_d[2:0] = 3'bzzz;                          // DAT0 is its data output; DAT1 and DAT2 are unused (pulled up)
-    sync_bit sdd0 (.clk_b(clk), .d(sd_d[0]), .q(sd_d_s[0])); sync_bit sdd1 (.clk_b(clk), .d(sd_d[1]), .q(sd_d_s[1]));
-    sync_bit sdd2 (.clk_b(clk), .d(sd_d[2]), .q(sd_d_s[2])); sync_bit sdd3 (.clk_b(clk), .d(sd_d[3]), .q(sd_d_s[3]));
+    sync_bit sdd0 (.clk_b(clk), .d(sd_in[0]), .q(sd_d_s[0])); sync_bit sdd1 (.clk_b(clk), .d(sd_in[1]), .q(sd_d_s[1]));
+    sync_bit sdd2 (.clk_b(clk), .d(sd_in[2]), .q(sd_d_s[2])); sync_bit sdd3 (.clk_b(clk), .d(sd_d[3]), .q(sd_d_s[3]));
     sync_bit sdc  (.clk_b(clk), .d(sd_cmd),  .q(sd_cmd_s));
 
     // ---- HDMI: a test picture, and the monitor's DDC bus and hot-plug pin as GPIO ------------------------------

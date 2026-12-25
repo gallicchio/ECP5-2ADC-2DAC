@@ -11,9 +11,10 @@ Enter means "go on without waiting"; Ctrl-C ends the visit with its summary.  Or
 
   1. the board on USB PROG through the D+/D- swapped cable, J504 microSD EMPTY
   2. the FPGA's IDCODE is read, then build/sdprobe.bit goes into the FPGA (never the flash) and the six empty lines are measured
-  3. the card is pushed in: seen by the lines' rise times (a card's pins add 5-10 pF); then every check of host/sdprobe.py
+  3. the card is pushed in: seen by the lines' rise times, which a card's 5-10 pF and its own pull-ups change; then every check of host/sdprobe.py
   4. a line that does not reach the card: a live display of the six lines while the card and the socket are pressed
-  5. a card that answers: also the bring-up design's own check, the one that failed in November (bringup.bit, into the FPGA only)
+  5. a card that works: out and in once more, then the bring-up design's own check, the one that failed in November (bringup.bit, into
+     the FPGA only): it speaks SPI mode, and a card keeps the mode it first came up in until its power goes
   6. another card, or the board unplugged: the next board
 
 Nothing is written to a card, and nothing to a flash.  Everything is kept in bringup/data/sdvisit_<date>_<time>/.
@@ -37,7 +38,7 @@ import sdprobe                                                    # noqa: E402
 import visit1                                                     # noqa: E402  (openFPGALoader and its messages)
 
 BIT = {'probe': os.path.join(GW, 'build', 'sdprobe.bit'), 'bringup': os.path.join(GW, 'build', 'bringup.bit')}
-LOADED, SAME = 40, 16               # ns a line rises later with a card on it, and what counts as no change (as sdprobe.verdict)
+LOADED, SAME = sdprobe.CHANGED, sdprobe.SAME     # ns a rise time moves, either way, with a card on the line; what counts as no change
 GONE = (OSError, termios.error)     # the board unplugged under us (serial.SerialException is an OSError; flushing a port that is gone is a termios.error)
 
 
@@ -233,83 +234,77 @@ def reader(bench, say, cards):
         say('FAULT no card was seen in the reader.  If one was in it: that card is dead, or the reader is.  Another card goes to the board.')
 
 
-def last_reader():
-    """The cards of the last visit that used the reader, for a visit that skips it."""
-    data = os.path.join(HERE, 'data')
-    for d in sorted((d for d in os.listdir(data) if d.startswith('sdvisit_')), reverse=True) if os.path.isdir(data) else []:
-        names = sorted(f for f in os.listdir(os.path.join(data, d)) if f.startswith('reader_'))
-        if names:
-            return [json.load(open(os.path.join(data, d, f))) for f in names], d
-    return [], None
+def reader_cards():
+    """Every card the reader has seen on any visit, for a visit that skips it."""
+    data, out = os.path.join(HERE, 'data'), {}
+    for d in sorted(d for d in os.listdir(data) if d.startswith('sdvisit_')) if os.path.isdir(data) else []:
+        for f in sorted(f for f in os.listdir(os.path.join(data, d)) if f.startswith('reader_')):
+            c = json.load(open(os.path.join(data, d, f)))
+            out[c['blocks'], c['ptuuid']] = dict(c, name='the card read %s-%s-%s %s:%s' % (d[8:12], d[12:14], d[14:16], d[17:19], d[19:21]))
+    return list(out.values())
 
 
 # ---- the socket ----------------------------------------------------------------------------------------------------
-def rises(p, clk=False):
-    """The lines' rise times, quickly: ns, None for one that never rises.  CLK only when asked: a waiting card must not be clocked."""
+def rises(p):
+    """The lines' rise times, quickly: ns, None for one that never rises.  (CLK moves once each time, with CMD high: nothing to a card.)"""
     out = {}
     for k, name in enumerate(sdprobe.LINES):
-        if name == 'clk' and not clk:
-            continue
         got = sorted(p.rise(k) or 1 << 20 for _ in range(3))[1]
         out[name] = None if got >= 1 << 20 else got * 1e9 / sdprobe.F_CLK
     return out
 
 
 def on_card(now, base):
-    """How much later each line rises than with the socket empty, ns."""
+    """How much later (or, with a pull-up in the card, sooner: negative) each line rises than with the socket empty, ns."""
     return {n: t - base[n] for n, t in now.items() if t is not None and base.get(n) is not None}
 
 
+def state(v):
+    return 'CARD' if abs(v) >= LOADED else 'open' if abs(v) <= SAME else ' ?  '
+
+
 def show(d):
-    return '   '.join('%s %s' % (n.upper(), 'CARD' if v >= LOADED else 'open' if v <= SAME else ' ?  ') for n, v in d.items())
+    return '   '.join('%s %s' % (n.upper(), state(v)) for n, v in d.items())
 
 
-def wait_in(bench, say, p, base):
-    """Until a card loads the lines, two readings running.  A line that gets FASTER than the base means a card was in at the
-    start and has come out: the base is taken again.  Returns the base."""
-    n = 0
-    while True:
+def wait_in(bench, p, base):
+    """Until a card is on the lines and has stayed there: the same picture for a second and a half (the click)."""
+    n, last = 0, None
+    while n < (3 if bench.sim else 5):
         d = on_card(rises(p), base['rise_ns'])
-        if sum(v <= -LOADED for v in d.values()) >= 1:
-            bench.pause(0 if bench.sim else 1)
-            say('      a card was in the socket and has come out: the empty socket measured again.')
-            base = p.check(card=False)
-            bench.hand('insert')
-            n = 0
-            continue
-        n = n + 1 if any(v >= LOADED for v in d.values()) else 0
-        if n >= 2:
-            if not bench.sim:
-                time.sleep(1.0)                                   # the click
-            return base
+        now = {k: state(v) for k, v in d.items()}
+        n = n + 1 if now == last and 'CARD' in now.values() else 0
+        last = now
         bench.pause(0.05 if bench.sim else 0.3)
 
 
 def wait_out(bench, p, base):
-    """Until no line is loaded any more."""
-    while any(v > SAME for v in on_card(rises(p), base['rise_ns']).values()):
+    """Until every line is as it was with the socket empty."""
+    while any(abs(v) > SAME for v in on_card(rises(p), base['rise_ns']).values()):
         bench.pause(0.05 if bench.sim else 0.3)
 
 
 def press(bench, say, p, base, seconds=45):
-    """The lines shown live while the card and the socket are pressed.  Every combination that was seen, and for how long."""
+    """The lines shown live while the card and the socket are pressed: every picture that was seen, in order, as line -> state."""
     say.do('PRESS: push gently on the card, then on the socket\'s lid over the contacts, then on each tail.  %d s; Enter ends it.' % seconds)
-    bench.hand('press')
-    best, seen, t0 = {}, [], time.time()
+    seen, t0, n = [], time.time(), 0
     try:
-        while time.time() - t0 < (seconds if not bench.sim else 1):
-            d = on_card(rises(p, clk=True), base['rise_ns'])
-            for n, v in d.items():
-                best[n] = max(best.get(n, -1e9), v)
-            s = show(d)
-            say.live(s)
-            if not seen or seen[-1] != s:
-                seen.append(s)
+        while time.time() - t0 < seconds:
+            d = on_card(rises(p), base['rise_ns'])
+            say.live(show(d))
+            now = {k: state(v) for k, v in d.items()}
+            if not seen or seen[-1] != now:
+                seen.append(now)
+            n += 1
+            if n == 1:
+                bench.hand('press')                               # the first picture is of the card as it sat
+            if bench.sim and n > 8:
+                break
             bench.pause(0.05 if bench.sim else 0.15)
     except Skip:
         pass
     say('')
-    return best, seen
+    return seen
 
 
 def same_card(cards, h):
@@ -372,15 +367,14 @@ def board_visit(bench, say, board, cards, summary):
     bad = bench.load('probe')
     if bad:
         say('FAULT %s' % bad); summary.append('board %s: %s' % (board, bad)); return
-    p, n, results = bench.probe(), 0, []
+    p, n, own_done = bench.probe(), 0, False
     try:
         base = p.check(card=False)
         nat = p.native()
         if any(nat[k] and nat[k].get('framed') for k in ('cmd8', 'cmd55', 'acmd41')):
             say.do('a card is in J504 already, and it ANSWERS.  Take it out first: the empty socket must be measured.')
             bench.hand('remove')
-            old = base
-            while not any(v <= -LOADED for v in on_card(rises(p), old['rise_ns']).values()):
+            while on_card(rises(p), base['rise_ns']).get('clk', 0) > -LOADED:       # CLK has no pull-up in any card: without it, always sooner
                 bench.pause(0.05 if bench.sim else 0.3)
             if not bench.sim:
                 time.sleep(1.0)
@@ -392,44 +386,51 @@ def board_visit(bench, say, board, cards, summary):
             say.do('BOARD %s: push the card into J504 (label out, contacts toward the board) until it clicks and stays.' % board)
             bench.hand('insert')
             try:
-                base = wait_in(bench, say, p, base)
+                wait_in(bench, p, base)
             except Skip:
                 say('      (Enter: checked without waiting for the lines)')
-            say.save('board_%s_out' % board, base)
             n += 1
             r, text, good = check_card(bench, say, p, board, base, cards, n)
             if not good:
-                best, seen = press(bench, say, p, base)
-                say.save('board_%s_press_%d' % (board, n), {'best_ns': best, 'seen': seen})
-                never = [m for m in sdprobe.LINES if best.get(m, 0) < LOADED]
-                came = [m for m in sdprobe.LINES if r['rise_ns'].get(m) is not None and base['rise_ns'].get(m) is not None
-                        and r['rise_ns'][m] - base['rise_ns'][m] < LOADED <= best.get(m, 0)]
+                if all(abs(v) <= SAME for v in on_card(r['rise_ns'], base['rise_ns']).values()):
+                    say('      no line has a card on it: it is not in, or it sprang back out.  Push it until it clicks; the picture below must say CARD.')
+                seen = press(bench, say, p, base)
+                say.save('board_%s_press_%d' % (board, n), seen)
+                sure = sdprobe.proven(r)
+                came = [m for m in sdprobe.LINES if seen and seen[0].get(m) != 'CARD' and any(d.get(m) == 'CARD' for d in seen) and m not in sure]
+                never = [m for m in sdprobe.LINES if seen and not any(d.get(m) == 'CARD' for d in seen) and m not in sure]
                 if came:
-                    say('FOUND %s touched the card only while it was pressed: a cracked joint or a lazy spring at %s.' % (
-                        ', '.join(m.upper() for m in came), ', '.join(sdprobe.where(m) for m in came)))
+                    say('FOUND %s came on the card only during the pressing%s.' % (', '.join(m.upper() for m in came),
+                        ': the card had not clicked in; take it out and try again' if len(came) >= 5 else ': a cracked joint or a lazy spring at ' + ', '.join(sdprobe.where(m) for m in came)))
                 if never:
                     say('FAULT never on the card, pressed or not: %s.' % ', '.join(sdprobe.where(m) for m in never))
                 if not never and not came:
                     say(NEXT)
-            alive = bool(r['native']['ready'] or r['spi']['cmd0']['r1'] == 1)
-            own = None
-            if alive:                                             # and with the design whose check failed in November
-                p.close()
-                bad = bench.load('bringup')
-                own = None if bad else bench.bringup_check()
-                if bad:
-                    say('FAULT %s' % bad)
-                elif own is not None:
-                    say.save('board_%s_bringup_%d' % (board, n), own)
-                    say('ok    the bring-up design\'s own check: the card answers, its CID (%r) and block 0 read with right CRCs.' % own.get('name') if own.get('ok') else
-                        'ODD   the bring-up design\'s own check still fails (%s), though the probe hears the card: the fault is in that design.' %
-                        ('no answer to CMD0' if not own.get('card') else 'it answers, then fails'))
-                bad = bench.load('probe')
-                if bad:
-                    say('FAULT %s' % bad); return
-                p = bench.probe(); p.ident()
+            elif not own_done:
+                say.do('BOARD %s: it works.  Once more for the bring-up design\'s own check (SPI mode, a card fresh from its power): the card OUT, then IN again until it clicks.' % board)
+                bench.hand('again')
+                try:
+                    wait_out(bench, p, base)
+                    bench.hand('again in')
+                    wait_in(bench, p, base)
+                    p.close()
+                    bad = bench.load('bringup')
+                    own = None if bad else bench.bringup_check()
+                    if own is not None:
+                        own_done = True
+                        say.save('board_%s_bringup_%d' % (board, n), own)
+                        say('ok    the bring-up design\'s own check: the card answers in SPI mode, its CID (%r) and block 0 read with right CRCs.' % own.get('name') if own.get('ok') else
+                            'ODD   the bring-up design\'s own check fails (%s) on a card fresh from its power that works in native mode: that design\'s SPI check, or a card without SPI mode (try another).' %
+                            ('no answer to CMD0' if not own.get('card') else 'it answers, then fails'))
+                        summary.append('board %s: the bring-up design\'s own SPI check: %s' % (board, 'right' if own.get('ok') else 'FAILS'))
+                    bad = bad or bench.load('probe')
+                    if bad:
+                        say('FAULT %s' % bad); return
+                    p = bench.probe(); p.ident()
+                except Skip:
+                    say('      (Enter: left out)')
             line = 'board %s, insertion %d: %s' % (board, n, text[-1].replace('SO    ', ''))
-            summary.append(line); results.append(good)
+            summary.append(line)
             say.do('BOARD %s: done with this card.  Take it out; then EITHER push in another (or the same one again), OR unplug the board.' % board)
             bench.hand('after')
             try:
@@ -465,9 +466,9 @@ def visit(bench, say, boards, skip_reader=False):
             if not cards:
                 summary.append('no card was seen in the reader')
         elif not bench.sim:
-            cards, d = last_reader()
+            cards = reader_cards()
             for c in cards:
-                say('      %s, from the reader in %s: %d blocks.' % (c['name'], d, c['blocks']))
+                say('      %s: %d blocks, %s.' % (c['name'], c['blocks'], c['fstype'] or 'no file system'))
         for k, b in enumerate(boards):
             try:
                 board_visit(bench, say, b, cards, summary)
@@ -516,8 +517,10 @@ class SimBench(Bench):
         elif what == 'insert':
             knobs = self.sc['card'][min(self.inserts, len(self.sc['card']) - 1)]
             self.inserts += 1
-            self.t.world(**dict(dict(card=1, open=0, power=1, spi_mode=0), **knobs))
-        elif what == 'remove':
+            self.t.world(**dict(dict(card=1, open=0, power=1, spi_mode=0, pull=0, pull3=50, lock=1, t_out=3), **knobs))
+        elif what == 'again in':
+            self.t.world(card=1)
+        elif what in ('remove', 'again'):
             self.t.world(card=0)
         elif what == 'press':
             if 'press' in self.sc:
@@ -547,30 +550,37 @@ class SimBench(Bench):
 
     def probe(self):
         if self.t is None or self.t.proc.poll() is not None:
-            self.t = sdprobe.SimTransport(card=int('left_in' in self.sc))
+            self.t = sdprobe.SimTransport(**(dict(card=1, pull3=50, lock=1, t_out=3) if 'left_in' in self.sc else dict(card=0)))
         sdprobe_t = self.t
 
         class Shared(sdprobe.Probe):                              # the session closes and reopens the port; the simulated board stays
             def close(self): pass
         return Shared(sdprobe_t)
 
-    def bringup_check(self): return {'card': True, 'ok': True, 'name': 'SIMSD (stand-in)'}
+    def bringup_check(self):                                      # a stand-in that asks the simulated card itself, in SPI mode
+        hit = not self.sc.get('no_spi') and self.probe().spi()['cmd0']['r1'] == 1
+        return {'card': hit, 'ok': hit, 'name': 'a stand-in'}
 
 
 SIMDISK = {'name': 'sdz', 'size': 15523840 * 512, 'start': None, 'type': 'disk', 'rm': True, 'pttype': None, 'ptuuid': None, 'fstype': 'vfat', 'vendor': 'SIM', 'model': 'READER'}
-SCENARIOS = {                       # what the hands do; words that must, and must not, be said
+SCENARIOS = {                       # what the hands do; words that must, and must not, be said (the card has board A's second card's pull-up and habits)
     'good': (dict(reader=[SIMDISK], card=[{}]),
-             ['card 1: the reader sees 7.9 GB', 'board A is on USB', 'ok    lines', 'the card and all its lines work', 'the board reads card 1', 'own check: the card answers',
+             ['card 1: the reader sees 7.9 GB', 'board A is on USB', 'ok    lines', 'the card and all its lines work', 'the board reads card 1', 'own check: the card answers in SPI mode',
               'board A unplugged', 'board B: left out'], ['FAULT', 'PRESS']),
     'line_open': (dict(reader=[SIMDISK], card=[dict(open=1)]),
-                  ['CLK (J504 tail 5, FPGA T15) rises no later', 'PRESS', 'FAULT never on the card, pressed or not: CLK (J504 tail 5'], ['own check', 'FOUND']),
+                  ['CLK (J504 tail 5, FPGA T15) rises as it does with the socket empty', 'PRESS', 'FAULT never on the card, pressed or not: CLK (J504 tail 5'], ['own check', 'FOUND']),
     'line_comes_when_pressed': (dict(reader=[SIMDISK], card=[dict(open=2), {}], press=dict(open=0)),
-                                ['CMD (J504 tail 3, FPGA P12, R6503) rises no later', 'FOUND CMD touched the card only while it was pressed',
+                                ['CMD (J504 tail 3, FPGA P12, R6503) rises as it does with the socket empty', 'FOUND CMD came on the card only during the pressing: a cracked joint',
                                  'insertion 2: the card and all its lines work'], ['never on the card']),
+    'pull_ups': (dict(reader=[SIMDISK], card=[dict(pull=37, pull3=37)]),       # board A's first card, 2026-12-24
+                 ['pull-ups of its own on CMD, DAT0', 'the card and all its lines work', 'own check: the card answers in SPI mode'], ['FAULT', 'PRESS', 'FOUND']),
+    'not_clicked': (dict(reader=[SIMDISK], card=[dict(card=0), {}], press=dict(card=1, pull3=50)),
+                    ['no line has a card on it', 'the card had not clicked in', 'insertion 2: the card and all its lines work'], ['a cracked joint']),
+    'no_spi': (dict(reader=[SIMDISK], card=[{}], no_spi=1), ['the card and all its lines work', "own check fails (no answer to CMD0) on a card fresh"], ['FAULT', 'PRESS']),
     'no_supply': (dict(reader=[SIMDISK], card=[dict(power=0)]),
                   ['although CLK and CMD reach it: its supply', 'What is left is VDD, VSS or the card itself'], ['own check', 'FOUND', 'never on the card']),
     'card_left_in': (dict(reader=[], card=[{}], left_in=1),
-                     ['no card was seen in the reader', 'a card is in J504 already, and it ANSWERS', 'the card and all its lines work'], ['rises no later']),
+                     ['no card was seen in the reader', 'a card is in J504 already, and it ANSWERS', 'the card and all its lines work'], ['rises as it does with the socket empty']),
     'both_boards': (dict(reader=[SIMDISK, dict(SIMDISK, size=31116288 * 512)], usb='AB', card=[{}]),
                     ['card 2: the reader sees 15.9 GB', 'board A, insertion 1: the card and all its lines work', 'board B, insertion 1: the card and all its lines work'], ['FAULT']),
 }
@@ -612,7 +622,7 @@ def main():
         sdprobe.build_sim()
         folder = tempfile.mkdtemp(prefix='sdvisit_sim_')
         names = list(SCENARIOS) if a.sim == 'all' else a.sim.split(',')
-        with ThreadPoolExecutor(6) as ex:
+        with ThreadPoolExecutor(9) as ex:
             res = list(ex.map(lambda n: simulate(n, folder), names))
         for name, wrong, dt, text in res:
             if a.show or wrong:

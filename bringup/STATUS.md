@@ -4,21 +4,14 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-24 20:34, by Claude (Prompt 223).  The project lives in its own repository,
+Updated: **2026-12-24 20:56, by Claude (Prompts 224 and 225).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Where we are (2026-12-24): board A is off the bench PC (bell saw no FT2232H on 2026-12-23 at 15:19 and 15:38, nor on
-2026-12-24 at 12:15; the bench is working for GPSDO-PYNQ-Z2), so nothing below has been checked since 2026-11-19.  The
-microSD question was gone through on paper (Prompt 216, 2026-12-23): no fault in the footprint, the copper, the FPGA
-pins, the gateware or the test, and the photos of 2026-11-16 show the card locked in the right way up.  What is left
-can only be measured: J504 microSD's solder joints and springs, the FPGA's balls for CLK and CMD.  **The card itself is good:
-read in a USB reader on bell on 2026-12-24 at 20:29 (15.6 GB, a PYNQ 3.1 system on it, every read clean).**
-CONFIGS 3 is rewritten for that (ten minutes, [`figs/microsd_tails.png`](figs/microsd_tails.png)); REVB 36 has what
-rev B should change.  On 2026-12-24 (Prompt 217, gateware written and simulated, no board) the probe design of
-CONFIGS 3d got an SD host of its own (`gateware/bringup/rtl/sd_host.v`): a card that answers is then read on all
-four data lines at 25 and 50 MHz with a CRC on each line (and written, only if `--write-back` is given), so a data
-line that does not reach the card is named too.  It passes in simulation (17 worlds, the synthesised netlist,
-and a card model by other people: Prompt 220) and its bit stream meets timing; nothing of it has run on a board.**
+**Where we are (2026-12-24, 20:56): the microSD socket works on board A; the silent card of November was our own gateware.**
+The bring-up design's synthesis had tied DAT0-DAT2 to 0, so it held down the line the card answers on.  Two cards read
+right on four lines at 25 and 50 MHz with the probe design; the bring-up design is mended, rebuilt (20261224), passes its own card check
+and is in board A's flash (BRINGUP_LOG, 2026-12-24 20:34-20:55).  Board A is on bell by J501 USB PROG with the new 128 GB card in J504
+microSD, and may be used for the next two weeks (Jason, 20:45).  Board B still waits for its FB6241 rework (REVB 12).
 
 **Where board A stood on 2026-11-19, not re-checked: board A alone, visit 3 (Prompt 174's three tests) done but for one fault.  (1) LEDs and the RGB LED: pass (REVB 30: blue dim, green bright).  (2) The noise source and the correlation: pass; with the measured gain (x100 / x1 = 100.86) T = 487 +- 189 K, room temperature within 1 sigma (the tutorial's 1.22; REVB 31 the shared floor).  (3) The light path: the receiver passes (a flashlight); D201 is wired backwards by our footprint (REVB 33, 2026-12-24: **do not turn it round, that shorts +5V to its cathode land**; use J210 LED EXT) and the LED driver does not sink current (REVB 34): the probe of `figs/revb34_driver_probe.png` is ready (DAC 1 asks 20 mA) whenever Jason has time.  Jumpers: JP101 TERM in, JP102 SMA, SW101 all off, JP1203 PD, JP202 ALT, all four GAIN shunts in (x1), JP2009 EXT with a test LED on J210 LED EXT.  One SMA cable, J204 DAC 1 OUT -> J101 ADC A IN.**  The README shows board A at work (2026-11-18 11:30, `photos/20261118_113014.jpg`).  Earlier, board A and the Icepi Zero DK0GFLAW each swept the same
 AMOD-P tile on their own AMOD-P board at the same time (`amodp/README.md`).  p0 (the through, the calibration), p1-p3
@@ -39,19 +32,18 @@ three-cornered hat are in the log (15:17-15:24).
 
 ## Now
 
-**As of 2026-11-19, except the first two rows.**  On 2026-12-23 and 2026-12-24 board A was not on bell's USB; whether it
-is still cabled and jumpered as below is not known: look before believing a row.
+**The first two rows are of 2026-12-24; the others are of 2026-11-19 but for what those two say.**
 
 | | |
 |---|---|
-| **2026-12-23, 2026-12-24** | board A not attached to bell (`lsusb` 2026-12-23 15:19 and 15:38, 2026-12-24 12:15: no FT2232H).  The bench's supplies and generators are claimed by GPSDO-PYNQ-Z2; this project's Fluke45 claim of 2026-11-17 14:18:05 is still listed ("J602 RAILS +1V1"): CONFIGS 3 wants the Fluke, so it was left.  The sessions of both days switched nothing on and touched no instrument. |
-| **What the session left running** (2026-12-24 20:05) | nothing: its simulations and builds have ended.  `gateware/bringup/build/sdprobe.bit` is the probe with the host (built 2026-12-24 11:28, 108 MHz reached at 100; not loaded into anything).  `bringup/test_bench.py`'s failing case `v2_sdg_swapped` is settled (Prompt 218): the test was right, and visit 2's `verify` did not recognise a generator on J301 CLK IN (REVB 26: the comparator chatters on a slow sine); fixed in `visit2.py`, simulated only. |
+| **2026-12-24 20:44 on** | board A on bell, J501 USB PROG, D+/D- swapped cable; the new 128 GB card in J504 microSD.  By the board's own look at 20:53: J204 DAC 1 OUT -> J101 ADC A IN still on (TERM in, x1), CLK OUT -> CLK IN still on; nothing on ADC B IN, USB USER, Ethernet or mini-HDMI.  No instrument was touched.  This project's Fluke45 claim of 2026-11-17 is still listed. |
+| **What the session left running** (2026-12-24 20:56) | nothing on bell.  Board A runs the flash's bring-up design, version 20261224.  The card is in SPI mode until its power goes: `sdprobe.py card` (native mode) wants it out and in, or the board unplugged, first. |
 | **Board on the bench** | **A**, reworked: FB6241 gone, a wire from R6222's +3V3 end to its left pad (VPHY 3.3 V); USB PROG through the D+/D- swapped cable.  Board B still in the bag. |
 | **Powered?** | **yes, from USB PROG** (+1V1 1.1041 V at 2026-11-19 08:43:10).  The E3646A is **not connected** to the board. |
 | **Cabled to the board** | J204 (DAC 1 OUT) -> SMA -> J101 (ADC A IN) (the gain check, 2026-11-18 16:00); the AMOD-P boards are off both boards (paused, Prompt 174).  JP101 TERM in.  An LED on J210 LED EXT (anode pin 1 +5V, cathode pin 2), JP2009 on EXT.  J401 (ETHERNET); both USB-C; the Fluke on J602 (RAILS) +1V1, black on GND.  The scope's CH4 went to another project (2026-11-18 16:1x); whether a U.FL pigtail is still on J108 TAP B is not known to the session. |
 | **Instruments claimed for this board** | the Fluke45 only (reading).  The E3646A released (2026-11-17 22:56:51, the claims log). |
-| **What is in the board's flash** | `bringup.bit` of 2026-11-16 (version 20261116): the board boots it by itself. |
-| **What the session left running** | nothing on bell.  Board A runs the flash's bring-up design (booted at the power cycle of 2026-11-18 15:38); **DAC 1 at code 6827 (20 mA asked of the LED driver, 2026-11-19 08:45:21)**, DAC 2 at code 8192 (0 V).  The Icepi DK0GFLAW holds the Icepi tutorial's `ledramp.bit` in SRAM (14:11:31; its flash still the 5.08 XY show). |
+| **What is in the board's flash** | `bringup.bit` of 2026-12-24 (version 20261224, written 20:54): the board boots it by itself. |
+| **Left on 2026-11-19** | the Icepi DK0GFLAW held the Icepi tutorial's `ledramp.bit` in SRAM (14:11:31; its flash still the 5.08 XY show); not looked at since. |
 
 ## The next three tests on board A (Prompt 174), what Jason moves
 
@@ -74,21 +66,14 @@ JP102 and JP202 on SMA, JP1203 on PD, the four GAIN shunts in (JP103, JP104, JP2
 * **Fixed on the way** (REVB 16-19): nine global clocks killed the TCXO domain (gateware); the ADC statistics read
   hung over USB (host); a stale GPIO copy powered the ADCs down (host); the SDRAM clock as designed is marginal (use
   polarity 1).
-* **Open:** REVB 20, USB USER's full-speed pull-up does not lift D+; no microSD card answered.
+* **Open:** REVB 20, USB USER's full-speed pull-up does not lift D+.  (The microSD card: solved 2026-12-24.)
 * Figures: `figs/board_A/2026-11-16/` (`python3 bringup/plot_v1b.py`).
 
 ## The next thing Jason does
 
-**The microSD card, the short visit (CONFIGS 3, the table "The short visit"):** in a terminal on bell,
-`python3 bringup/sdvisit.py --skip-reader`, then only hands; it says each step and needs no session.
-
-1. (Done 2026-12-24 20:32: the card of board A in the reader.  It is good.  Do not overwrite it: it holds a PYNQ system.)
-2. Board A, J504 **empty**, on J501 USB PROG with the D+/D- swapped cable; when it says so, the card in until it clicks.
-3. If it says PRESS: press the card, the socket's lid and each tail while it shows the six lines.  Then unplug board A.
-4. **Board B only after the FB6241 rework** (`figs/rework_ftdi.png` job 1; REVB 12): without it bell cannot see it, whatever the cable.
-
-Afterwards the session reads `bringup/data/sdvisit_*/` and writes the log.  The script's reader step has run
-on the real card; its board steps and the probe in simulation only (six visits: a good card, an open line, a joint that closes when pressed, no supply, a card left in, both boards).
+**Nothing for the microSD card on board A.**  When there is an hour with the hot air: **board B's FB6241 rework**
+(`figs/rework_ftdi.png` job 1; REVB 12) with its two ohm checks, its first power from the current-limited supply (BRINGUP.md, visit
+1A), then `python3 bringup/sdvisit.py --skip-reader --boards B` for its socket.  The PYNQ card is good; do not overwrite it.
 
 **Before any new order at JLCPCB** (rev A again or rev B): make the release anew, do not upload `mfg/release/` as it lies.
 It is rev A's as ordered on 2026-10-09: its notes have three faults against JLCPCB's form of 2026-12-24, and its D201 line
@@ -118,7 +103,7 @@ If the driver works: 1 R2509's lower pad 0.20 V; 2 R2508's upper pad (U202 pin 7
 * The crystal (p8) takes about a minute and a half (a search in 50 Hz steps, then 5 Hz steps); p10 (the clipper) and
   p12 (LEDs) want amplitude sweeps rather than frequency sweeps: to be written when we get there; p13 the loopstick.
 
-Then, still open: test 4 (the hour-long soak, Jason sets it up); CONFIGS 3 (the microSD card, above), 2 (the Fluke on USB USER,
+Then, still open: test 4 (the hour-long soak, Jason sets it up); CONFIGS 2 (the Fluke on USB USER,
 REVB 20), 5 (a monitor on mini-HDMI), 6 (board B); the cable tests 5-7 of Response 146's list; the AMOD-A board.
 
 ## The visits

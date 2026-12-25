@@ -43,3 +43,11 @@ module EHXPLLL #(parameter CLKI_DIV = 1, CLKFB_DIV = 1, CLKOP_DIV = 1, CLKOP_CPH
     endgenerate
     assign INTLOCK = LOCK; assign REFCLK = CLKI; assign CLKINTFB = CLKOP;
 endmodule
+
+`ifndef GATES                                               // a netlist brings yosys's own
+// A bidirectional pin: driven while T is 0.
+module BB (input I, input T, output O, inout B);
+    assign B = T ? 1'bz : I;
+    assign O = B;
+endmodule
+`endif

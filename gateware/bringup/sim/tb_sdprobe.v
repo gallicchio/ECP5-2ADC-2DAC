@@ -14,6 +14,10 @@
 //  10  the card is already in SPI mode (1), as the bring-up design's check leaves it
 //  11  an old card (1): 2 GB, SD 1.0: no answer to CMD8 or CMD6, byte addresses, a version 1 CSD
 //  12, 13  only with the card model from elsewhere (EXTCARD, below): it sends a wrong CRC-16, a wrong CRC-7
+//  14, 15  pull-ups inside the card, kilohms (0: none): on CMD, DAT0, DAT1 and DAT2; on DAT3.  Measured on board A, 2026-12-24:
+//      one card about 37 on all of them, another 50 on DAT3 alone (the specification's card-detect pull-up)
+//  16  the card keeps the mode it came up in (1): once ready in native mode, a CMD0 with DAT3 low gets no answer until its
+//      supply has gone (two cards of two makers, board A, 2026-12-24)
 // A released line that was low rises after 0.6 R C (the time an RC takes to reach the input's threshold, about
 // 1.5 V of 3.3 V): R is the board's 47 k, or 60 k for the pull-up inside the FPGA on CLK; a ball that does not
 // reach the board has 4 pF.  The card is in native SD mode (sd_native_model, below) until a CMD0 finds DAT3 low:
@@ -26,7 +30,7 @@ module tb_sdprobe;
     reg clk_tcxo = 0; always #20 clk_tcxo = ~clk_tcxo;
 
     integer k_card = 0, k_open = 0, k_ball = 0, k_bridge = 0, k_power = 1, k_nopull = 0;
-    real    k_cb = 12.0, k_cc = 7.0;
+    real    k_cb = 12.0, k_cc = 7.0, k_pull = 0.0, k_pull3 = 0.0;
 
     reg uart_rx = 1; wire uart_tx;
     wire [7:0] leds;
@@ -50,9 +54,12 @@ module tb_sdprobe;
     function has_pullup(input integer i);
         has_pullup = (i == 0) ? 1'b1 : !(k_ball[i] || k_nopull[i]);
     endfunction
-    function real t_rise(input integer i); real c; begin
+    function real t_rise(input integer i); real c, rp, r; begin
         c = k_ball[i] ? 4.0 : k_cb + ((k_card != 0 && !k_open[i]) ? k_cc : 0.0);
-        t_rise = 0.6 * (i == 0 ? 60.0 : 47.0) * c;         // kilohms x picofarads = nanoseconds
+        r  = (i == 0) ? 60.0 : 47.0;
+        rp = (i == 0 || k_card == 0 || k_power == 0 || k_open[i] || k_ball[i]) ? 0.0 : (i == 5) ? k_pull3 : k_pull;
+        if (rp > 0.0) r = r * rp / (r + rp);               // the card's own pull-up beside the board's
+        t_rise = 0.6 * r * c;                              // kilohms x picofarads = nanoseconds
     end endfunction
     // The FPGA's drive is followed at once.  A line released while low rises t_rise later, if it has a pull-up (a
     // later release moves rise_at on, and the earlier tick then finds it is too soon); with none it reads low.
@@ -106,7 +113,7 @@ module tb_sdprobe;
 `else
     sd_native_model ncard (.present(powered), .clk(c_clk), .cmd(c_cmd), .dat({c_dat3, c_dat2, c_dat1, c_dat0}));
     // the SPI side of the card listens whenever DAT3 is low, except while a block is on the data lines
-    sd_spi_model    scard (.present(powered && !ncard.dbusy), .sck(c_clk), .cs_n(c_dat3), .mosi(c_cmd), .miso(c_dat0));
+    sd_spi_model    scard (.present(powered && !ncard.dbusy && !(ncard.lock && ncard.up)), .sck(c_clk), .cs_n(c_dat3), .mosi(c_cmd), .miso(c_dat0));
 `endif
 
     // ---- the PC's UART: a sender, and a receiver that queues what the board says ---------------------------------
@@ -156,11 +163,11 @@ module tb_sdprobe;
                 r = $fscanf(fi, "%d %f", id, val);
                 case (id)
                 1: k_card = val;  2: k_open = val;  3: k_ball = val;  4: k_bridge = val;  5: k_power = val;  6: k_nopull = val;
-                7: k_cb = val;    8: k_cc = val;
+                7: k_cb = val;    8: k_cc = val;    14: k_pull = val;    15: k_pull3 = val;
 `ifdef EXTCARD
                 12: ecard.add_wrong_data_crc = (val != 0);          13: ecard.add_wrong_cmd_crc = (val != 0);
 `else
-                9: ncard.t_out = val;   10: ncard.spi = (val != 0);   11: ncard.old = (val != 0);
+                9: ncard.t_out = val;   10: ncard.spi = (val != 0);   11: ncard.old = (val != 0);    16: ncard.lock = (val != 0);
 `endif
                 default: $display("tb_sdprobe: no knob %0d", id);
                 endcase
@@ -209,7 +216,7 @@ module sd_native_model (input present, input clk, inout cmd, inout [3:0] dat);
     reg [135:0] resp = 0;
     integer nbits = 0, rlen = 0, rpos = 0, gap = 0, tries = 0, cmds = 0, crc_errors = 0, bad_cmds = 0;
     integer rd_blocks = 0, wr_blocks = 0, wr_crc_bad = 0;
-    reg rx = 0, app = 0, spi = 0, wide = 0, hs = 0, hs_next = 0, sel = 0, old = 0;
+    reg rx = 0, app = 0, spi = 0, wide = 0, hs = 0, hs_next = 0, sel = 0, old = 0, lock = 0, up = 0;
     wire [15:0]  rca = 16'haaaa;
     wire [119:0] cid = {8'h03, "SD", "SIMSD", 8'h10, 32'h12345678, 4'h0, 12'h16b};
     // CSD version 2: 25 MHz, classes 5b5, 512-byte blocks, C_SIZE 15159 ((15159 + 1) x 512 kB = 7.4 GB)
@@ -301,10 +308,10 @@ module sd_native_model (input present, input clk, inout cmd, inout [3:0] dat);
             end else if (app && c == 51) begin
                 answer48({2'b00, 6'd51, 32'h00000920}, 1'b1); load(1, 0); queue(8, 60);
             end else case (c)
-                0:  begin tries = 0; wide = 0; hs = 0; hs_next = 0; sel = 0; if (dat[3] === 1'b0) spi = 1; end
+                0:  begin tries = 0; wide = 0; hs = 0; hs_next = 0; sel = 0; if (dat[3] === 1'b0 && !(lock && up)) spi = 1; end
                 8:  if (!old) answer48({2'b00, 6'd8, 20'b0, arg[11:0]}, 1'b1);
                 55: answer48({2'b00, 6'd55, 32'h00000120}, 1'b1);
-                2:  answer136(cid);
+                2:  begin up = 1; answer136(cid); end
                 3:  answer48({2'b00, 6'd3, rca, 16'h0500}, 1'b1);
                 9:  if (arg[31:16] == rca) answer136(old ? csd1 : csd);
                 7:  if (arg[31:16] == rca) begin sel = 1; answer48({2'b00, 6'd7, 32'h00000700}, 1'b1); queue_low(0, 3'b000, 72, 2); end
@@ -327,7 +334,7 @@ module sd_native_model (input present, input clk, inout cmd, inout [3:0] dat);
         end
     end endtask
     always @(negedge present) begin
-        spi = 0; wide = 0; hs = 0; hs_next = 0; sel = 0; app = 0; rx = 0; rlen = 0; dlen = 0; wr_state = 0; tries = 0;
+        spi = 0; wide = 0; hs = 0; hs_next = 0; sel = 0; app = 0; rx = 0; rlen = 0; dlen = 0; wr_state = 0; tries = 0; up = 0;
         c_drive = 0; d_drive = 0;
     end
     always @(posedge clk) if (present && !spi && !c_drive && rlen == 0) begin

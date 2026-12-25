@@ -109,7 +109,12 @@ Configuration 0, plus the Fluke 45's probes.  The bring-up design loaded (above)
 Tonight's FPGA-side test already showed D501 is not backwards (REVB 20); 2b and 2d say whether D+ rises at all and
 where D-'s high comes from.  Probes away afterwards.
 
-## 3. The microSD card that doesn't answer (10 minutes; [`figs/microsd_tails.png`](figs/microsd_tails.png))
+## 3. The microSD card (solved 2026-12-24; [`figs/microsd_tails.png`](figs/microsd_tails.png))
+
+**It works on board A: two cards, native SD mode on four lines at 25 and 50 MHz, and SPI mode.**  The fault was the bring-up
+gateware's: the synthesis had tied DAT0-DAT2 to 0 (BRINGUP_LOG 2026-12-24 20:45).  `bringup.bit` 20261224 is mended and in board A's
+flash.  What follows is kept for board B: the same visit (`python3 bringup/sdvisit.py --skip-reader --boards B`, after its FB6241
+rework) and the checks behind it.  The paragraphs up to "The short visit" are the state before that evening.
 
 A new card has been in J504 since the morning of 2026-11-16 and answered nothing: the bring-up's SPI-mode check got no
 answer to CMD0 (five runs, 2026-11-16 and 17), and a pin-level probe that evening got none in native SD mode either.
@@ -168,7 +173,7 @@ What the results mean:
 | all right with a card the reader read | the socket, the solder and the gateware are good; November's silence was that card or how it sat |
 | a line "rises no later with the card in" | that line is open at J504: its tail's joint or its spring; step 5 says whether pressing mends it.  Reflow the tail, or a new socket |
 | every line loaded, still silent, with a card the reader read | VDD or VSS: 3c with the Fluke, board still powered: tail 4 3.3 V, tail 6 0 V.  Both right: a second card, then board B (a fault of every board, or of this one?) |
-| the probe works and the bring-up design's check fails | the fault is in that design, not on the board |
+| the probe works and the bring-up design's check fails | the fault is in that design, not on the board (so it was, 2026-12-24) |
 
 The checks one by one, for when a step needs repeating by hand:
 

@@ -7108,3 +7108,24 @@ A reader does not use SPI mode, but board A's card was silent in native mode too
 
 `sdvisit.py` ran on real hardware for the first time (the reader step, 20:32).  Two repairs: reading a file no longer touches its
 access time on the card, and `--skip-reader` recalls what the reader found.  Six simulated visits: 0 failed.
+
+## Prompt 224 2026-12-24 20:41
+
+I finished with the tests. I did not do any FB6241 rework on the other board. I think I'll need to leave The 2nd and 3rd cards I tried were the same, and that card was new, and it's now in a microSD card reader.
+
+## Response 224 2026-12-24 20:41 - 20:56 Claude Opus 5.6
+
+Jason, mid-turn (20:45): "I have plugged back in the #1 ECP5-2ADC-2DAC board with the 2nd, brand new card. You can run whatever you need to run for the next two weeks."
+
+**The socket works, and November's silence was our gateware.**  Both cards read right on board A in native mode, four lines, 25 and 50 MHz.
+The script said the opposite (FAULT, PRESS, FOUND): it took "rises no later" for "not connected", and real cards have pull-ups.
+
+**The cause:** `assign sd_d[2:0] = 3'bzzz` in `rtl/top.v`.  yosys tied DAT0-DAT2 to 0 and cut the inputs off; taking the line out does the
+same.  With `BB` cells the design reads the card; old, new, old, new on the same card settled it.  The simulations passed because they run
+the RTL.  Prompt 216's paper review read the RTL too, and called this gateware right: it was not.
+
+**Changed:** `top.v`, a guard in `build.sh`, `bringup.bit` (20261224, in the FPGA and in board A's flash), `ecp5bu.resync()` (late replies just
+after plugging in), `sdprobe.py` and `sdvisit.py` (pull-ups; SPI mode only on a card fresh from its power).  Simulated: 20 worlds, 9 visits,
+24 checks against the opencores card, 0 failed.  On the board: 28 pass, 3 cables missing; 57 blocks at random, 0 bad.
+
+**Not tried:** writing to a card on the board; the new design's SPI check on a card fresh from its power (the old one's was, and was deaf).
