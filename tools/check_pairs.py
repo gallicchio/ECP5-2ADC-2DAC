@@ -246,6 +246,14 @@ def main(argv):
         (site.get(next((e[1] for e in walk(('U302', '5'), comps, pins, nets, max_r=100)[0] if e[0] == FPGA), '')) == 'clk_ext',
          'OUT (pin 5) -> R5423 -> the FPGA ball the LPF calls clk_ext')], 'non-inverting comparator')
 
+    # the AD9238's reference mode: SHARED_REF (62) high needs REFT_A-REFT_B and REFB_A-REFB_B joined outside the chip, low needs them apart
+    # (AD9238BSTZ-65_C514277.txt, page 19).  Rev A had it high and apart: each channel's gain moved with the other's level (REVB 27).
+    a = lambda p: net('U103', p)
+    chain('ADC reference mode: SHARED_REF against the REFT/REFB nets', [
+        (a('62') in ('GND', '+3V3_ADC'), 'SHARED_REF (pin 62) is tied: %s' % a('62')),
+        ((a('6') == a('11') and a('7') == a('10')) if a('62') == '+3V3_ADC' else (a('6') != a('11') and a('7') != a('10')),
+         'REFT_A/REFT_B and REFB_A/REFB_B are %s' % ('joined' if a('6') == a('11') else 'apart'))], 'low: apart; high: joined')
+
     # ---- 4. levels ---------------------------------------------------------------------------------------------------
     fpga_rail = T.RAILS['+3V3']
     for ref in sorted(comps):

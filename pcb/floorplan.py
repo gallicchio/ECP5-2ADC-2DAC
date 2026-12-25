@@ -284,6 +284,8 @@ def adc_common(pl):
     ax, ay = ANCHORS["U103"][0], ANCHORS["U103"][1]
     put_facing(pl, "R1301", ax - 2.6, ay - 6.9, net_of(pl, "U103", 63), "S")      # ADC_A_CLK -> pin 63 (north row)
     put_facing(pl, "R1302", ax - 2.6, ay + 6.9, net_of(pl, "U103", 18), "N")      # ADC_B_CLK -> pin 18 (south row)
+    p62 = pad_of(pl, "U103", num="62")                                  # SHARED_REF to ground: its own small via, north between CLK_A and MUX_SELECT
+    HAND.append(("F.Cu", "GND", [p62, (p62[0] + 0.05, p62[1] - 1.1)], 0.15)); HAND.append(("via", "GND", p62[0] + 0.05, p62[1] - 1.1, 0.3, 0.15))
     # references on the back: REFT/REFB pairs (10 u + 100 n across, 100 n each to ground), VREF 1 u + 100 n
     back = [("C1311", ax - 5.6, ay - 1.5, 90), ("C1312", ax - 4.3, ay - 1.5, 90), ("C1313", ax - 8.0, ay - 2.2, 0), ("C1314", ax - 7.7, ay - 0.8, 0),
             ("C1321", ax - 5.6, ay + 1.5, 90), ("C1322", ax - 4.3, ay + 1.5, 90), ("C1323", ax - 7.7, ay + 0.8, 0), ("C1324", ax - 7.7, ay + 2.2, 0),
