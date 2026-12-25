@@ -7165,3 +7165,15 @@ reads `build/lcsc.json` and asks JLCPCB for all 95 codes, about 15 s, writing no
 * **Short, with a stand-in on the same pads:** U1 (LFE5U-25F-7BG256I, C1550762, 703 free, $24.01 against $15.24), J501 and J502
   (USB4105-GF-A-060, C3025063, 1,120 free: 0.60 mm stakes by GCT's drawing), U304 (SN74LVC1G17DBVT, C2862344, 78 free).  Jason's choice; nothing
   in `gen/parts.py` changed.
+
+## Prompt 227 2026-12-25 09:36
+
+The DroneSAR agent says "ECP5-2ADC-2DAC: the USB memory's pull-up is on the wrong side of a resistor, so a zero can read as 0.90 V where the limit is 0.8 V."
+
+## Response 227 2026-12-25 09:36 - 09:37 Claude Opus 5.6
+
+**It is right.**  REVB 37: R6231 (10 k) is on EEDATA; FTDI's data sheet wants it on the memory's DO, behind the 2.2 k (R6232).  By my reckoning a zero
+arrives at 0.77 to 0.88 V with 0.2 V at the memory's pin; the 0.90 V depends on what one assumes for the two chips.  Not measured.
+Nothing has used the memory, so nothing has failed, and rev A needs no rework.  The design is unchanged; the fix is one end of one resistor in rev B.
+The same circuit is in raconDigitalPCB (a copy of our sheet) and DroneChirp-ECP5 (R1207); ECP5-white-rabbit has it right.
+The general rule went into ai-pcb-design (`guide/schematic/drawing-and-netlist.md`).
