@@ -341,6 +341,7 @@ its layers, the connectors' places, the converters and the clocks are as they we
 | part of the board | change | why |
 |---|---|---|
 | USB PROG | FB6241 feeds VPHY and VPLL from +3V3, with 4.7 uF and 2 x 100 nF behind it (C6242, C6243: FTDI's figure 6.1); U502 pin 7 is D-, pin 8 D+; R6231 pulls up the memory's DO | rows 12, 13, 37: the port was dead |
+| ADC U103's references | SHARED_REF (pin 62) to GND instead of +3V3_ADC: the REFT/REFB pairs were never joined outside the chip, which the shared mode needs | row 27: each channel's gain moved with the other's level, up to 88 codes |
 | USB USER | D501 is gone; R6313 is 1.5 k from H13 straight to D+; R6312 and R6322 are 100 k | row 20: 2.96 V on D+ by calculation, where a device must hold 2.7 V |
 | Pmods J303, J304 | pin 1 at the north end: Pmod pin k on pad 13-2k, pin k+6 on pad 14-2k | row 14: Digilent's specification, figure 5 |
 | microSD J504 | R6507 22 ohm in the clock at the FPGA; card detect on P11 with R6506; the shell to GND; TP1-TP4; no track or via under the socket.  `sd_cd` should read 0 with a card in: read from the shape of the switch in HRO's drawing, which does not say so, and not measured | row 36 |
@@ -462,7 +463,7 @@ board, and the BGA-96 adds a second escape problem.  Rev B candidate.
 
 | option | bits / MSPS | supply | package | stock | price per board | notes |
 |---|---|---|---|---|---|---|
-| **AD9238BSTZ-65** | 2 x 12 / 65 | 3.3 V | LQFP-64 | 21 | $71 | two matched cores, shared reference, simultaneous sampling |
+| **AD9238BSTZ-65** | 2 x 12 / 65 | 3.3 V | LQFP-64 | 21 | $71 | two matched cores, simultaneous sampling; rev B runs them on independent references (SHARED_REF low), rev A had the shared mode half wired (REVB 27) |
 | 2 x AD9226ARSZ | 12 / 65 | 5 V | SSOP-28 | 24 | $157 | the classic; 5 V analog |
 | 2 x AD9235BRUZ-65 | 12 / 65 | 3.3 V | TSSOP-28 | 33 | $75 | one AD9238 core each |
 | 2 x AD9235BCPZ-40 | 12 / 40 | 3.3 V | LFCSP-32 | 134 | $51 | slower; most stock |

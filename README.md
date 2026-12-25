@@ -89,7 +89,8 @@ core. Every fault and its fix for rev B: [`bringup/REVB.md`](bringup/REVB.md).
 | | rev A | rev B |
 |---|---|---|
 | Programming port | dead without rework | the USB chip's 3.3 V pins get 3.3 V; D+ and D- the right way round |
-| Second USB-C | does not attach | a plain 1.5 kΩ pull-up in place of a diode and 1 kΩ. Rev A's fault was never found, so test this first |
+| ADC reference | each channel's gain shifts with the other's level, up to 88 codes of 4096 | each channel has its own reference (the mode pin goes to ground). Not yet measured: test this first |
+| Second USB-C | did not attach in November; attaches since 2026-12-25, now and then slowly | a plain 1.5 kΩ pull-up in place of a diode and 1 kΩ. Rev A's fault was never found, so test this too |
 | Pmod sockets | mirrored | the standard's order. **A plug made for rev A's order does not fit rev B pin for pin** |
 | microSD | works | adds card detect, a series resistor on the clock and three test pads |
 | LED driver | drew no current | a new range (22 mA at full scale) and a steadier loop. Rev A's circuit measured good on 2026-12-25; why its LED stayed dark in November is not known |
