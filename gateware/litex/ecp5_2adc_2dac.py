@@ -18,8 +18,8 @@ _io = [
     ("rst",     0, Pins("A3"), IOStandard("LVCMOS33"), Misc("PULLMODE=UP")),
     ("user_btn", 0, Pins("A3"), IOStandard("LVCMOS33"), Misc("PULLMODE=UP")),
     ("user_btn", 1, Pins("B3"), IOStandard("LVCMOS33"), Misc("PULLMODE=UP")),
-    ("user_led", 0, Pins("E6"), IOStandard("LVCMOS33")),
-    ("user_led", 1, Pins("E5"), IOStandard("LVCMOS33")),
+    ("user_led", 0, Pins("B14"), IOStandard("LVCMOS33")),
+    ("user_led", 1, Pins("A14"), IOStandard("LVCMOS33")),
     ("user_led", 2, Pins("E10"), IOStandard("LVCMOS33")),
     ("user_led", 3, Pins("E11"), IOStandard("LVCMOS33")),
     # Serial: FT2232H channel B
@@ -143,8 +143,8 @@ _io = [
 ]
 
 _connectors = [
-    ("PMODA", "R15 P15 N16 M16 R16 P16 M15 L15"),
-    ("PMODB", "L16 N14 M14 L14 P14 M13 L13 L12"),
+    ("PMODA", "M16 N16 P15 R15 L15 M15 P16 R16"),
+    ("PMODB", "L16 M14 N14 P14 L14 L12 L13 M13"),
 ]
 
 

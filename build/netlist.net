@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/tmp/claude-1000/s/725733160236/scratchpad/revB/ECP5-2ADC-2DAC.kicad_sch")
-		(date "2026-12-25T12:49:26")
+		(date "2026-12-25T12:55:06")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -7982,8 +7982,8 @@
 				(tstamps "/d6015b03-393a-002a-1e4b-a7b0e700df03/")
 			)
 			(tstamps "c6e87bf8-3e88-37cf-b96c-2782cd9a7ccf" "b811bea7-29d3-5968-d02d-739ef2b9f516"
-				"cfb12166-35b6-b0dc-85d6-24f052b67ee5" "6ca67949-d14d-9fec-cb39-c934595dde24"
-				"c696a5c6-6b73-f870-d01e-021d4282df49" "748efba1-1b54-8f09-119b-c4c43b510a0a"
+				"cfb12166-35b6-b0dc-85d6-24f052b67ee5" "c696a5c6-6b73-f870-d01e-021d4282df49"
+				"6ca67949-d14d-9fec-cb39-c934595dde24" "748efba1-1b54-8f09-119b-c4c43b510a0a"
 				"b9ff17d7-0178-9473-c256-ab4681667bbc" "32f34add-ad27-e29f-c32d-1a99f25e6e46"
 			)
 			(units
@@ -8348,6 +8348,12 @@
 							(num "A15")
 						)
 						(pin
+							(num "B14")
+						)
+						(pin
+							(num "A14")
+						)
+						(pin
 							(num "E10")
 						)
 						(pin
@@ -8355,12 +8361,6 @@
 						)
 						(pin
 							(num "E12")
-						)
-						(pin
-							(num "A14")
-						)
-						(pin
-							(num "B14")
 						)
 						(pin
 							(num "E8")
@@ -8472,52 +8472,52 @@
 					(name "F")
 					(pins
 						(pin
-							(num "R15")
-						)
-						(pin
-							(num "P15")
+							(num "M16")
 						)
 						(pin
 							(num "N16")
 						)
 						(pin
-							(num "M16")
+							(num "P15")
 						)
 						(pin
-							(num "R16")
-						)
-						(pin
-							(num "P16")
-						)
-						(pin
-							(num "M15")
+							(num "R15")
 						)
 						(pin
 							(num "L15")
 						)
 						(pin
-							(num "L16")
+							(num "M15")
 						)
 						(pin
-							(num "N14")
+							(num "P16")
+						)
+						(pin
+							(num "R16")
+						)
+						(pin
+							(num "L16")
 						)
 						(pin
 							(num "M14")
 						)
 						(pin
-							(num "L14")
+							(num "N14")
 						)
 						(pin
 							(num "P14")
 						)
 						(pin
-							(num "M13")
+							(num "L14")
+						)
+						(pin
+							(num "L12")
 						)
 						(pin
 							(num "L13")
 						)
 						(pin
-							(num "L12")
+							(num "M13")
 						)
 						(pin
 							(num "K13")
@@ -23582,7 +23582,7 @@
 				(names "/USB/")
 				(tstamps "/8422c28f-2b1d-4bb7-9105-1beab9984bcf/")
 			)
-			(tstamps "d0880554-da95-0d8f-0511-e70b602e6a9e")
+			(tstamps "edd4a3fd-6882-249d-6cb6-657fd94af386")
 			(units
 				(unit
 					(name "A")
@@ -23642,7 +23642,7 @@
 				(names "/USB/")
 				(tstamps "/8422c28f-2b1d-4bb7-9105-1beab9984bcf/")
 			)
-			(tstamps "1a0971c8-2e08-245f-a88c-349ddf6b5d69")
+			(tstamps "4fbd9659-2cf1-f399-36f9-e0506f92b273")
 			(units
 				(unit
 					(name "A")
@@ -26609,6 +26609,57 @@
 				(tstamps "/8422c28f-2b1d-4bb7-9105-1beab9984bcf/")
 			)
 			(tstamps "332a6062-88a4-44d6-e1b3-d0ff0bc2876d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP4")
+			(value "GND")
+			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
+			(fields
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "USB")
+			)
+			(property
+				(name "Sheetfile")
+				(value "usb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "test point tp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Pin* Test*")
+			)
+			(sheetpath
+				(names "/USB/")
+				(tstamps "/8422c28f-2b1d-4bb7-9105-1beab9984bcf/")
+			)
+			(tstamps "4a49660b-1c95-c53e-a535-34226deeb95f")
 			(units
 				(unit
 					(name "A")
@@ -40737,6 +40788,38 @@
 		)
 		(net
 			(code "127")
+			(name "/FPGA, memory, clocks, configuration/LED0")
+			(class "Default")
+			(node
+				(ref "R5448")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "B14")
+				(pinfunction "B14_B14")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "128")
+			(name "/FPGA, memory, clocks, configuration/LED1")
+			(class "Default")
+			(node
+				(ref "R5447")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "A14")
+				(pinfunction "A14_A14")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "129")
 			(name "/FPGA, memory, clocks, configuration/LED2")
 			(class "Default")
 			(node
@@ -40752,7 +40835,7 @@
 			)
 		)
 		(net
-			(code "128")
+			(code "130")
 			(name "/FPGA, memory, clocks, configuration/LED3")
 			(class "Default")
 			(node
@@ -40768,7 +40851,7 @@
 			)
 		)
 		(net
-			(code "129")
+			(code "131")
 			(name "/FPGA, memory, clocks, configuration/LED4")
 			(class "Default")
 			(node
@@ -40784,7 +40867,7 @@
 			)
 		)
 		(net
-			(code "130")
+			(code "132")
 			(name "/FPGA, memory, clocks, configuration/LED5")
 			(class "Default")
 			(node
@@ -40796,38 +40879,6 @@
 				(ref "U1")
 				(pin "E12")
 				(pinfunction "E12_E12")
-				(pintype "bidirectional")
-			)
-		)
-		(net
-			(code "131")
-			(name "/FPGA, memory, clocks, configuration/LED6")
-			(class "Default")
-			(node
-				(ref "R5442")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U1")
-				(pin "A14")
-				(pinfunction "A14_A14")
-				(pintype "bidirectional")
-			)
-		)
-		(net
-			(code "132")
-			(name "/FPGA, memory, clocks, configuration/LED7")
-			(class "Default")
-			(node
-				(ref "R5441")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U1")
-				(pin "B14")
-				(pinfunction "B14_B14")
 				(pintype "bidirectional")
 			)
 		)
@@ -40890,8 +40941,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "R15")
-				(pinfunction "R15_R15")
+				(pin "M16")
+				(pinfunction "M16_PCLK_M16")
 				(pintype "bidirectional")
 			)
 		)
@@ -40906,8 +40957,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "P15")
-				(pinfunction "P15_P15")
+				(pin "N16")
+				(pinfunction "N16_N16")
 				(pintype "bidirectional")
 			)
 		)
@@ -40922,8 +40973,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "N16")
-				(pinfunction "N16_N16")
+				(pin "P15")
+				(pinfunction "P15_P15")
 				(pintype "bidirectional")
 			)
 		)
@@ -40938,8 +40989,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "M16")
-				(pinfunction "M16_PCLK_M16")
+				(pin "R15")
+				(pinfunction "R15_R15")
 				(pintype "bidirectional")
 			)
 		)
@@ -40954,8 +41005,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "R16")
-				(pinfunction "R16_R16")
+				(pin "L15")
+				(pinfunction "L15_PCLK_L15")
 				(pintype "bidirectional")
 			)
 		)
@@ -40970,8 +41021,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "P16")
-				(pinfunction "P16_P16")
+				(pin "M15")
+				(pinfunction "M15_PCLK_M15")
 				(pintype "bidirectional")
 			)
 		)
@@ -40986,8 +41037,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "M15")
-				(pinfunction "M15_PCLK_M15")
+				(pin "P16")
+				(pinfunction "P16_P16")
 				(pintype "bidirectional")
 			)
 		)
@@ -41002,8 +41053,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "L15")
-				(pinfunction "L15_PCLK_L15")
+				(pin "R16")
+				(pinfunction "R16_R16")
 				(pintype "bidirectional")
 			)
 		)
@@ -41034,8 +41085,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "N14")
-				(pinfunction "N14_N14")
+				(pin "M14")
+				(pinfunction "M14_M14")
 				(pintype "bidirectional")
 			)
 		)
@@ -41050,8 +41101,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "M14")
-				(pinfunction "M14_M14")
+				(pin "N14")
+				(pinfunction "N14_N14")
 				(pintype "bidirectional")
 			)
 		)
@@ -41066,8 +41117,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "L14")
-				(pinfunction "L14_L14")
+				(pin "P14")
+				(pinfunction "P14_P14")
 				(pintype "bidirectional")
 			)
 		)
@@ -41082,8 +41133,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "P14")
-				(pinfunction "P14_P14")
+				(pin "L14")
+				(pinfunction "L14_L14")
 				(pintype "bidirectional")
 			)
 		)
@@ -41098,8 +41149,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "M13")
-				(pinfunction "M13_M13")
+				(pin "L12")
+				(pinfunction "L12_L12")
 				(pintype "bidirectional")
 			)
 		)
@@ -41130,8 +41181,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "L12")
-				(pinfunction "L12_L12")
+				(pin "M13")
+				(pinfunction "M13_M13")
 				(pintype "bidirectional")
 			)
 		)
@@ -43785,6 +43836,12 @@
 				(ref "SW303")
 				(pin "2")
 				(pinfunction "2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "TP4")
+				(pin "1")
+				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
@@ -46476,10 +46533,10 @@
 		)
 		(net
 			(code "342")
-			(name "Net-(R5447-Pad1)")
+			(name "Net-(R5441-Pad1)")
 			(class "Default")
 			(node
-				(ref "R5447")
+				(ref "R5441")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -46492,10 +46549,10 @@
 		)
 		(net
 			(code "343")
-			(name "Net-(R5448-Pad1)")
+			(name "Net-(R5442-Pad1)")
 			(class "Default")
 			(node
-				(ref "R5448")
+				(ref "R5442")
 				(pin "1")
 				(pintype "passive")
 			)

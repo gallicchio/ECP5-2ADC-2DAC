@@ -41,12 +41,15 @@ RAIL_ZONES = [
     # (the right-hand column is only as wide as the jacks' 5 V pads need, x 140.5-150: the HDMI's and the Pmods'
     #  3.3 V parts west of it sit on the 3.3 V plane; it reaches the bucks through the gap between the two Pmod
     #  sockets' pin rows, y 86-94.3)
-    ("+5V", [(140.5 + E, 30.0), (P.BW, 30.0), (P.BW, 104.0), (116.0 + E, 104.0), (116.0 + E, 112.0), (36.0, 112.0),
+    # (rev B: the corridor between the sockets runs y 87-94.3 all the way from the right edge, and stops there: the
+    #  Pmods' 3.3 V pins are at their sockets' SOUTH ends now, so the corner round Pmod A's is 3.3 V, joined to the
+    #  rest by floorplan.pmods_sd's strap on the back)
+    ("+5V", [(140.5 + E, 30.0), (P.BW, 30.0), (P.BW, 94.3), (116.0 + E, 94.3), (116.0 + E, 112.0), (36.0, 112.0),
              (36.0, 107.0), (84.0, 107.0), (84.0, 95.5), (90.0, 95.5), (90.0, 107.0), (102.0, 107.0), (102.0, 86.0),
-             (136.5 + E, 86.0), (136.5 + E, 94.3), (140.5 + E, 94.3)], 2),
+             (133.0 + E, 86.0), (133.0 + E, 87.0), (140.5 + E, 87.0)], 2),
     # (its bottom follows the 5 V corridor's top edge: build 18's polygon ran to y 115, and the 3 mm band left under
     #  the corridor was an island of the fill that the RAILS header's 3.3 V via landed on)
-    ("+3V3", [(8.0, 3.0), (P.BW, 3.0), (P.BW, 104.0), (116.0 + E, 104.0), (116.0 + E, 107.0), (36.0, 107.0), (36.0, 33.0), (8.0, 33.0)], 1),
+    ("+3V3", [(8.0, 3.0), (P.BW, 3.0), (P.BW, 115.5), (116.0 + E, 115.5), (116.0 + E, 107.0), (36.0, 107.0), (36.0, 33.0), (8.0, 33.0)], 1),
     # the analog side (Prompt 30, 2026-10-07): the op amps' rails as planes under the strips, -4V2 west of x 27
     # (the OPA1612s' and OPA2810s' V- pins at x 24.5-25.5), +5VA east of it (their V+ pins at 29.5-30.5, the
     # THS4521s, the TIA), and the converters' analog supplies as patches from their LDOs on the back (U604, U605
@@ -365,6 +368,13 @@ class Build:
             G.add(G.obstacle_cells("disc", [0, 3], (mx, my, 1.3)))
         for i in range(6):
             G.add(G.obstacle_cells("disc", [0, 1, 2, 3], (P.LAYER_MARK[0] + P.LAYER_MARK[2] * i, P.LAYER_MARK[1], 1.1)))
+        # under the microSD socket (rev B, REVB 36): no track on the back and no via, and no via beside its tails
+        import floorplan as FPL
+        x0, y0, x1, y1 = FPL.SD_SOCKET_KEEP
+        G.add(G.obstacle_cells("rect", [3], ((x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0, (y1 - y0) / 2.0, 0.0), radius_extra=-R.CLEAR))
+        for (x0, y0, x1, y1) in (FPL.SD_SOCKET_KEEP, FPL.SD_TAILS_NOVIA):
+            for k in G.rect_cells((x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0, (y1 - y0) / 2.0, 0.0, VIA_STD[0] / 2.0):
+                self.holes[k] = 1
         # copper a net already has, as CONNECTED COMPONENTS of grid cells: an exit net's escape (its
         # terminal is the exit point), an island-fed rail's feed via, each of VCCAUX's two ball vias on
         # the back, later each rail plane's vias.  The router joins everything else to the largest and
@@ -1371,14 +1381,15 @@ class Build:
         self._section_boxes()
         # ---- the title block, front and back, where there is room; dated the day it was built
         today = time.strftime("%Y-%m-%d")
+        rev = "rev " + rules.REV
         self._title("F.Cu", [
-            [("ECP5+ADC+DAC", 2.0, True), ("by Jason Gallicchio and Claude", 1.0, False), ("github.com/gallicchio", 1.0, False), (today + "   rev A", 1.0, False)],
-            [("ECP5+ADC+DAC", 1.5, True), ("by Jason Gallicchio and Claude", 0.8, False), ("github.com/gallicchio  " + today + "  rev A", 0.8, False)],
-            [("ECP5+ADC+DAC  rev A  " + today, 1.0, True), ("Jason Gallicchio and Claude", 0.8, False)]])
+            [("ECP5+ADC+DAC", 2.0, True), ("by Jason Gallicchio and Claude", 1.0, False), ("github.com/gallicchio", 1.0, False), (today + "   " + rev, 1.0, False)],
+            [("ECP5+ADC+DAC", 1.5, True), ("by Jason Gallicchio and Claude", 0.8, False), ("github.com/gallicchio  " + today + "  " + rev, 0.8, False)],
+            [("ECP5+ADC+DAC  " + rev + "  " + today, 1.0, True), ("Jason Gallicchio and Claude", 0.8, False)]])
         self._title("B.Cu", [
-            [("ECP5+ADC+DAC   rev A   " + today, 3.0, True), ("by Jason Gallicchio and Claude", 2.0, False), ("https://github.com/gallicchio", 2.0, False)],
-            [("ECP5+ADC+DAC   rev A   " + today, 2.0, True), ("by Jason Gallicchio and Claude", 1.2, False), ("https://github.com/gallicchio", 1.2, False)],
-            [("ECP5+ADC+DAC  rev A  " + today + "  Jason Gallicchio and Claude  github.com/gallicchio", 1.0, True)]])
+            [("ECP5+ADC+DAC   " + rev + "   " + today, 3.0, True), ("by Jason Gallicchio and Claude", 2.0, False), ("https://github.com/gallicchio", 2.0, False)],
+            [("ECP5+ADC+DAC   " + rev + "   " + today, 2.0, True), ("by Jason Gallicchio and Claude", 1.2, False), ("https://github.com/gallicchio", 1.2, False)],
+            [("ECP5+ADC+DAC  " + rev + "  " + today + "  Jason Gallicchio and Claude  github.com/gallicchio", 1.0, True)]])
         # ---- the SMAs: name and limit, large, in the strip under each body (kept free of parts); the detail beside
         smas = [("J301", ("CLK", "IN"), "3.3V MAX", "10 MHz ref. or any clock -> FPGA PLL"),
                 ("J302", ("CLK", "OUT"), "3V3 CMOS", "any FPGA clock out, 50 Ω series"),
@@ -1418,7 +1429,7 @@ class Build:
             if ref in placed:
                 x, y = at(ref)
                 self._put("F.Cu", [(name, 0.8, True)], (x + dx, y + dy), maxd=2.5, rot_ok=True, tag=ref + " name", ref=ref)
-        for ref, lines, dx, dy in (("J601", [("5 V IN", 0.9, True)], 4.9, -7.6),                      # east of the Schottky (the legend says: bench supply)
+        for ref, lines, dx, dy in (("J601", [("BENCH 5V IN", 1.0, True), ("turns USB power off", 0.7, False)], 4.9, -7.6),      # east of the Schottky (REVB 11: it could be misread)
                                    ("J305", [("JTAG", 0.8, True)], -5.5, 0.0),         # (what it is for is in the legend: FTDI channel A, or an external programmer with FTDI OFF fitted)
                                    ("J105", [("EXT R", 0.8, True)], 4.5, 0.0),                     # your own noise resistor, NOISE to GND (its pins are named)
                                    ("J106", [("PD EXT", 0.8, True)], 0.8, 5.1),                   # under the header (the photodiode is east of it; the legend says the anode is at -4.2 V)
@@ -1463,13 +1474,17 @@ class Build:
                 if pads:
                     side = -1.0 if ref == "J601" else 1.0                  # J601's names on its west: the -4V2 tap's 5.6 mm courtyard fills its east (build 28)
                     prefer = (pads[0]["x"] + side * (2.2 + SK.text_w(nm, 0.7) / 2.0), pads[0]["y"]) if vertical else (pads[0]["x"], pads[0]["y"] - 2.6)   # past the header's courtyard
-                    self._put("F.Cu", [(nm, 0.7, False)], prefer, maxd=4.0, rot_ok=not vertical, tag="%s.%d" % (ref, i + 1), ref=ref)
-        # the rails header: the rail's name standing over each pin of the bottom row (short forms: 3V3A/3V3D are the
-        # ADC's and DAC's 3.3 V), the title under the header says the whole top row is ground
+                    big = ref == "J601"                                        # the one header a wrong wire can hurt (REVB 11)
+                    if big:
+                        prefer = (pads[0]["x"] - 2.2 - SK.text_w(nm, 1.0, True) / 2.0, pads[0]["y"])
+                    self._put("F.Cu", [(nm, 1.0 if big else 0.7, big)], prefer, maxd=4.0, rot_ok=not vertical, tag="%s.%d" % (ref, i + 1), ref=ref)
+        # the rails header: the rail's name standing over its own pin in the TOP row (rev B, REVB 10 and 25: rev A had
+        # the rails in the bottom row and ground next to the names); 3V3A/3V3D are the ADC's and DAC's 3.3 V.  The
+        # line printed under the header says that the row beside it is all ground
         if "J602" in placed:
             pads = {k[1]: p for k, p in self.pads.items() if k[0] == "J602"}
             short = {"+3V3_ADC": "3V3A", "+3V3_DAC": "3V3D", "+1V0_PHY": "1V0"}
-            for i in range(1, len(pads) + 1, 2):                    # (builds 1-25 stopped at pin 15: a 2x8 header)
+            for i in range(2, len(pads) + 1, 2):
                 p = pads.get(str(i))
                 if p:
                     nm = short.get(p["net"], p["net"])
@@ -1478,16 +1493,25 @@ class Build:
                     self._put("F.Cu", [(nm, 0.7, False)], (p["x"], top - 1.65 - w / 2.0), maxd=1.0, rot=90, tag="J602.%d" % i)
             p1, p16 = pads.get("1"), pads.get("16")
             if p1 and p16:
-                self._put("F.Cu", [("RAILS: top row = GND", 0.7, True)],
+                self._put("F.Cu", [("RAILS   this row: all GND", 0.7, True)],
                           ((p1["x"] + p16["x"]) / 2.0, max(p1["y"], p16["y"]) + 2.8), maxd=3.0, rot=0, tag="J602 title", ref="J602")
         for i in range(1, 10):
             ref = "TP%d" % i
             if ref in placed:
-                self._put("F.Cu", [(self.vals.get(ref, ""), 0.7, False)], at(ref, 0.0, -2.6), maxd=4.0, rot_ok=True, tag=ref)
+                nm = self.vals.get(ref, "")                             # the microSD's test pads, a column with each name east of its pad
+                self._put("F.Cu", [(nm, 0.7, False)], at(ref, 1.3 + SK.text_w(nm, 0.7) / 2.0, 0.0), maxd=1.0, tag=ref, ref=ref)
+        # the Pmods' supply pins (at the south ends, as the standard has them) and Pmod pin 1
+        for ref in ("J303", "J304"):
+            if ref in placed:
+                pads = {k[1]: p for k, p in self.pads.items() if k[0] == ref}
+                for num, nm in (("1", "3V3"), ("3", "GND")):
+                    if pads[num]["net"] != {"3V3": "+3V3", "GND": "GND"}[nm]:
+                        raise SystemExit("silk: %s pad %s is %s, not %s" % (ref, num, pads[num]["net"], nm))
+                    self._put("F.Cu", [(nm, 0.8, True)], (pads[num]["x"] - 1.7 - SK.text_w(nm, 0.8, True) / 2.0, pads[num]["y"]), maxd=1.0, tag="%s %s" % (ref, nm), ref=ref)
         for i in range(8):
             ref = "D30%d" % (i + 1)
             if ref in placed:
-                self._put("F.Cu", [("LED%d" % i, 0.7, False)], at(ref, 0.0, 2.5), maxd=1.5, rot=0, tag=ref + " name", ref=ref)      # between the LED and its resistor
+                self._put("F.Cu", [("LED%d" % (7 - i), 0.7, False)], at(ref, 0.0, 2.5), maxd=1.5, rot=0, tag=ref + " name", ref=ref)      # between the LED and its resistor
         # ---- a printed mark on every part whose footprint prints none and could go in backwards
         self._pin1_marks()
         # ---- the jumpers: what a shunt does (2 pins); the two choices either side of a line through the centre pin (3 pins)
@@ -1570,14 +1594,14 @@ class Build:
         import textwrap
         import floorplan as FPL
         E = FPL.E
-        front = [("HEADERS   RAILS: top row = GND; 3V3A / 3V3D = the ADC's / DAC's 3.3 V; 1V0 = the PHY's core.  "
+        front = [("HEADERS   RAILS: each rail under its name, the bottom row all GND; 3V3A / 3V3D = the ADC's / DAC's 3.3 V; 1V0 = the PHY's core.  "
                   "EXT R: your own noise resistor, NOISE to GND (the DIP switch adds the board's four).  "
                   "PD EXT: anode at -4.2 V.  LED EXT: anode at +5 V, cathode sinks.",
                   (60.0, 83.8, 121.6, 93.7), (90.8, 88.7)),                       # above the POWER box
                  ("USB PROG: power (0.7 A), JTAG and the UART (FT2232H).  "
                   "USB USER: the FPGA's own USB: a device once the gateware has a core.",
                   (103.9 + E, 61.2, 130.3 + E, 70.3), (117.1 + E, 65.7)),         # under the FT2232H, between its box and the Pmods'
-                 ("TAPS   U.FL monitor points through 50 Ω: a pigtail into a 50 Ω scope input sees half the signal, "
+                 ("TAPS   U.FL monitor points through 50 Ω: board power OFF before a plug goes on or comes off.  A pigtail into a 50 Ω scope input sees half the signal, "
                   "a 1 MΩ input all of it.  TAP A / TAP B: ADC preamp out.  TAP TIA: photodiode receiver.  TAP -4V2: the op-amp rail.",
                   None, None),
                  ("JUMPERS   TERM: shunt IN = 50 Ω input, OUT = high-Z.  GAIN: IN = x1, OUT = x10.  SRC: SMA | NOISE "
@@ -2100,6 +2124,9 @@ class Build:
         jx, jy, _, _ = self.pl.placed["J401"]
         tx, ty, _, _ = self.pl.placed["T401"]
         out.append(B.rule_area("LAN_ISLAND", B.COPPER, [(tx - 0.7, 3.0), (P.BW, 3.0), (P.BW, ty + 10.0), (tx - 0.7, ty + 10.0)], no_pour=True))
+        import floorplan as FPL
+        x0, y0, x1, y1 = FPL.SD_SOCKET_KEEP
+        out.append(B.rule_area("SD_SOCKET", ["B.Cu"], [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], no_pour=True, no_tracks=True))
         out += self.texts
         out += getattr(self, "lines", [])
         txt = B.document("\n".join(out), self.numof)

@@ -6067,14 +6067,14 @@
 			(pin bidirectional line
 (at 17.78 -26.67 180)
 (length 3.81)
-				(name "E10"
+				(name "B14"
 					(effects
 						(font
 (size 1.02 1.02)
 						)
 					)
 				)
-				(number "E10"
+				(number "B14"
 					(effects
 						(font
 (size 1.02 1.02)
@@ -6084,42 +6084,6 @@
 			)
 			(pin bidirectional line
 (at 17.78 -29.21 180)
-(length 3.81)
-				(name "E11"
-					(effects
-						(font
-(size 1.02 1.02)
-						)
-					)
-				)
-				(number "E11"
-					(effects
-						(font
-(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-(at 17.78 -31.75 180)
-(length 3.81)
-				(name "E12"
-					(effects
-						(font
-(size 1.02 1.02)
-						)
-					)
-				)
-				(number "E12"
-					(effects
-						(font
-(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-(at 17.78 -34.29 180)
 (length 3.81)
 				(name "A14"
 					(effects
@@ -6137,16 +6101,52 @@
 				)
 			)
 			(pin bidirectional line
-(at 17.78 -36.83 180)
+(at 17.78 -31.75 180)
 (length 3.81)
-				(name "B14"
+				(name "E10"
 					(effects
 						(font
 (size 1.02 1.02)
 						)
 					)
 				)
-				(number "B14"
+				(number "E10"
+					(effects
+						(font
+(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+(at 17.78 -34.29 180)
+(length 3.81)
+				(name "E11"
+					(effects
+						(font
+(size 1.02 1.02)
+						)
+					)
+				)
+				(number "E11"
+					(effects
+						(font
+(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+(at 17.78 -36.83 180)
+(length 3.81)
+				(name "E12"
+					(effects
+						(font
+(size 1.02 1.02)
+						)
+					)
+				)
+				(number "E12"
 					(effects
 						(font
 (size 1.02 1.02)
@@ -6777,14 +6777,14 @@
 			(pin bidirectional line
 (at 17.78 39.37 180)
 (length 3.81)
-				(name "R15"
+				(name "M16 PCLK"
 					(effects
 						(font
 (size 1.02 1.02)
 						)
 					)
 				)
-				(number "R15"
+				(number "M16"
 					(effects
 						(font
 (size 1.02 1.02)
@@ -6794,24 +6794,6 @@
 			)
 			(pin bidirectional line
 (at 17.78 36.83 180)
-(length 3.81)
-				(name "P15"
-					(effects
-						(font
-(size 1.02 1.02)
-						)
-					)
-				)
-				(number "P15"
-					(effects
-						(font
-(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-(at 17.78 34.29 180)
 (length 3.81)
 				(name "N16"
 					(effects
@@ -6829,16 +6811,34 @@
 				)
 			)
 			(pin bidirectional line
-(at 17.78 31.75 180)
+(at 17.78 34.29 180)
 (length 3.81)
-				(name "M16 PCLK"
+				(name "P15"
 					(effects
 						(font
 (size 1.02 1.02)
 						)
 					)
 				)
-				(number "M16"
+				(number "P15"
+					(effects
+						(font
+(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+(at 17.78 31.75 180)
+(length 3.81)
+				(name "R15"
+					(effects
+						(font
+(size 1.02 1.02)
+						)
+					)
+				)
+				(number "R15"
 					(effects
 						(font
 (size 1.02 1.02)
@@ -6849,14 +6849,14 @@
 			(pin bidirectional line
 (at 17.78 29.21 180)
 (length 3.81)
-				(name "R16"
+				(name "L15 PCLK"
 					(effects
 						(font
 (size 1.02 1.02)
 						)
 					)
 				)
-				(number "R16"
+				(number "L15"
 					(effects
 						(font
 (size 1.02 1.02)
@@ -6866,24 +6866,6 @@
 			)
 			(pin bidirectional line
 (at 17.78 26.67 180)
-(length 3.81)
-				(name "P16"
-					(effects
-						(font
-(size 1.02 1.02)
-						)
-					)
-				)
-				(number "P16"
-					(effects
-						(font
-(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-(at 17.78 24.13 180)
 (length 3.81)
 				(name "M15 PCLK"
 					(effects
@@ -6901,16 +6883,34 @@
 				)
 			)
 			(pin bidirectional line
-(at 17.78 21.59 180)
+(at 17.78 24.13 180)
 (length 3.81)
-				(name "L15 PCLK"
+				(name "P16"
 					(effects
 						(font
 (size 1.02 1.02)
 						)
 					)
 				)
-				(number "L15"
+				(number "P16"
+					(effects
+						(font
+(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+(at 17.78 21.59 180)
+(length 3.81)
+				(name "R16"
+					(effects
+						(font
+(size 1.02 1.02)
+						)
+					)
+				)
+				(number "R16"
 					(effects
 						(font
 (size 1.02 1.02)
@@ -6939,24 +6939,6 @@
 			(pin bidirectional line
 (at 17.78 16.51 180)
 (length 3.81)
-				(name "N14"
-					(effects
-						(font
-(size 1.02 1.02)
-						)
-					)
-				)
-				(number "N14"
-					(effects
-						(font
-(size 1.02 1.02)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-(at 17.78 13.97 180)
-(length 3.81)
 				(name "M14"
 					(effects
 						(font
@@ -6973,16 +6955,16 @@
 				)
 			)
 			(pin bidirectional line
-(at 17.78 11.43 180)
+(at 17.78 13.97 180)
 (length 3.81)
-				(name "L14"
+				(name "N14"
 					(effects
 						(font
 (size 1.02 1.02)
 						)
 					)
 				)
-				(number "L14"
+				(number "N14"
 					(effects
 						(font
 (size 1.02 1.02)
@@ -6991,7 +6973,7 @@
 				)
 			)
 			(pin bidirectional line
-(at 17.78 8.89 180)
+(at 17.78 11.43 180)
 (length 3.81)
 				(name "P14"
 					(effects
@@ -7009,16 +6991,34 @@
 				)
 			)
 			(pin bidirectional line
-(at 17.78 6.35 180)
+(at 17.78 8.89 180)
 (length 3.81)
-				(name "M13"
+				(name "L14"
 					(effects
 						(font
 (size 1.02 1.02)
 						)
 					)
 				)
-				(number "M13"
+				(number "L14"
+					(effects
+						(font
+(size 1.02 1.02)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+(at 17.78 6.35 180)
+(length 3.81)
+				(name "L12"
+					(effects
+						(font
+(size 1.02 1.02)
+						)
+					)
+				)
+				(number "L12"
 					(effects
 						(font
 (size 1.02 1.02)
@@ -7047,14 +7047,14 @@
 			(pin bidirectional line
 (at 17.78 1.27 180)
 (length 3.81)
-				(name "L12"
+				(name "M13"
 					(effects
 						(font
 (size 1.02 1.02)
 						)
 					)
 				)
-				(number "L12"
+				(number "M13"
 					(effects
 						(font
 (size 1.02 1.02)

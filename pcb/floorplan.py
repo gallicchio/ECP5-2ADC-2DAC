@@ -218,7 +218,12 @@ def adc_strip(pl, ch):
     put_facing(pl, R(3), 22.4, y_s - 3.0, in1n, "S")               # 9.1 k standing: in- pad down, out pad up
     put_facing(pl, JP(3), 19.86, y_s - 6.5, out1, "E")             # GAIN jumper on top, out pin over the resistor's out pad; "x1 IN / x10 OUT" west of it, where the TERM jumper stood
     put_facing(pl, R(4), 18.0, y_s - 3.38, in1n, "E")              # 1 k to ground, west of the in- node
-    put_facing(pl, C(2), 20.0, y_s - 1.8, "-4V2", "E")             # V- (pin 4) 100 nF lying west of the chip, above the line (build 28: under the chip it took the SRC jumper's choices' room)
+    # V- (pin 4, at x 24.5, y_s + 1.27) through its own 10 R (rev B, REVB 31), all three on the back under the pin:
+    # 100 nF, 10 uF, and the 10 R west of them over the -4V2 plane
+    vm = net_of(pl, U_op, 4)
+    put_facing(pl, C(2), 24.9, y_s + 2.6, vm, "W", "B.Cu")
+    put_facing(pl, C(7), 24.9, y_s + 4.0, vm, "W", "B.Cu")
+    put_facing(pl, R(14), 21.9, y_s + 1.9, vm, "E", "B.Cu")
     # stage 2: in- (pin 6) on the line, out (pin 7) one row up, the 9.1 k on the line, 1 k hanging below,
     # the GAIN jumper under the chip, the 499 R into the FDA on the out row
     in2n, out2 = net_of(pl, U_op, 6), net_of(pl, U_op, 7)
@@ -312,7 +317,7 @@ def dac_strip(pl, port):
     499 R are in line.  The OPA2810 faces the converter (pins 1-3 east): 2.2 k to ground above in+,
     2.2 k || 2.2 pF feedback standing east of the pins, V- capacitor above, V+ under pin 8.  The output leaves
     pin 1 south, wraps under the chip and runs west on the line through 49.9 R to the SMA.  Port 1's second
-    half drives the LED (U202B, as the sheet draws it): 100 R into the NPN, 10 R sense, the LED / EXT jumper
+    half drives the LED (U202B, as the sheet draws it): 100 R into the NPN, 22 R sense, the LED / EXT jumper
     and the on-board LED in the strip's bottom row, the EXT header under the feedback parts."""
     y_s = SMA_Y["J204" if port == 1 else "J205"]
     base = 2400 if port == 1 else 2500
@@ -358,7 +363,10 @@ def dac_strip(pl, port):
         # and back to in-2; collector -> the LED/EXT jumper under the chip; the on-board LED west of it; EXT header above
         put_facing(pl, "R2508", x_o - 4.6, y_s + 0.05, net_of(pl, U, 7), "N")
         put_facing(pl, "Q201", x_o - 7.45, y_s - 1.4, net_of(pl, "Q201", 3), "W")   # collector west, base SE, emitter NE (0.95 east since build 28: the strip's name stands in the top-left corner, west of it)
-        put_facing(pl, "R2509", x_o - 4.6, y_s - 3.1, net_of(pl, "Q201", 2), "S")   # 10 R sense above the emitter
+        put_facing(pl, "R2509", x_o - 4.6, y_s - 3.1, net_of(pl, "Q201", 2), "S")   # 22 R sense above the emitter
+        # the loop's 1 k and 22 pF (rev B, REVB 34) on the back under pins 6 and 7
+        put_facing(pl, "C2503", x_o - 3.9, y_s - 1.4, net_of(pl, U, 6), "N", "B.Cu")
+        put_facing(pl, "R2510", x_o - 6.6, y_s - 1.9, net_of(pl, U, 6), "E", "B.Cu")
         # the bottom row of the strip, west to east: the on-board LED, the LED/EXT jumper (its choices labelled above it), the EXT header
         put_facing(pl, "JP2009", x_o - 10.4, y_s + 3.6, net_of(pl, "JP2009", 1), "W")  # lying along the row: LED pin west (toward D201), EXT pin east (toward J210); its choices under the pins (the row 0.8 up: room for them over the strip's bottom edge)
         put_facing(pl, "D201", x_o - 16.75, y_s + 3.6, net_of(pl, "D201", 1), "E")   # the on-board LED west of it, cathode toward the jumper
@@ -471,6 +479,9 @@ def clocks(pl):
     put_facing(pl, "C5424", 24.0, y - 3.2, "GND", "N")                        # the mid-rail's 100 nF
     put_facing(pl, "C5422", 15.4, y + 3.6, "+3V3_ADC", "E")                   # the supply 100 nF at V+ (pin 4, south-west)
     put_facing(pl, "R5423", 23.3, y + 2.4, net_of(pl, "U302", 5), "W")        # 33 R on the OUT row -> CLK_EXT
+    # the hysteresis (rev B, REVB 26): 22 pF and 100 k from OUT (south) back to +IN (north), on the back under the chip
+    put_facing(pl, "C5425", 18.35, y + 0.2, net_of(pl, "U302", 3), "N", "B.Cu")
+    put_facing(pl, "R5428", 20.0, y + 0.9, net_of(pl, "U302", 5), "S", "B.Cu")
     # CLK OUT at y 29: the buffer faces the SMA
     SECTION[0] = "CLK OUT"
     y = SMA_Y["J302"]
@@ -718,9 +729,9 @@ def ftdi_usb(pl):
     put_facing(pl, "R6222", fx + 8.3, fy - 2.75, "+3V3", "E")          # RESET pull-up at pin 14
     put_facing(pl, "JP501", fx + 12.5, fy - 3.0, net_of(pl, "JP501", 1), "W")   # FTDI OFF (build 28): a shunt grounds RESET#; lying east of the pull-up, its RESET# pin west
     put_facing(pl, "C6241", fx + 8.3, fy - 1.4, "GND", "E")
-    put_facing(pl, "FB6241", fx + 8.3, fy + 0.0, "+1V8_FTDI", "E")     # 1.8 V -> VPHY/VPLL ferrite at pins 4/9
+    put_facing(pl, "FB6241", fx + 8.3, fy + 0.0, "+3V3", "E")          # 3.3 V -> VPHY/VPLL ferrite at pins 4/9 (rev A: 1.8 V, REVB 12)
     put(pl, "U503", fx + 3.7, fy + 9.2, 0)                             # EEPROM under pins 61-63
-    put_facing(pl, "R6231", fx + 7.3, fy + 9.2, "+3V3", "E")           # EEDATA pull-up
+    put_facing(pl, "R6231", fx + 7.3, fy + 9.2, "+3V3", "E")           # the memory's DO pull-up (REVB 37)
     put_facing(pl, "R6232", fx - 0.1, fy + 9.6, net_of(pl, "U503", 1), "W")   # 2.2 k DO link
     # 1.8 V: 4.7 u at pin 49 (south row), 100 n at pins 12 (east), 37 (west, on the back), 64 (south, on the back)
     put_facing(pl, "C6251", fx - 5.0, fy + 8.8, "+1V8_FTDI", "N")
@@ -762,8 +773,7 @@ def ftdi_usb(pl):
     put_facing(pl, "R6311", 130.0 + E, jy - 0.4, net_of(pl, "U504", 4), "E")      # 27 R on D- (ESD pin 4), between the CC resistors
     put_facing(pl, "R6321", 130.0 + E, jy + 1.4, net_of(pl, "U504", 6), "E")      # 27 R on D+ (ESD pin 6)
     put(pl, "R6312", 130.0 + E, jy - 0.4, 0, "B.Cu"); put(pl, "R6322", 130.0 + E, jy + 1.4, 0, "B.Cu")   # 15 k pull-downs on the back under them
-    put_facing(pl, "D501", 129.7 + E, jy + 7.7, net_of(pl, "D501", 1), "E")      # 1N4148: cathode to D+, below the FTDI's crystal
-    put_facing(pl, "R6313", 125.5 + E, jy + 7.7, net_of(pl, "D501", 2), "E")     # 1 k from USB_PULLUP
+    put_facing(pl, "R6313", 129.7 + E, jy + 7.7, net_of(pl, "R6313", 2), "E")    # 1.5 k from USB_PULLUP to D+ (rev B, REVB 20), below the FTDI's crystal
     # the HDMI jack's slow pins (south end of its column): DDC level shifter facing the jack, its parts beside it
     SECTION[0] = "HDMI"
     hx, hy = ANCHORS["J503"][0], ANCHORS["J503"][1]
@@ -786,7 +796,9 @@ def ftdi_usb(pl):
 
 # --- the Pmods' series resistors, the RGB LED, the microSD's parts --------------------------------------
 def pmods_sd(pl):
-    """Each socket's eight series resistors stand in two columns west of its pins, in line with them:
+    """The sockets follow the Pmod standard since rev B (REVB 14): Pmod pin 1 at the north end (pad 11), ground
+    and 3.3 V at the south end (pads 3/4 and 1/2).  Rev A had them end for end.
+    Each socket's eight series resistors stand in two columns west of its pins, in line with them:
     the inboard row's four straight west (x 134.1), the outboard row's four at the half-pitch rows
     (x 131.0) where their traces come through between the inboard pins.  The FPGA-side pads of all
     sixteen (x 133.28 and 130.18) are where the Pmod river (pcb/river.py plan_pmod) starts.  The RGB LED
@@ -795,17 +807,31 @@ def pmods_sd(pl):
                      ("J303", ["R5601", "R5602", "R5603", "R5604", "R5605", "R5606", "R5607", "R5608"])):
         x0, y0 = ANCHORS[jref][0], ANCHORS[jref][1]
         for i in range(4):
-            y = y0 - 2.54 * i                                          # pads 1/3/5/7 (inboard row, x0) and 2/4/6/8 (x0 + 2.54)
-            put_facing(pl, rs[i], x0 - 3.3, y, net_of(pl, jref, 2 * i + 1), "E")
-            put_facing(pl, rs[4 + i], x0 - 6.4, y - 1.27, net_of(pl, jref, 2 * i + 2), "E")
+            a, b_ = 11 - 2 * i, 12 - 2 * i                              # Pmod pin 1+i on pad 11/9/7/5 (inboard row, x0), pin 7+i on 12/10/8/6 (x0 + 2.54)
+            y = y0 - 2.54 * (5 - i)
+            put_facing(pl, rs[i], x0 - 3.3, y, net_of(pl, jref, a), "E")
+            put_facing(pl, rs[4 + i], x0 - 6.4, y - 1.27, net_of(pl, jref, b_), "E")
+    # Pmod A's 3.3 V: the In4 plane is cut there by the 5 V corridor to the bucks (build_pcb.RAIL_ZONES), so a 2 mm
+    # strap on the back, east of the sockets' pins, joins Pmod B's two 3.3 V pads to the plane's south-east corner
+    p1, p2 = pad_of(pl, "J304", num="1"), pad_of(pl, "J304", num="2")
+    xs_ = p2[0] + 3.6
+    HAND.append(("B.Cu", "+3V3", [p1, p2, (xs_ - 1.0, p2[1]), (xs_, p2[1] + 1.0), (xs_, 98.0)], 2.0))
+    for vx in (xs_ - 0.6, xs_ + 0.6):
+        for vy in (95.6, 96.8, 98.0):
+            HAND.append(("via", "+3V3", vx, vy, 0.45, 0.25))
     SECTION[0] = "RGB LED"
     put(pl, "D309", 126.5 + E, 112.0, 0)                                   # RGB LED west of Pmod A's socket, its three resistors in a column beside it
     for r, x, y in (("R5461", 121.4 + E, 110.7), ("R5462", 121.4 + E, 112.2), ("R5463", 121.4 + E, 113.7)):
         put_facing(pl, r, x, y, net_of(pl, r, 2), "E")
     SECTION[0] = "PMODS"
     sx, sy = ANCHORS["J504"][0], ANCHORS["J504"][1]
-    for i, r in enumerate(("R6501", "R6502", "R6503", "R6504", "R6505")):
-        put_facing(pl, r, sx - 8.5, sy - 5.5 + 2.0 * i, "+3V3", "W", "B.Cu")   # lying in a column beside the contacts
+    # the six pull-ups lying in a column beside the contacts, in the contacts' order (rev A had them the other way
+    # up, REVB 36 e): card detect, DAT1, DAT0, CMD, DAT3, DAT2 from the north
+    for i, r in enumerate(("R6506", "R6505", "R6504", "R6503", "R6502", "R6501")):
+        put_facing(pl, r, sx - 8.5, sy - 7.6 + 2.0 * i, "+3V3", "W", "B.Cu")
+    put_facing(pl, "R6507", 81.9, 67.9, net_of(pl, "U1", "T15"), "W")          # 22 R in SD_CLK where it leaves the FPGA
+    for i, r in enumerate(("TP1", "TP2", "TP3", "TP4")):                       # CLK, CMD, DAT0 and ground, on the front over the socket
+        put(pl, r, sx - 2.0, sy - 8.5 + 2.3 * i, 0)
     for ref, x, y in (("C6511", sx - 4.0, sy + 10.3), ("C6512", sx - 7.5, sy + 10.3)):
         if ref in pl.fp:
             put_facing(pl, ref, x, y, "+3V3", "E", "B.Cu")
@@ -971,6 +997,10 @@ def hdmi_caps(pl):
 # --- the microSD card (J504 on the back, contacts west, the card enters from the east): the board under the
 # card's travel stays blank -- 16 mm beyond the socket's mouth, the card's width plus a margin
 SD_CARD_PATH = (115.6 + E, 76.5, 133.0 + E, 91.8)
+# under the socket itself (rev B, REVB 36 c): no track, via or pour on the back, where only solder mask would stand
+# between it and the contact springs; and no via within half a millimetre of a tail
+SD_SOCKET_KEEP = (101.8 + E, 77.3, 115.3 + E, 89.9)
+SD_TAILS_NOVIA = (99.45 + E, 76.4, 101.9 + E, 87.3)
 
 
 def sd_card_path_check(pl, fp_box):
@@ -1026,10 +1056,10 @@ SECTION_BOX = {
     "POWER": [(58.9, 94.0), (121.6, 94.0), (121.6, 116.3), (58.9, 116.3)],
     "ETHERNET": [(85.0 + E, 4.2), (134.8 + E, 4.2), (134.8 + E, 28.0), (114.5 + E, 28.0), (114.5 + E, 36.0), (103.3 + E, 36.0), (103.3 + E, 38.5), (85.0 + E, 38.5)],   # (west to the RX resistors' far side, south under the strap columns since build 28)
     "FTDI + USB": [(112.5 + E, 28.6), (140.9 + E, 28.6), (140.9 + E, 54.4), (136.6 + E, 54.4), (136.6 + E, 57.4), (131.5 + E, 57.4), (131.5 + E, 60.9), (103.6 + E, 60.9), (103.6 + E, 36.5), (112.5 + E, 36.5)],   # (down to 60.9 west of the HDMI box since build 28: the EEPROM's name under it)
-    "HDMI": [(133.5 + E, 57.6), (142.2 + E, 57.6), (142.2 + E, 70.3), (130.6 + E, 70.3), (130.6 + E, 61.2), (133.5 + E, 61.2)],
-    "PMODS": [(128.0 + E, 70.6), (143.5 + E, 70.6), (143.5 + E, 109.4), (142.2 + E, 109.4), (142.2 + E, 116.0), (133.6 + E, 116.0), (133.6 + E, 109.6), (128.0 + E, 109.6)],
+    "HDMI": [(133.5 + E, 57.6), (142.2 + E, 57.6), (142.2 + E, 70.05), (130.6 + E, 70.05), (130.6 + E, 61.2), (133.5 + E, 61.2)],
+    "PMODS": [(128.0 + E, 70.45), (143.5 + E, 70.45), (143.5 + E, 109.4), (142.2 + E, 109.4), (142.2 + E, 116.0), (133.6 + E, 116.0), (133.6 + E, 109.6), (128.0 + E, 109.6)],
     "RGB LED": [(119.0 + E, 107.5), (129.6 + E, 107.5), (129.6 + E, 116.3), (119.0 + E, 116.3)],
-    "LEDS": [(29.3, 4.0), (58.3, 4.0), (58.3, 16.6), (29.3, 16.6)],
+    "LEDS": [(29.3, 2.5), (58.3, 2.5), (58.3, 16.6), (29.3, 16.6)],            # (1.5 mm taller since rev B: the eight designators all stand over their LEDs, REVB 29)
     "CLOCK GEN": [(58.6, 4.0), (85.2, 4.0), (85.2, 20.0), (58.6, 20.0)],
     "FLASH + JTAG": [(72.5, 69.0), (109.0, 69.0), (109.0, 83.5), (72.5, 83.5)],      # (top at 69.0 since build 28: the JTAG header's pin names stand over its pins)
 }

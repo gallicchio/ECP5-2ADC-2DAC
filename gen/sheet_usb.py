@@ -297,7 +297,7 @@ def draw(sch, ids, fpga):
     pcd = sd.pin("9"); xk = pcd[0] - 12.7 - 5 * 15.24
     s.wire(*pcd, xk, pcd[1]); s.hlabel(xk, pcd[1], "SD_CD", shape="output", rot=180); hp.append(("SD_CD", "output"))
     pullup(ctx, 1500, xk + 5.08, pcd[1], "47k", "+3V3", down=False)
-    # the clock: 22 R at the FPGA (REVB 36).  Test pads on CLK, CMD and DAT0
+    # the clock: 22 R at the FPGA (REVB 36).  Test pads on CLK, CMD, DAT0 and ground
     p = sd.pin("5")
     rck = R(ctx, 1500, "22R", p[0] - 38.1, p[1], horiz=True, ref="R6507", ref_at=(p[0] - 41.0, p[1] - 1.6), val_at=(p[0] - 35.0, p[1] - 1.6), fsize=1.0)
     s.wire(*p, *rck.pin(2)); s.wire(*rck.pin(1), p[0] - 58.42, p[1]); s.hlabel(p[0] - 58.42, p[1], "SD_CLK", shape="input", rot=180); hp.append(("SD_CLK", "input"))
@@ -306,6 +306,9 @@ def draw(sch, ids, fpga):
         xt, yt = xs_ - 60.0 + 15.24 * k, 312.0
         part(ctx, "Connector:TestPoint", "TP%d" % (k + 1), val, "TP1", xt, yt, ref_at=(xt + 2.5, yt - 4.0), val_at=(xt + 2.5, yt - 2.0), fsize=1.0)
         s.wire(xt, yt, xt, yt + 5.08); s.label(xt, yt + 5.08, nm, size=1.0, rot=90)
+    xt, yt = xs_ - 60.0 + 15.24 * 3, 312.0                                    # and a ground pad beside them, for the probe's spring
+    part(ctx, "Connector:TestPoint", "TP4", "GND", "TP1", xt, yt, ref_at=(xt + 2.5, yt - 4.0), val_at=(xt + 2.5, yt - 2.0), fsize=1.0)
+    gnd(ctx, xt, yt, stub=2.54)
     vdd, vss = sd.pin("4"), sd.pin("6")
     s.wire(*vdd, vdd[0] - 5.08, vdd[1]); rail(ctx, vdd[0] - 5.08, vdd[1], "+3V3", stub=3.81)
     s.wire(*vss, vss[0] - 5.08, vss[1]); gnd(ctx, vss[0] - 5.08, vss[1], stub=0)

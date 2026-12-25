@@ -419,13 +419,13 @@ def zone(net_no, net_name, layers, poly, name, priority=0, clearance=0.2, min_w=
     return ser(A("zone", *items), 1)
 
 
-def rule_area(name, layers, poly, no_pour=False):
+def rule_area(name, layers, poly, no_pour=False, no_tracks=False):
     """A named area (for the .kicad_dru rules); with no_pour the zones stay out of it (the Ethernet island)."""
     pts = A("pts", *[A("xy", g(px), g(py)) for px, py in poly])
     lay = A("layers", *[S(l) for l in layers])
     return ser(A("zone", A("net", 0), A("net_name", S("")), lay, A("uuid", S(uid("ra", name))), A("name", S(name)),
                  A("hatch", "edge", 0.5), A("priority", 0),
-                 A("keepout", A("tracks", "allowed"), A("vias", "allowed"), A("pads", "allowed"),
+                 A("keepout", A("tracks", "not_allowed" if no_tracks else "allowed"), A("vias", "not_allowed" if no_tracks else "allowed"), A("pads", "allowed"),
                    A("copperpour", "not_allowed" if no_pour else "allowed"), A("footprints", "allowed")),
                  A("fill", A("thermal_gap", 0.5), A("thermal_bridge_width", 0.5)), A("polygon", pts)), 1)
 
