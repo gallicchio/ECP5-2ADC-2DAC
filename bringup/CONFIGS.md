@@ -129,7 +129,42 @@ What nothing has proved yet: **the card** (it has never been read by anything), 
 eight springs**, and the FPGA's **solder balls** for CLK (T15) and CMD (P12).  The card needs VDD, VSS, CLK and CMD
 all four to say anything in either mode, so one bad joint among tails 3, 4, 5, 6 is enough.  The probe design of
 2026-11-16 was not kept, so its result cannot be checked; and "the FPGA's pins read back what they drive" is the pin
-seen from inside the FPGA: it does not show that a level reached the socket.  Cheapest first:
+seen from inside the FPGA: it does not show that a level reached the socket.
+
+### The short visit (Prompt 222, 2026-12-24): one command, then only your hands
+
+Bring: the card that is in board A, a second microSD card if there is one, a USB card reader, the USB-A-to-C cable with D+ and D-
+swapped.  Nothing else is cabled to a board.  In a terminal on bell: **`python3 bringup/sdvisit.py`**.  It sees each step happen,
+says the next one (with a beep) and keeps everything in `bringup/data/sdvisit_<date>_<time>/`.  Nothing needs typing; Enter
+means "go on without waiting", Ctrl-C ends it with a summary.  Nothing is written to a card or to a flash.
+
+| | your hands | the script | a pass |
+|---|---|---|---|
+| 1 | the card out of board A's J504 microSD (push it in 1 mm, let go), into the reader, the reader into bell | the card's size, partition table, files if it is mounted, kernel errors; unmounts it | "ok card 1: the reader sees ... GB".  **Nothing seen: that card is dead, and it may be the whole story** |
+| 2 | the second card the same way (or skip) | the same | the same |
+| 3 | board A, **J504 empty**: J501 USB PROG -> bell with the swapped cable | IDCODE; `sdprobe.bit` into the FPGA; the six lines measured with no card | "ok lines", rise times of 300-600 ns |
+| 4 | the card into J504: label out, contacts toward the board, until it clicks | sees it by the lines' load; then every check of 3d, and that it is the card the reader saw; if it answers, also the bring-up design's own check (the one that failed in November) | "SO the card and all its lines work", then "the bring-up design's own check: the card answers" |
+| 5 | only if it says **PRESS**: a gentle push on the card, the socket's lid, each tail | shows the six lines live, CARD or open | "FOUND ... only while it was pressed" names the joint or the spring |
+| 6 | the card out; the second card in (or skip); then unplug board A | the same checks | the same |
+| 7 | **board B only if it has had the FB6241 rework**: steps 3-6 on it; else Enter or Ctrl-C | the same | the same |
+
+**Board B cannot be tested as it comes out of its bag.**  Its FT2232H has the fault board A had: 1.8 V on VPHY and VPLL, which need
+3.0-3.6 V (REVB 12; board A read 1.78 V and never attached until it was reworked).  The swapped cable mends only the other
+fault (REVB 13).  First, with a soldering iron and hot air: `figs/rework_ftdi.png` job 1 (FB6241 off whole; a wire from R6222's right
+end to FB6241's LEFT pad only; the two ohm checks before power).  Board B has never been powered either: its first power
+belongs on the current-limited supply (BRINGUP.md, visit 1A).  Its flash is blank, which the script does not mind.
+Board B by itself, later: `python3 bringup/sdvisit.py --skip-reader --boards B`.
+
+What the results mean:
+
+| board A says | then |
+|---|---|
+| all right with a card the reader read | the socket, the solder and the gateware are good; November's silence was that card or how it sat |
+| a line "rises no later with the card in" | that line is open at J504: its tail's joint or its spring; step 5 says whether pressing mends it.  Reflow the tail, or a new socket |
+| every line loaded, still silent, with a card the reader read | VDD or VSS: 3c with the Fluke, board still powered: tail 4 3.3 V, tail 6 0 V.  Both right: a second card, then board B (a fault of every board, or of this one?) |
+| the probe works and the bring-up design's check fails | the fault is in that design, not on the board |
+
+The checks one by one, for when a step needs repeating by hand:
 
 | step | you do | expect | if not |
 |---|---|---|---|

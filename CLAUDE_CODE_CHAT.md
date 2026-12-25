@@ -7060,3 +7060,32 @@ Stackup and no PCB Remark each stop it with no notes written.  The check's self-
 
 **Housekeeping.**  Five trials side by side stalled one of them at KiCad's start until its time limit; alone it took 13 s.  The
 KiCad image it left mounted was this session's own (by its environment and start time), was not in use, and was unmounted.
+
+## Prompt 222 2026-12-24 19:47
+
+Give me the entire test plan for the microSD card. I can probably go in for just a few minutes, pkug a microSD card into a reader on bell foe you to test it, plug it into revA board #1, plug revA board #1 into bell, let you check stuff, unplug, then plug revA board #2 into bell with the same USB cable with the crossed data lines, etc. Make a plan and get the scripts and gateware ready now.
+
+## Response 222 2026-12-24 19:47 - 20:05 Claude Opus 5.6
+
+(Board #1 is taken to be board A, board #2 board B.)
+
+**The plan is CONFIGS 3's new table "The short visit"; the whole of it is one command, `python3 bringup/sdvisit.py`.**  It watches
+bell's card readers, USB PROG and the socket, says each next step, and needs neither typing nor a session: the card in the
+reader; board A with J504 empty; the card in; the probe's checks; a live display of the six lines if one is open; the
+bring-up design's own check if the card answers; the next card or board.  The board's read of the card is compared with the
+reader's (size, disk signature, first partition).
+
+**The catch: board B cannot be seen by bell yet.**  The swapped cable mends REVB 13; REVB 12 (1.8 V where the FT2232H needs 3.0-3.6 V)
+needs FB6241 off and one wire, as on board A.  Board B has also never been powered.
+
+Jason, mid-turn (19:57): "Right. I forgot that I need to rework something other than the cable."  So: board A on this visit; board B
+after `figs/rework_ftdi.png` job 1, with the same command (`python3 bringup/sdvisit.py --skip-reader --boards B`).
+
+**Gateware: nothing new was needed.**  `build/sdprobe.bit` (e48813d, with the SD host) is of the sources as they stand; `bringup.bit`
+is November's, as in board A's flash.  Both go into the FPGA only.
+
+**Tried:** `sdvisit.py --sim all`, six visits against the simulated board, 0 failed.  They found three faults, all mended: a board
+unplugged in mid-check ended in a crash; an Enter typed early would have skipped a wait; and the simulation changed cards in
+no time.  On bell with nothing plugged in: the disk and USB searches find nothing, the loader's failure is worded.
+**Not tried: a real card reader, a real board, the loading and the serial port from this script.**  In its simulation the
+bring-up design's check is a stand-in; the real one passes by `bench.py --sim v1b --only sd` (19:59-20:03: 10 pass, 0 FAIL).
