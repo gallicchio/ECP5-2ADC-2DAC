@@ -4,14 +4,15 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-24 20:05, by Claude (Prompt 222).  The project lives in its own repository,
+Updated: **2026-12-24 20:34, by Claude (Prompt 223).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
 **Where we are (2026-12-24): board A is off the bench PC (bell saw no FT2232H on 2026-12-23 at 15:19 and 15:38, nor on
 2026-12-24 at 12:15; the bench is working for GPSDO-PYNQ-Z2), so nothing below has been checked since 2026-11-19.  The
 microSD question was gone through on paper (Prompt 216, 2026-12-23): no fault in the footprint, the copper, the FPGA
 pins, the gateware or the test, and the photos of 2026-11-16 show the card locked in the right way up.  What is left
-can only be measured: the card itself, J504 microSD's solder joints and springs, the FPGA's balls for CLK and CMD.
+can only be measured: J504 microSD's solder joints and springs, the FPGA's balls for CLK and CMD.  **The card itself is good:
+read in a USB reader on bell on 2026-12-24 at 20:29 (15.6 GB, a PYNQ 3.1 system on it, every read clean).**
 CONFIGS 3 is rewritten for that (ten minutes, [`figs/microsd_tails.png`](figs/microsd_tails.png)); REVB 36 has what
 rev B should change.  On 2026-12-24 (Prompt 217, gateware written and simulated, no board) the probe design of
 CONFIGS 3d got an SD host of its own (`gateware/bringup/rtl/sd_host.v`): a card that answers is then read on all
@@ -79,15 +80,15 @@ JP102 and JP202 on SMA, JP1203 on PD, the four GAIN shunts in (JP103, JP104, JP2
 ## The next thing Jason does
 
 **The microSD card, the short visit (CONFIGS 3, the table "The short visit"):** in a terminal on bell,
-`python3 bringup/sdvisit.py`, then only hands; it says each step and needs no session.
+`python3 bringup/sdvisit.py --skip-reader`, then only hands; it says each step and needs no session.
 
-1. The card out of board A's J504 microSD and into a card reader on bell (a second card after it, if there is one).
+1. (Done 2026-12-24 20:32: the card of board A in the reader.  It is good.  Do not overwrite it: it holds a PYNQ system.)
 2. Board A, J504 **empty**, on J501 USB PROG with the D+/D- swapped cable; when it says so, the card in until it clicks.
 3. If it says PRESS: press the card, the socket's lid and each tail while it shows the six lines.  Then unplug board A.
 4. **Board B only after the FB6241 rework** (`figs/rework_ftdi.png` job 1; REVB 12): without it bell cannot see it, whatever the cable.
 
-Afterwards the session reads `bringup/data/sdvisit_*/` and writes the log.  The script and the probe have run in simulation
-only (six visits: a good card, an open line, a joint that closes when pressed, no supply, a card left in, both boards).
+Afterwards the session reads `bringup/data/sdvisit_*/` and writes the log.  The script's reader step has run
+on the real card; its board steps and the probe in simulation only (six visits: a good card, an open line, a joint that closes when pressed, no supply, a card left in, both boards).
 
 **Before any new order at JLCPCB** (rev A again or rev B): make the release anew, do not upload `mfg/release/` as it lies.
 It is rev A's as ordered on 2026-10-09: its notes have three faults against JLCPCB's form of 2026-12-24, and its D201 line

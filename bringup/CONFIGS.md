@@ -125,7 +125,10 @@ answer to CMD0 (five runs, 2026-11-16 and 17), and a pin-level probe that evenin
 * **The FPGA's side is right**: the six balls are bank 3 at 3.3 V, the bit stream puts the ports on them, and the
   bytes it sends are the standard ones (CMD0 = 40 00 00 00 00 95, at 390 kHz, after 80 clocks).
 
-What nothing has proved yet: **the card** (it has never been read by anything), **J504's nine solder joints and its
+**The card is good** (2026-12-24 20:29, in a reader on bell: 15.6 GB, every read clean, on four data lines).  It holds a PYNQ 3.1
+system, so it is not the blank card the log took it for: **write nothing to it** until Jason says so again.
+
+What nothing has proved yet: **J504's nine solder joints and its
 eight springs**, and the FPGA's **solder balls** for CLK (T15) and CMD (P12).  The card needs VDD, VSS, CLK and CMD
 all four to say anything in either mode, so one bad joint among tails 3, 4, 5, 6 is enough.  The probe design of
 2026-11-16 was not kept, so its result cannot be checked; and "the FPGA's pins read back what they drive" is the pin
@@ -133,7 +136,10 @@ seen from inside the FPGA: it does not show that a level reached the socket.
 
 ### The short visit (Prompt 222, 2026-12-24): one command, then only your hands
 
-Bring: the card that is in board A, a second microSD card if there is one, a USB card reader, the USB-A-to-C cable with D+ and D-
+**Steps 1 and 2 are done for board A's card (2026-12-24 20:32): start at step 3 with `python3 bringup/sdvisit.py --skip-reader`**, which
+remembers what the reader found.
+
+Bring: the card that was in board A, a second microSD card if there is one, a USB card reader, the USB-A-to-C cable with D+ and D-
 swapped.  Nothing else is cabled to a board.  In a terminal on bell: **`python3 bringup/sdvisit.py`**.  It sees each step happen,
 says the next one (with a beep) and keeps everything in `bringup/data/sdvisit_<date>_<time>/`.  Nothing needs typing; Enter
 means "go on without waiting", Ctrl-C ends it with a summary.  Nothing is written to a card or to a flash.

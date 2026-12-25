@@ -116,7 +116,8 @@ class Bench:
         got, t0 = 0, time.time()
         for n in names:
             try:
-                with open(n, 'rb', buffering=0) as f:
+                # O_NOATIME: else reading would write the files' access times to the card (refused for a file of another user: skipped)
+                with open(os.open(n, os.O_RDONLY | os.O_NOATIME), 'rb', buffering=0) as f:
                     os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)     # from the card, not from memory
                     while got < limit:
                         b = f.read(1 << 20)
@@ -230,6 +231,16 @@ def reader(bench, say, cards):
         bench.hand('reader done')
     if not cards:
         say('FAULT no card was seen in the reader.  If one was in it: that card is dead, or the reader is.  Another card goes to the board.')
+
+
+def last_reader():
+    """The cards of the last visit that used the reader, for a visit that skips it."""
+    data = os.path.join(HERE, 'data')
+    for d in sorted((d for d in os.listdir(data) if d.startswith('sdvisit_')), reverse=True) if os.path.isdir(data) else []:
+        names = sorted(f for f in os.listdir(os.path.join(data, d)) if f.startswith('reader_'))
+        if names:
+            return [json.load(open(os.path.join(data, d, f))) for f in names], d
+    return [], None
 
 
 # ---- the socket ----------------------------------------------------------------------------------------------------
@@ -453,6 +464,10 @@ def visit(bench, say, boards, skip_reader=False):
                 summary.append('%s in the reader: %.1f GB, %s' % (c['name'], c['blocks'] * 512 / 1e9, 'ERRORS' if c['errors'] else 'read without an error'))
             if not cards:
                 summary.append('no card was seen in the reader')
+        elif not bench.sim:
+            cards, d = last_reader()
+            for c in cards:
+                say('      %s, from the reader in %s: %d blocks.' % (c['name'], d, c['blocks']))
         for k, b in enumerate(boards):
             try:
                 board_visit(bench, say, b, cards, summary)

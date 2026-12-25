@@ -7089,3 +7089,22 @@ unplugged in mid-check ended in a crash; an Enter typed early would have skipped
 no time.  On bell with nothing plugged in: the disk and USB searches find nothing, the loader's failure is worded.
 **Not tried: a real card reader, a real board, the loading and the serial port from this script.**  In its simulation the
 bring-up design's check is a stand-in; the real one passes by `bench.py --sim v1b --only sd` (19:59-20:03: 10 pass, 0 FAIL).
+
+## Prompt 223 2026-12-24 20:30
+
+The microSD card that I took out of the ECP5-2ADC-2DAC revA #1 board is now here in bell. Look at it for issues you might have had.
+
+## Response 223 2026-12-24 20:30 - 20:34 Claude Opus 5.6
+
+**The card is good, so it is not why board A heard nothing.**  15.6 GB, no kernel I/O error, three identical passes at 16 MB/s
+(only possible on all four data lines), and the boot files agree with their own checksums.  Nothing was written to it.
+
+**It is not blank:** it holds PYNQ 3.1, its second partition grown to the card's end, as a PYNQ does on its first boot.  The files on it
+cannot have kept it silent (CMD0 comes before any block is read), but Prompt 120's "you can overwrite" was said of a new card, so
+nothing will be written until Jason says so again.
+
+**What is left:** J504's joints and springs (tails 3 CMD, 4 VDD, 5 CLK, 6 VSS: one is enough), the FPGA's balls T15 and P12, or the test.
+A reader does not use SPI mode, but board A's card was silent in native mode too (2026-11-16), the mode the reader uses.
+
+`sdvisit.py` ran on real hardware for the first time (the reader step, 20:32).  Two repairs: reading a file no longer touches its
+access time on the card, and `--skip-reader` recalls what the reader found.  Six simulated visits: 0 failed.
