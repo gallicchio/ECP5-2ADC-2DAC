@@ -7201,3 +7201,18 @@ Make the revB schematic and PCB. Get it completely ready for ordering.
 * **Pmod plugs made for rev A's order do not fit rev B pin for pin** (the AMOD and RF-MOD boards' plugs), as accepted on 2026-11-16.
 * ai-pcb-design: KiCad mounted once for a build (6.9 s a call became 0.1 s), the connector check, corrections refused on another footprint (7193f89).
 * DroneChirp-ECP5's session says it has mended the pull-up of REVB 37 (its e7a98bd; not checked here).
+
+## Prompt 229 2026-12-25 14:27
+
+I have plugged in the ethernet onto the local network for any tests that might involve that over the next few weeks. Test that this still works. Your swaps are ok.
+
+## Response 229 2026-12-25 14:27 - 14:37 Claude Opus 5.6
+
+**Ethernet works on board A: gigabit, full duplex, both ways.**  458,745 frames from the board to bell over the cable, every one right byte for byte;
+bell's frames all counted by the board, none bad; the tutorial's `udp_stream`, `udp_control` and `udp_awg` pass with nothing lost.
+
+* **`deep` fails, not because of Ethernet:** its 32 MB arrive (one row of 32,768 asked for twice); ADC B is reading the room lights at 120 Hz through the
+  photodiode, since JP202 was left on ALT.  `v1b` first called that "DAC 1 OUT" on ADC B IN, which it is not.
+* **Not explained:** the PHY's register 10 says its receivers are "not OK" while the link carries everything without error.
+* Mended: `bench.py board ...` printed only its help (`ecp5bu.main` did not know the port "auto").
+* **The five part swaps of rev B are approved.**  What rev B leaves out is still for Jason to confirm.

@@ -822,7 +822,7 @@ class Board:
 def main(argv):
     args = list(argv)
     port = DEFAULT_PORT
-    if args and args[0].startswith('/dev/'):
+    if args and (args[0].startswith('/dev/') or args[0] == 'auto'):      # bench.py passes bench_config.json's "board_port"
         port = args.pop(0)
     if not args:
         print(__doc__); return 2
