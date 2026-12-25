@@ -7140,7 +7140,7 @@ Told all 21 listed sessions (11 on bell, 10 in the cloud; the cloud ones confirm
 but the sibling boards keep none on disk, so theirs is for them to check.  Two answered:
 
 * **bell-ECP5-white-rabbit** does not have it, and found a related one of its own: a `TRELLIS_IO` on no port, which nextpnr put on a free ball and
-  drove low (`--lpf-allow-unconstrained`, which our `build.sh` passes too).  Its check, no pad cell outside the board's balls in the placed JSON,
+  drove low, with or without `--lpf-allow-unconstrained` (corrected by that session later; leaving the flag out of our `build.sh` would not catch it).  Its check, no pad cell outside the board's balls in the placed JSON,
   is not in our `build.sh` yet.  It also notes that our guard sees only pins declared `inout`; LiteX declares them `input`.
 * **bell-big-plans** (DroneChirp-ECP5: a recorder on a microSD, 6.25 MB/s, and whether its eMMC can go) asked for a long write test at 50 MHz.
   Not done: `sd_host.v` writes one block at a time, and the card is in SPI mode until its power goes.  bell's hub keeps the 5 V on when
