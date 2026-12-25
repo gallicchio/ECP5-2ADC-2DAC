@@ -7294,3 +7294,6 @@ check, a new build started 15:29.  Board A: two wires asked for, which would pro
 The corrected `dc_transfer` fails on board A as it should (12.96 and 14.23 codes, limit 8).  The first build stopped at `check_power_pins.py`: its own table
 demanded SHARED_REF high, which is why the gate had passed rev A.  Table corrected from the data sheet; build restarted 15:30.  No other board under
 `~/pcbs` has this ADC in its schematic.
+
+**Sharing board A with DroneSAR** (bell-big-plans relayed Jason's words: "I'm doing ECP5-2ADC-2DAC's work now. Tell the DroneSAR agent to coordinate with
+ECP5-2ADC-2DAC agent to share the board."): terms agreed between the two sessions by 15:35, in STATUS's "Now".  DroneSAR waits for this session's word.
