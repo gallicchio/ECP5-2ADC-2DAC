@@ -208,7 +208,7 @@ def draw(sch, ids, fpga):
     # place of the self-biased inverter + Schmitt buffer of builds 1-25, whose threshold moved with the digital rail
     # (every review).  +IN takes the signal through the 10 nF and sits at mid-rail through 10 k; -IN is the mid-rail
     # itself (10k/10k, 100 nF).  SHDN grounded.
-    cmp_ = part(ctx, ids["cmp"], "U302", "TLV3501AIDBVR", "SOT23-6", xe + 60.96, ye, unit=1, ref_at=(xe + 52.5, ye - 12.0), val_at=(xe + 52.5, ye + 10.5))
+    cmp_ = part(ctx, ids["cmp"], "U302", "TLV3501AIDBVR", "SOT23-6", xe + 60.96, ye, unit=1, ref_at=(xe + 60.5, ye - 9.5), val_at=(xe + 52.5, ye + 10.5))
     cp, cn, co = cmp_.pin("3"), cmp_.pin("1"), cmp_.pin("5")
     xs = cp[0] - 2.54                                                   # the signal node: 10 nF in, +IN up, the 10 k bias down
     # build 32 (both round-2 reviews): 1 k in series.  The TLV3501's inputs are diode-clamped to its rails and must be held

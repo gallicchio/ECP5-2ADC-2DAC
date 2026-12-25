@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "ECP5-2ADC-2DAC.kicad_sch")
-		(date "2026-12-25T13:21:11")
+		(date "2026-12-25T13:31:37")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")

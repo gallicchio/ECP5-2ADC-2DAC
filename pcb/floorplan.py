@@ -733,6 +733,8 @@ def ftdi_usb(pl):
     put_facing(pl, "C6241", fx + 8.3, fy - 1.4, "GND", "E")
     put_facing(pl, "C6242", fx + 6.9, fy + 2.0, "GND", "E", "B.Cu")    # VPHY's 4.7 uF and its second 100 nF, on the back between pins 4 and 9
     put_facing(pl, "C6243", fx + 6.4, fy + 0.3, "GND", "E", "B.Cu")
+    g43, g42 = pad_of(pl, "C6243", "GND"), pad_of(pl, "C6242", "GND")          # one ground via for both: there is no room for a second
+    HAND.append(("B.Cu", "GND", [g43, (g42[0], g43[1] + (g42[0] - g43[0])), g42], 0.25))
     put_facing(pl, "FB6241", fx + 8.3, fy + 0.0, "+3V3", "E")          # 3.3 V -> VPHY/VPLL ferrite at pins 4/9 (rev A: 1.8 V, REVB 12)
     put(pl, "U503", fx + 3.7, fy + 9.2, 0)                             # EEPROM under pins 61-63
     put_facing(pl, "R6231", fx + 7.3, fy + 9.2, "+3V3", "E")           # the memory's DO pull-up (REVB 37)
