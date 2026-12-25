@@ -168,13 +168,14 @@ def draw(sch, ids, fpga):
     note(ctx, xl0, yl, "I_LED = VA1 / 22 Ω = 0 to 22 mA, linear in the DAC code.\n"
                        "DC coupled: a code of 8192 is an 11 mA bias, and a sine on top of it is intensity modulation.\n"
                        "JP2009 picks the on-board red LED (623 nm) or your own on J210 (anode to +5 V, cathode to the driver).\n"
-                       "1 kΩ and 22 pF close the loop round the op amp above 7 MHz, so the transistor cannot make it ring.", w=150, size=0.95)
+                       "1 kΩ and 47 pF close the loop round the op amp above 3 MHz, so the transistor cannot make it ring. 470 Ω in the base\n"
+                       "holds what the op amp gives to about 8 mA when no LED is fitted; with 100 Ω it would give the LED's whole 22 mA.", w=150, size=0.95)
     d = part(ctx, ids["opa2810"], "U202", "OPA2810", "SOIC8", xl0 + 40.0, yl + 48.0, unit=2,
              ref_at=(xl0 + 39.0, yl + 42.0), val_at=(xl0 + 39.0, yl + 42.3))      # (10 mm lower since build 28: the LED's +5V flag stood in the note)
     dp, dm, do = d.pin("5"), d.pin("6"), d.pin("7")
     s.wire(*dp, dp[0] - 7.62, dp[1]); s.label(dp[0] - 7.62, dp[1], "VA1", size=0.9, justify="right bottom")      # the stage's IOUTA node, by name
     label_node(ctx, dp[0] - 34.0, dp[1] - 2.4, "VA1 (DAC 1's IOUTA node) = 0..0.48 V", side="right", size=0.85)
-    rb = R(ctx, 500, "100R", do[0] + 8.89, do[1], horiz=True)
+    rb = R(ctx, 500, "470R", do[0] + 8.89, do[1], horiz=True)
     s.wire(*do, *rb.pin(1))
     q = part(ctx, "Transistor_BJT:SS8050", "Q201", "SS8050", "SOT23", rb.pin(2)[0] + 7.62, do[1], rot=0,
              ref_at=(rb.pin(2)[0] + 12.0, do[1] - 1.5), val_at=(rb.pin(2)[0] + 12.0, do[1] + 0.0))
@@ -182,12 +183,12 @@ def draw(sch, ids, fpga):
     e, c_ = q.pin(2), q.pin(3)
     rs = R(ctx, 500, "22R", e[0], e[1] + 6.35, side="right")
     s.wire(*e, *rs.pin(1)); gnd(ctx, *rs.pin(2), stub=1.27)
-    # rev B: the emitter comes back through 1 k, and 22 pF from the op amp's own output takes over at high frequency
+    # rev B: the emitter comes back through 1 k, and 47 pF from the op amp's own output takes over at high frequency
     yfb = e[1] + 12.7
     s.wire(*dm, dm[0] - 2.54, dm[1]); s.wire(dm[0] - 2.54, dm[1], dm[0] - 2.54, yfb)
     rfb = R(ctx, 500, "1k", dm[0] + 7.62, yfb, horiz=True, ref="R2510", ref_at=(dm[0] + 5.0, yfb + 3.2), val_at=(dm[0] + 10.6, yfb + 3.2), fsize=1.0)
     s.wire(dm[0] - 2.54, yfb, *rfb.pin(1)); s.wire(*rfb.pin(2), e[0] - 5.08, yfb)
-    cfb = C(ctx, 500, "22pF", dm[0] + 5.08, yfb - 5.08, horiz=True, ref="C2503", ref_at=(dm[0] - 1.0, yfb - 6.6), val_at=(dm[0] + 6.5, yfb - 6.6), fsize=1.0)
+    cfb = C(ctx, 500, "47pF", dm[0] + 5.08, yfb - 5.08, horiz=True, ref="C2503", ref_at=(dm[0] - 1.0, yfb - 6.6), val_at=(dm[0] + 6.5, yfb - 6.6), fsize=1.0)
     s.wire(dm[0] - 2.54, yfb - 5.08, *cfb.pin(1)); s.junction(dm[0] - 2.54, yfb - 5.08); s.wire(*cfb.pin(2), do[0] + 1.27, yfb - 5.08); s.wire(do[0] + 1.27, yfb - 5.08, do[0] + 1.27, do[1]); s.junction(do[0] + 1.27, do[1])
     s.wire(e[0] - 5.08, e[1] + 12.7, e[0] - 5.08, e[1] + 1.27); s.wire(e[0] - 5.08, e[1] + 1.27, e[0], e[1] + 1.27)
     label_node(ctx, e[0] + 9.0, e[1] + 8.0, "22 Ω sense: 22 mA full scale", side="right", size=0.85)

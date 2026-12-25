@@ -154,6 +154,16 @@ def draw(sch, ids, fpga):
     label_node(ctx, vphy[0] - 27.0, ypb - 9.0, "VPHY, VPLL: 3.3 V", side="right", size=0.85)
     cv = C(ctx, 1240, "100nF", vphy[0] - 6.35, ypb, horiz=True, ref_at=(vphy[0] - 11.5, ypb + 3.4), val_at=(vphy[0] - 11.5, ypb + 3.7))
     s.wire(vphy[0], ypb, *cv.pin(2)); s.power("GND", *cv.pin(1), down=True, rot=270)
+    # FTDI's figure 6.1 gives VPHY and VPLL 4.7 uF as well as 100 nF each: the bead alone with 100 nF rings near 0.5 MHz,
+    # and the PHY's current steps (30 mA, 60 at most) could take the PLL's supply to its 3.0-3.6 V limits
+    s.label(*cv.pin(2), "VPHY", size=0.9, justify="left bottom")
+    xv_, yv_ = 283.21, 60.0
+    s.wire(xv_, yv_, xv_ + 10.16, yv_); s.wire(xv_, yv_ + 10.16, xv_ + 10.16, yv_ + 10.16); s.label(xv_, yv_, "VPHY", size=0.9, justify="left bottom")
+    for k_, (v_, fp_, r_) in enumerate((("4.7uF", "C0603", "C6242"), ("100nF", "C0402", "C6243"))):
+        c_ = C(ctx, 1240, v_, xv_ + 10.16 * k_, yv_ + 5.08, fp=fp_, fsize=1.0, ref=r_)
+        s.wire(xv_ + 10.16 * k_, yv_, *c_.pin(1)); s.wire(*c_.pin(2), xv_ + 10.16 * k_, yv_ + 10.16)
+    gnd(ctx, xv_ + 10.16, yv_ + 10.16, stub=0)
+    s.text(xv_ + 8.0, yv_ - 1.0, "behind FB6241, at pins 4 and 9", size=1.0)
     yv = vio[0][1] - 11.43
     for p in vio:
         s.wire(*p, p[0], yv)

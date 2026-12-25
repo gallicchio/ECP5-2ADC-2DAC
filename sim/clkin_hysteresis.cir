@@ -1,4 +1,4 @@
-CLK IN: the TLV3501 with 100 k + 22 pF from OUT to +IN (rev B, REVB 26): how many times a slow small sine is counted in 10 us
+CLK IN: the TLV3501 with 200 k + 22 pF from OUT to +IN (rev B, REVB 26): how many times a slow small sine is counted in 10 us
 * 50 mV pk-pk at the jack at 1 MHz: 10 is right.  Rev A (Ch = 0.001p) counts 30.
 .param amp=0.05 f=1meg
 Vin src 0 SIN(0 {amp} {f})
@@ -9,7 +9,7 @@ R5427 a inp 1k
 R5426 inp mid 10k
 Vmid mid 0 1.65
 Cin inp 0 3p
-Rh out x 100k
+Rh out x 200k
 Ch x inp 22p
 * noise 5 mV pk-pk at 37 MHz riding on the input
 Vn inn mid SIN(0 0.004 37meg)

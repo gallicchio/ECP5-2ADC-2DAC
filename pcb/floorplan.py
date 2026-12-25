@@ -531,6 +531,8 @@ def noise_pd(pl):
     xo, yo = 40.0, 108.5
     put(pl, "U105", xo, yo, 0)
     put_facing(pl, "D103", xo - 8.5, yo - 0.64, net_of(pl, "D103", 1), "E")      # pad 1 = cathode (summing node)
+    put_facing(pl, "R1407", xo - 11.4, yo - 1.9, "-4V2", "W", "B.Cu")   # the bias filter, on the back between the diode and J106
+    put_facing(pl, "C1404", xo - 11.6, yo + 0.1, "GND", "E", "B.Cu")
     put_facing(pl, "J106", xo - 15.8, yo + 1.5, net_of(pl, "J106", 1), "N")      # PD EXT: the -4.2 V (anode) pin up, K below; its name under it, "A"/"K" east of its pins (build 28)
     put_facing(pl, "R1405", xo - 1.0, yo - 4.0, net_of(pl, "U105", 2), "W")     # 10 k feedback above the chip: in- west, out east
     put_facing(pl, "C1401", xo + 2.3, yo - 4.0, net_of(pl, "U105", 2), "W")     # 2.2 pF east of it on the same row (build 28: above it, it took the box name's row)
@@ -729,6 +731,8 @@ def ftdi_usb(pl):
     put_facing(pl, "R6222", fx + 8.3, fy - 2.75, "+3V3", "E")          # RESET pull-up at pin 14
     put_facing(pl, "JP501", fx + 12.5, fy - 3.0, net_of(pl, "JP501", 1), "W")   # FTDI OFF (build 28): a shunt grounds RESET#; lying east of the pull-up, its RESET# pin west
     put_facing(pl, "C6241", fx + 8.3, fy - 1.4, "GND", "E")
+    put_facing(pl, "C6242", fx + 6.9, fy + 2.0, "GND", "E", "B.Cu")    # VPHY's 4.7 uF and its second 100 nF, on the back between pins 4 and 9
+    put_facing(pl, "C6243", fx + 6.4, fy + 0.3, "GND", "E", "B.Cu")
     put_facing(pl, "FB6241", fx + 8.3, fy + 0.0, "+3V3", "E")          # 3.3 V -> VPHY/VPLL ferrite at pins 4/9 (rev A: 1.8 V, REVB 12)
     put(pl, "U503", fx + 3.7, fy + 9.2, 0)                             # EEPROM under pins 61-63
     put_facing(pl, "R6231", fx + 7.3, fy + 9.2, "+3V3", "E")           # the memory's DO pull-up (REVB 37)
@@ -830,10 +834,13 @@ def pmods_sd(pl):
     for i, r in enumerate(("R6506", "R6505", "R6504", "R6503", "R6502", "R6501")):
         put_facing(pl, r, sx - 8.5, sy - 7.6 + 2.0 * i, "+3V3", "W", "B.Cu")
     p6 = pad_of(pl, "J504", num="6")                                            # VSS: its via by hand, just outside the no-via strip beside the tails
-    HAND.append(("B.Cu", "GND", [p6, (SD_TAILS_NOVIA[0] - 0.4, p6[1])], 0.3)); HAND.append(("via", "GND", SD_TAILS_NOVIA[0] - 0.4, p6[1], 0.45, 0.25))
+    HAND.append(("B.Cu", "GND", [p6, (SD_TAILS_NOVIA[0] - 0.25, p6[1])], 0.3)); HAND.append(("via", "GND", SD_TAILS_NOVIA[0] - 0.25, p6[1], 0.45, 0.25))
     put_facing(pl, "R6507", 81.9, 67.9, net_of(pl, "U1", "T15"), "W")          # 22 R in SD_CLK where it leaves the FPGA
-    for i, r in enumerate(("TP1", "TP2", "TP3", "TP4")):                       # CLK, CMD, DAT0 and ground, on the front over the socket
+    # test pads on the front over the socket: ground at the north, clear of the area where the socket allows no via, with
+    # its via by hand; then DAT0, CLK and CMD in the order their tracks come from the tails
+    for i, r in enumerate(("TP4", "TP3", "TP1", "TP2")):
         put(pl, r, sx - 2.0, sy - 8.5 + 2.3 * i, 0)
+    HAND.append(("F.Cu", "GND", [(sx - 2.0, sy - 8.5), (sx - 3.3, sy - 8.5)], 0.3)); HAND.append(("via", "GND", sx - 3.3, sy - 8.5, 0.45, 0.25))
     for ref, x, y in (("C6511", sx - 4.0, sy + 10.3), ("C6512", sx - 7.5, sy + 10.3)):
         if ref in pl.fp:
             put_facing(pl, ref, x, y, "+3V3", "E", "B.Cu")

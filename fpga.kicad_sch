@@ -10621,7 +10621,7 @@
 		)
 		(uuid "48fdd590-d8a7-f061-1c9f-c13064a9b96f")
 	)
-	(text_box "10 MHz sine from a GPSDO (0.3 V peak or more), or any 0.5 to 3.3 V square wave to 80 MHz. 50 Ω if the shunt is in.\nAC coupled into a TLV3501 comparator on the ADC's low-noise 3.3 V through 1 kΩ, which holds its input clamps under 10 mA for a ±10 V generator: +IN biased to mid-rail through 10 kΩ, -IN at mid-rail, 30 mV of hysteresis at each edge, 4.5 ns.\nThe FPGA's PLL locks to it: 10 MHz or more for its jitter specification."
+	(text_box "10 MHz sine from a GPSDO (0.3 V peak or more), or any 0.5 to 3.3 V square wave to 80 MHz. 50 Ω if the shunt is in.\nAC coupled into a TLV3501 comparator on the ADC's low-noise 3.3 V through 1 kΩ, which holds its input clamps under 10 mA for a ±10 V generator: +IN biased to mid-rail through 10 kΩ, -IN at mid-rail, 15 mV of hysteresis at each edge, 4.5 ns.\nThe FPGA's PLL locks to it: 10 MHz or more for its jitter specification."
 		(exclude_from_sim no)
 		(at 25.4 198.12 0)
 		(size 199.39 7.62)
@@ -46042,7 +46042,7 @@
 				(justify right top)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "200k"
 			(at 100.33 144.78 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46089,7 +46089,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C25803"
+		(property "LCSC" "C25811"
 			(at 102.87 143.51 90)
 			(hide yes)
 			(show_name no)

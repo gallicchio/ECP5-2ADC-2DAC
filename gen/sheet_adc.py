@@ -386,7 +386,13 @@ def draw(sch, ids, fpga):
     xs_ = tm[0] - 2.54
     ysum = kk[1] - 2.54
     s.wire(*tm, xs_, tm[1]); s.junction(xs_, tm[1]); s.wire(xs_, tm[1], xs_, ysum); s.wire(xs_, ysum, kk[0], ysum); s.wire(kk[0], ysum, *kk)
-    gnd(ctx, *aa, "-4V2", stub=5.08)
+    # the bias through 1 k and 100 nF (rev B): the amplifier multiplies whatever ripple the charge pump leaves on -4V2 by
+    # the diode's capacitance, and the photocurrent's own drop in 1 k is 10 mV at 10 uA
+    s.wire(*aa, aa[0], aa[1] + 5.08)
+    rbi = R(ctx, 400, "1k", aa[0], aa[1] + 8.89, side="right", ref="R1407"); s.wire(aa[0], aa[1] + 5.08, *rbi.pin(1)); gnd(ctx, *rbi.pin(2), "-4V2", stub=0)
+    s.junction(aa[0], aa[1] + 5.08)
+    cbi = C(ctx, 400, "100nF", aa[0] - 10.16, aa[1] + 8.89, side="left", ref="C1404"); s.wire(aa[0], aa[1] + 5.08, aa[0] - 10.16, aa[1] + 5.08)
+    s.wire(aa[0] - 10.16, aa[1] + 5.08, *cbi.pin(1)); gnd(ctx, *cbi.pin(2), stub=0)
     # external photodiode header, pins pointing at the diode: top pin to the cathode node, bottom to -4V4
     jpd = part(ctx, "Connector_Generic:Conn_01x02", "J106", "PD EXT", "H1x2", kk[0] - 17.78, (kk[1] + aa[1]) / 2, rot=180,
                ref_at=(kk[0] - 28.0, kk[1] - 2.0), val_at=(kk[0] - 28.0, aa[1] + 1.0))

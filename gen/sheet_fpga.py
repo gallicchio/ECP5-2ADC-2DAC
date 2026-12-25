@@ -232,16 +232,17 @@ def draw(sch, ids, fpga):
     s.wire(pu.pin("4")[0], pu.pin("4")[1] - 3.81, pu.pin("4")[0] + 7.62, pu.pin("4")[1] - 3.81); s.wire(pu.pin("4")[0] + 7.62, pu.pin("4")[1] - 3.81, *cs_.pin(1)); gnd(ctx, *cs_.pin(2), stub=0)
     s.junction(pu.pin("4")[0], pu.pin("4")[1] - 3.81)
     re_ = R(ctx, 2420, "33R", co[0] + 8.89, ye, horiz=True, ref="R5423")      # (designator above, value below)
-    # rev B (REVB 26): 30 mV of hysteresis for the length of an edge, 100 k from OUT to +IN's 1 k through 22 pF.  A DC path
-    # would latch the input 0.15 V off with nothing plugged in.  sim/clkin_hysteresis.cir: 1 MHz, 50 mV pk-pk with noise
-    # on it counts 10 cycles in 10 us, against 30 without
+    # rev B (REVB 26): 15 mV of hysteresis for the length of an edge, 200 k from OUT to +IN's 1 k through 22 pF.  A DC path
+    # would latch the input 0.08 V off with nothing plugged in.  sim/clkin_hysteresis.cir, with noise on the input: 1 MHz at
+    # 30 and 50 mV pk-pk counts 10 cycles in 10 us, against 30 without; 10 MHz at 30 mV pk-pk still counts every cycle, which
+    # it does not with 100 k
     yh = ye - 16.51
-    rh = R(ctx, 2420, "100k", cp[0] + 10.16, yh, horiz=True, ref="R5428"); ch_ = C(ctx, 2420, "22pF", cp[0] + 1.27, yh, horiz=True, ref="C5425")
+    rh = R(ctx, 2420, "200k", cp[0] + 10.16, yh, horiz=True, ref="R5428"); ch_ = C(ctx, 2420, "22pF", cp[0] + 1.27, yh, horiz=True, ref="C5425")
     s.wire(xs, cp[1], xs, yh); s.junction(xs, cp[1]); s.wire(xs, yh, *ch_.pin(1)); s.wire(*ch_.pin(2), *rh.pin(1)); s.wire(*rh.pin(2), co[0] + 2.54, yh); s.wire(co[0] + 2.54, yh, co[0] + 2.54, ye); s.junction(co[0] + 2.54, ye)
     s.wire(*co, *re_.pin(1)); to_bank("CLK_EXT", *re_.pin(2))
     note(ctx, xe - 15.0, ye + 38.0, "10 MHz sine from a GPSDO (0.3 V peak or more), or any 0.5 to 3.3 V square wave to 80 MHz. 50 Ω if the shunt is in. "
                                    "AC coupled into a TLV3501 comparator on the ADC's low-noise 3.3 V through 1 kΩ, which holds its input clamps under 10 mA "
-                                   "for a ±10 V generator: +IN biased to mid-rail through 10 kΩ, -IN at mid-rail, 30 mV of hysteresis at each edge, 4.5 ns. "
+                                   "for a ±10 V generator: +IN biased to mid-rail through 10 kΩ, -IN at mid-rail, 15 mV of hysteresis at each edge, 4.5 ns. "
                                    "The FPGA's PLL locks to it: 10 MHz or more for its jitter specification.", w=175, size=0.9)
     # clock out
     yo = 230.0
