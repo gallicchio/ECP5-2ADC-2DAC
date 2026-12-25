@@ -142,13 +142,14 @@ Fewer bits in and a slower processor; nothing you cannot open.
 
 ## How it was made
 
-Jason Gallicchio designed this with Claude (Anthropic's Fable 5.1 and Opus 5.5, in Claude Code).
+Jason Gallicchio designed this with Claude (Anthropic's Fable 5.1, Opus 5.5 and, for rev B, Opus 5.6, in Claude Code).
 
 | | dates | days |
 |---|---|---|
 | Design, to the order at JLCPCB | 2026-10-01 to 2026-10-09 | 9 |
 | Boards delivered | 2026-11-05 | |
 | Bring-up and debugging so far | 2026-11-16 to 2026-11-17 | 2 |
+| Rev B: schematic, board and release, not ordered yet | 2026-12-25 | 1 |
 
 Every prompt and every response is kept: [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md).
 

@@ -14,4 +14,5 @@ The two boards on the bench (A and B) are this board.  Everything outside this f
 **Do not order from `release/`.**  Rev A's faults and the two changes each board needs are in [`../bringup/REVB.md`](../bringup/REVB.md).
 
 **Build a design again for rev B.**  Rev B moved LED0, 1, 6 and 7 and all the Pmod pins but PMODB_0 and PMODB_6, and added card detect on P11.
+The tutorial's `board/make_lpf.py` writes "rev A" into its header whatever it is given: for rev A give it `revA/ecp5_2adc_2dac.lpf`, not `gateware/`'s.
 The converters, clocks, memory, Ethernet, HDMI, microSD and USB pins are where they were.

@@ -7177,3 +7177,27 @@ arrives at 0.77 to 0.88 V with 0.2 V at the memory's pin; the 0.90 V depends on 
 Nothing has used the memory, so nothing has failed, and rev A needs no rework.  The design is unchanged; the fix is one end of one resistor in rev B.
 The same circuit is in raconDigitalPCB (a copy of our sheet) and DroneChirp-ECP5 (R1207); ECP5-white-rabbit has it right.
 The general rule went into ai-pcb-design (`guide/schematic/drawing-and-netlist.md`).
+
+## Prompt 228 2026-12-25 12:34
+
+Make the revB schematic and PCB. Get it completely ready for ordering.
+
+## Response 228 2026-12-25 12:35 - 13:55 Claude Opus 5.6
+
+**Rev B is drawn, routed and checked, and its release is in `mfg/release/`.  Nothing was uploaded or ordered.**  Rev A's files are in `revA/`.
+
+* **In it:** REVB 7-10, 12-15, 20, 25, 26, 28-33, 35, 36 (all but the load switch) and 37, and the labels of 11 and 27.  Which rows, and what stays out
+  (1-6, 21-24), was this session's choice; Jason has not confirmed it.
+* **Parts:** five changed, four because JLCPCB cannot supply rev A's (U1, J501/J502, U304, D103) and D201 because it was backwards.  Nothing to consign.
+* **Checks:** ERC 0; DRC 0 errors, 0 unconnected, the same four warnings as rev A's; supply voltages, pair polarity and connectors each a gate in
+  `build.py` now, each shown to fail on rev A's files.  JLCPCB's drawings laid at our
+  positions: 345 right, 0 wrong, 142 it cannot check (the back, or no drawing).  Against the placement file rev A was assembled from, only the
+  parts meant to move have moved, and the six edge SMAs are as ordered then.
+* **A fresh agent reviewed the changes** from the netlists and data sheets: no wrong pin, and one gap in this session's own fix (the 4.7 uF that
+  FTDI asks for at VPHY and VPLL).  That and four smaller changes went in.
+* **Four routes were needed.**  The first three left something open: TP4's ground, USB PROG's D+ (now laid by hand, with D-), C6243's ground.
+* **Not known:** why rev A's LED driver drew no current (REVB 34) and why USB USER fails with a host (20).  Rev B changes both circuits without a
+  known cause.  Read on board A today with nothing plugged in, USB USER's pull-up does lift D+.
+* **Pmod plugs made for rev A's order do not fit rev B pin for pin** (the AMOD and RF-MOD boards' plugs), as accepted on 2026-11-16.
+* ai-pcb-design: KiCad mounted once for a build (6.9 s a call became 0.1 s), the connector check, corrections refused on another footprint (7193f89).
+* DroneChirp-ECP5's session says it has mended the pull-up of REVB 37 (its e7a98bd; not checked here).

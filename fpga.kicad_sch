@@ -46321,7 +46321,7 @@
 		(dnp no)
 		(uuid "d94ca7a3-aee2-4292-e4ec-383744de4250")
 		(property "Reference" "U302"
-			(at 92.71 148.59 0)
+			(at 100.33 151.13 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

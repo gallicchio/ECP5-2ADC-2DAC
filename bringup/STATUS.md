@@ -4,15 +4,19 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **@@STAMP@@, by Claude (Prompt 228).  The project lives in its own repository,
+Updated: **2026-12-25 13:55, by Claude (Prompt 228).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Where we are (@@STAMP@@): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.**
+**Where we are (2026-12-25 13:55): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.**
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
 rev B changes: `REVB.md`'s first lines and `docs/DESIGN.md`, "Rev B".  What Jason does to order it: "Ordering rev B", next.  Nothing on the
 bench moved: board A is as the next paragraph says.
 
 ## Ordering rev B
+
+**Worth doing first, about five minutes on board A: the REVB 34 probe** ("When there is time", below).  Rev A's LED driver drew no current and nobody knows
+why; rev B has the same transistor and op amp with other values.  If the five readings show a solder fault, rev B is safe; if not, it can be mended before
+the order.  Rev B is orderable without it: only the light path is at stake.
 
 1. **Upload** `mfg/release/ECP5-2ADC-2DAC_gerbers.zip`, then for the assembly `ECP5-2ADC-2DAC_bom.csv` and `ECP5-2ADC-2DAC_cpl_jlcpcb_upload.csv` (not the
    `_kicad_native` one).
