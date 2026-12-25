@@ -7291,3 +7291,6 @@ I've connected the U.FL pigtail to Ch4 of the scope, which should now be booted.
 which needs the two channels' references joined outside the chip; they are not.  So each channel's gain moves with the other's level.  This session's
 "straight" runs today, and the first in November, stepped both DACs together, which hides it: "it recovered" was wrong.  Rev B: the pin to ground, a new
 check, a new build started 15:29.  Board A: two wires asked for, which would prove it.
+The corrected `dc_transfer` fails on board A as it should (12.96 and 14.23 codes, limit 8).  The first build stopped at `check_power_pins.py`: its own table
+demanded SHARED_REF high, which is why the gate had passed rev A.  Table corrected from the data sheet; build restarted 15:30.  No other board under
+`~/pcbs` has this ADC in its schematic.

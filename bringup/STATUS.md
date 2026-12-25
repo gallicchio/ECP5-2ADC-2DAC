@@ -19,7 +19,7 @@ bench: "Now", first row.
 **The LED driver works (2026-12-25 15:20, REVB 34):** 20.0 mA out through JP2009 and J210, measured on board A with a jumper in place of the LED.
 
 **Wait for the new release (REVB 27).**  Best proof before ordering: the two wires on board A's back (`figs/revb27_ref_wires.jpg`), then
-`bench.py v1b --only dc_transfer`: under 8 codes on both channels if the fault is understood (about 12 now).
+`bench.py v1b --only dc_transfer`: under 8 codes on both channels if the fault is understood (12.96 and 14.23 on 2026-12-25 15:30, without the wires).
 
 1. **Upload** `mfg/release/ECP5-2ADC-2DAC_gerbers.zip`, then for the assembly `ECP5-2ADC-2DAC_bom.csv` and `ECP5-2ADC-2DAC_cpl_jlcpcb_upload.csv` (not the
    `_kicad_native` one).
