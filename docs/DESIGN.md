@@ -340,19 +340,20 @@ its layers, the connectors' places, the converters and the clocks are as they we
 
 | part of the board | change | why |
 |---|---|---|
-| USB PROG | FB6241 feeds VPHY and VPLL from +3V3; U502 pin 7 is D-, pin 8 D+; R6231 pulls up the memory's DO | rows 12, 13, 37: the port was dead |
+| USB PROG | FB6241 feeds VPHY and VPLL from +3V3, with 4.7 uF and 2 x 100 nF behind it (C6242, C6243: FTDI's figure 6.1); U502 pin 7 is D-, pin 8 D+; R6231 pulls up the memory's DO | rows 12, 13, 37: the port was dead |
 | USB USER | D501 is gone; R6313 is 1.5 k from H13 straight to D+; R6312 and R6322 are 100 k | row 20: 2.96 V on D+ by calculation, where a device must hold 2.7 V |
 | Pmods J303, J304 | pin 1 at the north end: Pmod pin k on pad 13-2k, pin k+6 on pad 14-2k | row 14: Digilent's specification, figure 5 |
-| microSD J504 | R6507 22 ohm in the clock at the FPGA; card detect on P11 with R6506; the shell to GND; TP1-TP4; no track or via under the socket | row 36 |
+| microSD J504 | R6507 22 ohm in the clock at the FPGA; card detect on P11 with R6506; the shell to GND; TP1-TP4; no track or via under the socket.  `sd_cd` should read 0 with a card in: read from the shape of the switch in HRO's drawing, which does not say so, and not measured | row 36 |
 | ADC preamps U101, U102 | each V- (pin 4) through its own 10 ohm and 10 uF; each stage's drop at about 7 mA is 0.07 V | row 31 |
-| CLK IN U302 | 100 k and 22 pF in series from OUT to +IN: hysteresis only while an edge passes, so no DC shift | row 26 |
-| LED driver U202B | R2509 22 ohm (22 mA at 0.48 V); 1 k from the emitter to pin 6 and 22 pF from pin 7 to pin 6 | rows 33, 34 |
+| Photodiode D103, J106 | their -4V2 through 1 k and 100 nF (R1407, C1404) | row 31: the amplifier multiplies the charge pump's ripple by the diode's capacitance |
+| CLK IN U302 | 200 k and 22 pF in series from OUT to +IN: 15 mV of hysteresis, only while an edge passes, so no DC shift.  Simulated with noise: 1 MHz counts right from 30 mV pk-pk, 10 MHz too | row 26 |
+| LED driver U202B | R2509 22 ohm (22 mA at 0.48 V); 1 k from the emitter to pin 6 and 47 pF from pin 7 to pin 6; R2508 470 ohm, so that with no LED fitted the op amp gives 8 mA, not the LED's 22 mA.  It follows to about 6 MHz (simulated) | rows 33, 34 |
 | D201 | NCD1206R1, an ordinary 1206 LED | row 33: the 2835's large pad is its anode |
 | RGB LED | 330 ohm red, 1 k green, 100 ohm blue | row 30 |
 | RAILS J602 | rails on the even pins, the row beside the names; the odd row all GND | rows 10, 25 |
 | Clamps D101, D102 | the symbol now names the BAV99's own pins; no copper change | row 15 |
 | LEDs D301-D308 | LED7 at the left | row 28 |
-| Pin constraints | drive, edge and pull for every pin | rows 7, 8 |
+| Pin constraints | drive and edge for the pins that need them (HDMI, RGMII, the DAC clocks, the microSD clock); no pull on USB USER | rows 7, 8 |
 
 **Parts changed because JLCPCB cannot supply rev A's** (2026-12-25, `tools/consign_check.py`): U1 LFE5U-25F-**7**BG256**I** (a faster, industrial
 grade; the gateware is still built for grade 6), J501 and J502 USB4105-GF-A-060, U304 SN74LVC1G17QDBVRQ1, D103 PD70-01C/TR7.
@@ -360,6 +361,14 @@ grade; the gateware is still built for grade 6), J501 and J502 USB4105-GF-A-060,
 **Gates added to `build.py`**, each of which stops the build and each shown to fail on rev A's files: the voltage of every supply pin
 (`tools/check_power_pins.py`), every pair's polarity (`tools/check_pairs.py`), and the connectors as placed against their standards and their
 printed names (`tools/check_connectors.py`).
+
+**A fresh review of the changes** (an agent given only the two netlists, REVB.md and the data sheets, 2026-12-25) found no wrong pin.  Its findings
+added C6242, C6243, R1407 and C1404 and changed R2508, C2503 and R5428.  Left as they are: no pull-ups on the USB memory's CS and clock (FTDI
+draws them; the memory is optional), nothing that tells the FPGA whether USB USER has 5 V, and the ADC clocks' edges at the tools' default, as measured
+on rev A.
+
+**The USB-C jacks' shell stakes are 0.60 mm long** (rev A's 1.20 mm ones cannot be had at JLCPCB): they end inside the 1.6 mm board, soldered by the
+paste printed over their slots.  A weaker hold than rev A's: do not lift the board by a cable.
 
 **Not done, and why:** the preamp's large-signal distortion above 2 MHz (row 21) wants another op-amp tried first; the cross-talk (22) and ADC B's
 steps (24) have no located cause; the rail monitor, the analog switches and the loopbacks (3-5) are new circuits.

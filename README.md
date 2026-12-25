@@ -94,7 +94,7 @@ core. Every fault and its fix for rev B: [`bringup/REVB.md`](bringup/REVB.md).
 | microSD | works | adds card detect, a series resistor on the clock and three test pads |
 | LED driver | drew no current | a new range (22 mA at full scale) and a steadier loop. The cause was not found, so test this too |
 | On-board red LED | backwards | another part, the right way round |
-| ADC preamps | the two channels share supply noise | each has its own filter on -4.2 V |
+| ADC preamps, photodiode | the two channels share supply noise | each preamp, and the photodiode, has its own filter on -4.2 V |
 | CLK IN | miscounts slow, small sine waves | hysteresis |
 | Labels | RAILS and the bench input easy to misread | each rail's name beside its pin; +5V and GND in large type |
 

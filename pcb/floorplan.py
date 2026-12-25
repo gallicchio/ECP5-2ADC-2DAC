@@ -796,6 +796,16 @@ def ftdi_usb(pl):
         net = net_of(pl, "J503", int(jnum))
         d_ = up_[1] - jp_[1]                                            # the drop (1.55 and 1.65 mm) is taken at 45 degrees
         HAND.append(("F.Cu", net, [jp_, (jp_[0] - 1.0, jp_[1]), (jp_[0] - 1.0 - d_, up_[1]), (up_[0] + 0.6, up_[1])], 0.13))
+    # USB PROG's pair by hand (rev B): the only way into the board, and once the router left D+ open when C6242 and C6243
+    # came.  D+ leaves pin 8 under the chip, D- leaves pin 7 outward, side by side on In3 to two vias below the ESD array
+    dp_, dm_ = net_of(pl, "U502", 8), net_of(pl, "U502", 7)
+    p8, p7, q4, q6 = pad_of(pl, "U502", num="8"), pad_of(pl, "U502", num="7"), pad_of(pl, "U501", dp_), pad_of(pl, "U501", dm_)
+    HAND.append(("F.Cu", dp_, [p8, (127.8, p8[1])], 0.15)); HAND.append(("via", dp_, 127.8, p8[1], 0.3, 0.15))
+    HAND.append(("In3.Cu", dp_, [(127.8, p8[1]), (128.4, p8[1] - 0.6), (128.4, 42.8), (134.6, 36.6)], 0.15)); HAND.append(("via", dp_, 134.6, 36.6, 0.3, 0.15))
+    HAND.append(("F.Cu", dp_, [(134.6, 36.6), (138.0, 36.6), (138.0 + 36.6 - q4[1], q4[1]), q4], 0.15))
+    HAND.append(("F.Cu", dm_, [p7, (131.2, p7[1])], 0.15)); HAND.append(("via", dm_, 131.2, p7[1], 0.3, 0.15))
+    HAND.append(("In3.Cu", dm_, [(131.2, p7[1]), (133.6, p7[1] - 2.4), (133.6, 42.6), (139.6, 36.6)], 0.15)); HAND.append(("via", dm_, 139.6, 36.6, 0.3, 0.15))
+    HAND.append(("F.Cu", dm_, [(139.6, 36.6), (q6[0] - (36.6 - q6[1]), 36.6), q6], 0.15))
 
 
 # --- the Pmods' series resistors, the RGB LED, the microSD's parts --------------------------------------
@@ -835,6 +845,8 @@ def pmods_sd(pl):
         put_facing(pl, r, sx - 8.5, sy - 7.6 + 2.0 * i, "+3V3", "W", "B.Cu")
     p6 = pad_of(pl, "J504", num="6")                                            # VSS: its via by hand, just outside the no-via strip beside the tails
     HAND.append(("B.Cu", "GND", [p6, (SD_TAILS_NOVIA[0] - 0.25, p6[1])], 0.3)); HAND.append(("via", "GND", SD_TAILS_NOVIA[0] - 0.25, p6[1], 0.45, 0.25))
+    p4 = pad_of(pl, "J504", num="4")                                            # VDD the same way: left to itself the rail went under the socket
+    HAND.append(("B.Cu", "+3V3", [p4, (SD_TAILS_NOVIA[0] - 0.25, p4[1])], 0.4)); HAND.append(("via", "+3V3", SD_TAILS_NOVIA[0] - 0.25, p4[1], 0.45, 0.25))
     put_facing(pl, "R6507", 81.9, 67.9, net_of(pl, "U1", "T15"), "W")          # 22 R in SD_CLK where it leaves the FPGA
     # test pads on the front over the socket: ground at the north, clear of the area where the socket allows no via, with
     # its via by hand; then DAT0, CLK and CMD in the order their tracks come from the tails

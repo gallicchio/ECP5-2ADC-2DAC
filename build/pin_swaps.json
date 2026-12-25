@@ -267,8 +267,8 @@
    },
    "south": {
     "balls": 22,
-    "length_after_mm": 793.3,
-    "length_before_mm": 793.3,
+    "length_after_mm": 793.7,
+    "length_before_mm": 793.7,
     "moved": 0,
     "signals": 19
    },

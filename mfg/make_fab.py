@@ -499,28 +499,6 @@ def jlc_form(m, boards, rows, rf_w):
     return out
 
 
-def calibration_total(rows, lines, ext, smt_pads, tht_joints, n_tht, options=False):
-    """The model's total for the orders it was calibrated on (5 PCBs, 2 assembled), whatever --boards says: a check that
-    the fees and the parts model still add up to JLCPCB's carts when prices move.  options=False: the cart of 2026-10-08
-    (OSP, no stack-up, 0.3 mm vias, $616.06); True: the cart of 2026-10-09 with every option the form sets ($727.90)."""
-    f = {k: v[0] for k, v in FEES.items()}
-    parts = 0.0
-    asm = assembled(rows)
-    cnt = collections.Counter(r["lcsc"] for r in asm)
-    for code, n in cnt.items():
-        p, ts = jlc_api.by_code(code)
-        if not p:
-            continue
-        bought = max(n * 2 + int(p.get("lossNumber") or 0), int(p.get("leastPatchNumber") or 0), 1)
-        parts += jlc_api.unit_price(p, bought) * bought
-    if options:
-        parts += sum(f[k] for k in ("enig_per_5", "stackup_per_5", "tg155_per_5", "min_via_per_5", "kelvin_per_5")) / PARTS_MARKUP
-    return (f["engineering"] + f["board_per_pcb"] * 5 + f["confirm_production"] + f["setup"] + f["stencil"] + parts * PARTS_MARKUP
-            + f["feeder_per_extended"] * ext + (f["smt_per_pad"] * smt_pads + f["smt_per_board"]) * 2 + (f["hand_solder_labour"] if n_tht else 0)
-            + f["tht_per_joint"] * tht_joints * 2 + f["assembly_fixture"] + f["xray_per_board"] * 2 + f["packaging"]
-            + f["special_components"] + f["depanel"])
-
-
 def gates():
     """What the shipped file must be before anything is written: zones filled, DRC clean, the bottom-side
     convention the CPL rule assumes (CLAUDE_PCB.md's verification gates 5 and 9)."""
@@ -719,10 +697,8 @@ def main(argv):
         notes.append("  %-6s %-62s $%8.2f" % (group, what, usd))
     notes.append("  %-6s %-62s $%8.2f  ($%.0f per assembled board)" % ("TOTAL", "before shipping and duty", est_total, est_total / boards))
     notes.append("  US duty, DDP, about %.0f%% of that: ~$%.0f more.  Shipping: $%.2f, %s." % (100 * DUTY, DUTY * est_total, SHIPPING[0], SHIPPING[1]))
-    notes.append("  (The order of 2026-10-08, 5 PCBs and 2 assembled with OSP, came to $616.06 in JLCPCB's cart; this model gives $%.2f for it.)" % calibration_total(rows, lines, ext, smt_pads, tht_joints, n_tht))
-    pcb5 = sum(FEES[k][0] for k in ("engineering", "confirm_production", "enig_per_5", "stackup_per_5", "tg155_per_5", "min_via_per_5", "kelvin_per_5")) + FEES["board_per_pcb"][0] * 5
-    notes.append("  (The cart of 2026-10-09, 5 PCBs and 2 assembled with every option above set, came to $727.90: PCB $159.17, PCBA $566.41,"
-                 " depanel $2.32; this model gives $%.2f for it, the PCB lines $%.2f.)" % (calibration_total(rows, lines, ext, smt_pads, tht_joints, n_tht, options=True), pcb5))
+    notes.append("  (Rev A's cart of 2026-10-09, 5 PCBs and 2 assembled with the same options, came to $727.90: PCB $159.17, PCBA $566.41,"
+                 " depanel $2.32.  This model gave $727.89 for it.  JLCPCB's fees since then have not been seen.)")
     if thin:
         notes.append("")
         notes.append("THIN STOCK (fewer than 10x what %d boards need): %s" % (boards, "; ".join("%s %s stock %d need %d" % t for t in thin)))

@@ -8,10 +8,8 @@ the part and pin the signal is at, the net, {shunt parts on that net}, and -> th
 
 ```
 J101(SMA).1  [net Net-(J101-Pad1)]
-  via R1101(49.9R) pin 1 -> pin 2
-    R1101(49.9R).2  [net Net-(JP101-B)]   {JP101 TERM to GND}
   via R1102(100R) pin 1 -> pin 2
-    R1102(100R).2  [net Net-(JP102-B)]   -> D101(BAV99).3
+    R1102(100R).2  [net Net-(D101-K1A2)]   -> D101(BAV99).3
       via JP102(SRC) pin 3 -> pin 2
         JP102(SRC).2  [net Net-(JP102-C)]
           via U101(OPA1612) pin 3 -> pin 1
@@ -98,16 +96,16 @@ J101(SMA).1  [net Net-(J101-Pad1)]
                         (already shown)
                       via R1103(9.1k) pin 2 -> pin 1
                         (already shown)
+  via R1101(49.9R) pin 1 -> pin 2
+    R1101(49.9R).2  [net Net-(JP101-B)]   {JP101 TERM to GND}
 ```
 
 ## ADC B input, SMA J102
 
 ```
 J102(SMA).1  [net Net-(J102-Pad1)]
-  via R1201(49.9R) pin 1 -> pin 2
-    R1201(49.9R).2  [net Net-(JP201-B)]   {JP201 TERM to GND}
   via R1202(100R) pin 1 -> pin 2
-    R1202(100R).2  [net Net-(JP202-B)]   -> D102(BAV99).3
+    R1202(100R).2  [net Net-(D102-K1A2)]   -> D102(BAV99).3
       via JP202(SRC) pin 3 -> pin 2
         JP202(SRC).2  [net Net-(JP202-C)]
           via U102(OPA1612) pin 3 -> pin 1
@@ -194,6 +192,8 @@ J102(SMA).1  [net Net-(J102-Pad1)]
                         (already shown)
                       via R1203(9.1k) pin 2 -> pin 1
                         (already shown)
+  via R1201(49.9R) pin 1 -> pin 2
+    R1201(49.9R).2  [net Net-(JP201-B)]   {JP201 TERM to GND}
 ```
 
 ## NOISE header J105 (R, pin 2)
@@ -387,11 +387,11 @@ J105(NOISE).2  [net Net-(J105-Pin_2)]
 ## photodiode D103 cathode
 
 ```
-D103(VBPW34S).1  [net Net-(D103-K)]   -> J106(PD EXT).2
+D103(PD70-01C/TR7).1  [net Net-(D103-K)]   -> J106(PD EXT).2
   via U105(OPA2810) pin 2 -> pin 1
     U105(OPA2810).1  [net Net-(JP1203-A)]
       via C1401(2.2pF) pin 2 -> pin 1
-        C1401(2.2pF).1  [net Net-(D103-K)]   -> D103(VBPW34S).1, J106(PD EXT).2
+        C1401(2.2pF).1  [net Net-(D103-K)]   -> D103(PD70-01C/TR7).1, J106(PD EXT).2
           via U105(OPA2810) pin 2 -> pin 1
             (already shown)
           via R1405(10k) pin 1 -> pin 2
@@ -484,7 +484,7 @@ D103(VBPW34S).1  [net Net-(D103-K)]   -> J106(PD EXT).2
               via R1406(49.9R) pin 1 -> pin 2
                 R1406(49.9R).2  [net Net-(J109-Pad1)]   -> J109(U.FL).1
       via R1405(10k) pin 2 -> pin 1
-        R1405(10k).1  [net Net-(D103-K)]   -> D103(VBPW34S).1, J106(PD EXT).2
+        R1405(10k).1  [net Net-(D103-K)]   -> D103(PD70-01C/TR7).1, J106(PD EXT).2
           via U105(OPA2810) pin 2 -> pin 1
             (already shown)
           via C1401(2.2pF) pin 1 -> pin 2
@@ -508,25 +508,17 @@ D103(VBPW34S).1  [net Net-(D103-K)]   -> J106(PD EXT).2
 ## photodiode D103 anode
 
 ```
-D103(VBPW34S).2  [net -4V2]   {C1102 100nF to GND; C1202 100nF to GND; C1403 100nF to GND; C2602 100nF to GND; C2702 100nF to GND; C8305 10uF to GND}   -> J602(RAILS).17, D101(BAV99).1, D102(BAV99).1, U101(OPA1612).4, U102(OPA1612).4, U105(OPA2810).4, U202(OPA2810).4, U203(OPA2810).4, J106(PD EXT).1
-  via FB8301(600R@100MHz) pin 2 -> pin 1
-    FB8301(600R@100MHz).1  [net Net-(U606-VOUT)]   {C8304 10uF to GND}   -> U606(LM27761DSGR).4
-      via R8301(1.2M) pin 1 -> pin 2
-        R8301(1.2M).2  [net Net-(U606-VFB)]   {R8302 499k to GND}   -> U606(LM27761DSGR).5
-  via R7711(10k) pin 2 -> pin 1
-    R7711(10k).1  [net Net-(D608-K)]   -> D608(red).1
-  via R8303(49.9R) pin 1 -> pin 2
-    R8303(49.9R).2  [net Net-(J603-Pad1)]   -> J603(U.FL).1
+D103(PD70-01C/TR7).2  [net Net-(D103-A)]   {R1407 1k to -4V2; C1404 100nF to GND}   -> J106(PD EXT).1
 ```
 
 ## PD EXT header J106 (K, pin 2)
 
 ```
-J106(PD EXT).2  [net Net-(D103-K)]   -> D103(VBPW34S).1
+J106(PD EXT).2  [net Net-(D103-K)]   -> D103(PD70-01C/TR7).1
   via U105(OPA2810) pin 2 -> pin 1
     U105(OPA2810).1  [net Net-(JP1203-A)]
       via C1401(2.2pF) pin 2 -> pin 1
-        C1401(2.2pF).1  [net Net-(D103-K)]   -> D103(VBPW34S).1, J106(PD EXT).2
+        C1401(2.2pF).1  [net Net-(D103-K)]   -> D103(PD70-01C/TR7).1, J106(PD EXT).2
           via U105(OPA2810) pin 2 -> pin 1
             (already shown)
           via R1405(10k) pin 1 -> pin 2
@@ -619,7 +611,7 @@ J106(PD EXT).2  [net Net-(D103-K)]   -> D103(VBPW34S).1
               via R1406(49.9R) pin 1 -> pin 2
                 R1406(49.9R).2  [net Net-(J109-Pad1)]   -> J109(U.FL).1
       via R1405(10k) pin 2 -> pin 1
-        R1405(10k).1  [net Net-(D103-K)]   -> D103(VBPW34S).1, J106(PD EXT).2
+        R1405(10k).1  [net Net-(D103-K)]   -> D103(PD70-01C/TR7).1, J106(PD EXT).2
           via U105(OPA2810) pin 2 -> pin 1
             (already shown)
           via C1401(2.2pF) pin 1 -> pin 2
@@ -744,6 +736,12 @@ J301(SMA).1  [net Net-(C5421-Pad1)]
     C5421(10nF).2  [net Net-(C5421-Pad2)]
       via R5427(1k) pin 1 -> pin 2
         R5427(1k).2  [net Net-(U302A-+)]   -> U302(TLV3501AIDBVR).3
+          via C5425(22pF) pin 1 -> pin 2
+            C5425(22pF).2  [net Net-(C5425-Pad2)]
+              via R5428(200k) pin 1 -> pin 2
+                R5428(200k).2  [net Net-(R5423-Pad1)]   -> U302(TLV3501AIDBVR).5
+                  via R5423(33R) pin 1 -> pin 2
+                    R5423(33R).2  [net /FPGA, memory, clocks, configuration/CLK_EXT]   -> U1(LFE5U-25F-7BG256I).K2
           via R5426(10k) pin 1 -> pin 2
             R5426(10k).2  [net Net-(U302A--)]   {R5424 10k to +3V3_ADC; C5424 100nF to GND; R5425 10k to GND}   -> U302(TLV3501AIDBVR).1
   via R5421(49.9R) pin 1 -> pin 2
@@ -755,7 +753,7 @@ J301(SMA).1  [net Net-(C5421-Pad1)]
 ```
 X301(FT5HNBPK25.0-T1).3  [net Net-(X301-OUT)]
   via R5401(33R) pin 1 -> pin 2
-    R5401(33R).2  [net Net-(U1C-C7_PCLK)]   -> U1(LFE5U-25F-6BG256C).C7
+    R5401(33R).2  [net Net-(U1C-C7_PCLK)]   -> U1(LFE5U-25F-7BG256I).C7
 ```
 
 ## Si5351 U301 CLK0
@@ -763,7 +761,7 @@ X301(FT5HNBPK25.0-T1).3  [net Net-(X301-OUT)]
 ```
 U301(Si5351A-B-GTR).10  [net Net-(U301-CLK0)]
   via R5411(33R) pin 1 -> pin 2
-    R5411(33R).2  [net Net-(U1C-D7_PCLK)]   -> U1(LFE5U-25F-6BG256C).D7
+    R5411(33R).2  [net Net-(U1C-D7_PCLK)]   -> U1(LFE5U-25F-7BG256I).D7
 ```
 
 ## Si5351 U301 CLK1
@@ -771,7 +769,7 @@ U301(Si5351A-B-GTR).10  [net Net-(U301-CLK0)]
 ```
 U301(Si5351A-B-GTR).9  [net Net-(U301-CLK1)]
   via R5412(33R) pin 1 -> pin 2
-    R5412(33R).2  [net Net-(U1C-E7_PCLK)]   -> U1(LFE5U-25F-6BG256C).E7
+    R5412(33R).2  [net Net-(U1C-E7_PCLK)]   -> U1(LFE5U-25F-7BG256I).E7
 ```
 
 ## Si5351 U301 CLK2
@@ -779,7 +777,7 @@ U301(Si5351A-B-GTR).9  [net Net-(U301-CLK1)]
 ```
 U301(Si5351A-B-GTR).6  [net Net-(U301-CLK2)]
   via R5413(33R) pin 1 -> pin 2
-    R5413(33R).2  [net /FPGA, memory, clocks, configuration/CLK_SI2]   -> U1(LFE5U-25F-6BG256C).K1
+    R5413(33R).2  [net /FPGA, memory, clocks, configuration/CLK_SI2]   -> U1(LFE5U-25F-7BG256I).K1
 ```
 
 ## CLK OUT SMA J302 (traced backwards)
@@ -787,7 +785,7 @@ U301(Si5351A-B-GTR).6  [net Net-(U301-CLK2)]
 ```
 J302(SMA).1  [net Net-(J302-Pad1)]
   via R5431(49.9R) pin 2 -> pin 1
-    R5431(49.9R).1  [net Net-(R5431-Pad1)]   -> U304(SN74LVC1G17DBVR).4
+    R5431(49.9R).1  [net Net-(R5431-Pad1)]   -> U304(SN74LVC1G17QDBVRQ1).4
 ```
 
 ## ADC clock A (from the FPGA)
@@ -795,7 +793,7 @@ J302(SMA).1  [net Net-(J302-Pad1)]
 ```
 U103(AD9238).63  [net Net-(U103A-CLK_A)]
   via R1301(33R) pin 2 -> pin 1
-    R1301(33R).1  [net /ADC/ADC_A_CLK]   -> U1(LFE5U-25F-6BG256C).E4
+    R1301(33R).1  [net /ADC/ADC_A_CLK]   -> U1(LFE5U-25F-7BG256I).E4
 ```
 
 ## ADC clock B (from the FPGA)
@@ -803,7 +801,7 @@ U103(AD9238).63  [net Net-(U103A-CLK_A)]
 ```
 U103(AD9238).18  [net Net-(U103B-CLK_B)]
   via R1302(33R) pin 2 -> pin 1
-    R1302(33R).1  [net /ADC/ADC_B_CLK]   -> U1(LFE5U-25F-6BG256C).R2
+    R1302(33R).1  [net /ADC/ADC_B_CLK]   -> U1(LFE5U-25F-7BG256I).R2
 ```
 
 ## DAC CLK1 (from the FPGA)
@@ -811,7 +809,7 @@ U103(AD9238).18  [net Net-(U103B-CLK_B)]
 ```
 U201(AD9767).18  [net Net-(U201A-CLK1{slash}IQCLK)]
   via R2102(33R) pin 2 -> pin 1
-    R2102(33R).1  [net /DAC/DAC_CLK1]   -> U1(LFE5U-25F-6BG256C).N6
+    R2102(33R).1  [net /DAC/DAC_CLK1]   -> U1(LFE5U-25F-7BG256I).N6
 ```
 
 ## DAC CLK2 (from the FPGA)
@@ -819,5 +817,5 @@ U201(AD9767).18  [net Net-(U201A-CLK1{slash}IQCLK)]
 ```
 U201(AD9767).19  [net Net-(U201B-CLK2{slash}IQRESET)]
   via R2202(33R) pin 2 -> pin 1
-    R2202(33R).1  [net /DAC/DAC_CLK2]   -> U1(LFE5U-25F-6BG256C).M9
+    R2202(33R).1  [net /DAC/DAC_CLK2]   -> U1(LFE5U-25F-7BG256I).M9
 ```

@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/tmp/claude-1000/s/725733160236/scratchpad/revB2/ECP5-2ADC-2DAC.kicad_sch")
-		(date "2026-12-25T13:19:44")
+		(source "ECP5-2ADC-2DAC.kicad_sch")
+		(date "2026-12-25T13:21:11")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
