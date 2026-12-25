@@ -7126,7 +7126,7 @@ the RTL.  Prompt 216's paper review read the RTL too, and called this gateware r
 
 **Changed:** `top.v`, a guard in `build.sh`, `bringup.bit` (20261224, in the FPGA and in board A's flash), `ecp5bu.resync()` (late replies just
 after plugging in), `sdprobe.py` and `sdvisit.py` (pull-ups; SPI mode only on a card fresh from its power).  Simulated: 20 worlds, 9 visits,
-24 checks against the opencores card, 0 failed.  On the board: 28 pass, 3 cables missing; 57 blocks at random, 0 bad.
+24 checks against the opencores card, 0 failed.  (The probe's synthesised netlist, 20 worlds: 0 failed, ended 22:07.)  On the board: 28 pass, 3 cables missing; 57 blocks at random, 0 bad.
 
 **Not tried:** writing to a card on the board; the new design's SPI check on a card fresh from its power (the old one's was, and was deaf).
 
@@ -7146,3 +7146,5 @@ but the sibling boards keep none on disk, so theirs is for them to check.  Two a
   Not done: `sd_host.v` writes one block at a time, and the card is in SPI mode until its power goes.  bell's hub keeps the 5 V on when
   its port is switched off (`lab-instrument-control/st/st.md`), so that takes a hand on the cable.  Told it what is known: at 50 MHz the two points
   there are (0 and 10 ns) are clean, the window's edges unknown; LiteSDCard never tried here; nothing written to a real card yet.
+* **Afterwards** bell-big-plans found a home-folder path in `sdprobe.py`; 16 Python files, `build.sh` and the `Makefile` had one and now start from `~`
+  (bd5106d).  It also withdrew the urgency of the write test.  Nothing is written to a card without Jason's word.
