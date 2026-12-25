@@ -7129,3 +7129,20 @@ after plugging in), `sdprobe.py` and `sdvisit.py` (pull-ups; SPI mode only on a 
 24 checks against the opencores card, 0 failed.  On the board: 28 pass, 3 cables missing; 57 blocks at random, 0 bad.
 
 **Not tried:** writing to a card on the board; the new design's SPI check on a card fresh from its power (the old one's was, and was deaf).
+
+## Prompt 225 2026-12-24 20:58 (mid-turn)
+
+If you figure this all out, tell all of the other agents, since some are working in derivatives of this design.
+
+## Response 225 2026-12-24 20:58 - 21:05 Claude Opus 5.6
+
+Told all 21 listed sessions (11 on bell, 10 in the cloud; the cloud ones confirm nothing).  No other synthesised netlist on bell has the fault,
+but the sibling boards keep none on disk, so theirs is for them to check.  Two answered:
+
+* **bell-ECP5-white-rabbit** does not have it, and found a related one of its own: a `TRELLIS_IO` on no port, which nextpnr put on a free ball and
+  drove low (`--lpf-allow-unconstrained`, which our `build.sh` passes too).  Its check, no pad cell outside the board's balls in the placed JSON,
+  is not in our `build.sh` yet.  It also notes that our guard sees only pins declared `inout`; LiteX declares them `input`.
+* **bell-big-plans** (DroneChirp-ECP5: a recorder on a microSD, 6.25 MB/s, and whether its eMMC can go) asked for a long write test at 50 MHz.
+  Not done: `sd_host.v` writes one block at a time, and the card is in SPI mode until its power goes.  bell's hub keeps the 5 V on when
+  its port is switched off (`lab-instrument-control/st/st.md`), so that takes a hand on the cable.  Told it what is known: at 50 MHz the two points
+  there are (0 and 10 ns) are clean, the window's edges unknown; LiteSDCard never tried here; nothing written to a real card yet.

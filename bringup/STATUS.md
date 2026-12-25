@@ -71,7 +71,8 @@ JP102 and JP202 on SMA, JP1203 on PD, the four GAIN shunts in (JP103, JP104, JP2
 
 ## The next thing Jason does
 
-**Nothing for the microSD card on board A.**  When there is an hour with the hot air: **board B's FB6241 rework**
+**The microSD card on board A: nothing is needed.**  Only if the write test for DroneChirp-ECP5 is wanted (Response 225): unplug J501 USB PROG,
+count ten, plug it in again, card left in; the card is then out of SPI mode.  When there is an hour with the hot air: **board B's FB6241 rework**
 (`figs/rework_ftdi.png` job 1; REVB 12) with its two ohm checks, its first power from the current-limited supply (BRINGUP.md, visit
 1A), then `python3 bringup/sdvisit.py --skip-reader --boards B` for its socket.  The PYNQ card is good; do not overwrite it.
 
