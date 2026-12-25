@@ -239,6 +239,42 @@ def tap_question():
     out.save(path, quality=88); print(path, out.size)
 
 
+def ref_wires():
+    # REVB 27: board A's repair, on the photo of its back (the same scale and origin as microsd_tails, in the board file's own millimetres)
+    K, X0, Y0, PX0, PY0, z = 20.0, 130.5, 103.5, 1570.0, 2035.0, 4.2
+    px = lambda x, y: (PX0 - (x + 25 - X0) * K, PY0 + (y + 25 - Y0) * K)
+    (cx0, cy0), (cx1, cy1) = px(50.4, 48.4), px(38.4, 60.4)
+    im = Image.open(os.path.join(PROJECT, 'photos', '20261116_084538.jpg')).convert('RGB').crop((int(cx0), int(cy0), int(cx1), int(cy1)))
+    im = im.resize((int(im.width * z), int(im.height * z)), Image.LANCZOS)
+    ml, mt = 440, 110
+    out = Image.new('RGB', (im.width + ml + 440, im.height + mt + 130), (255, 255, 255)); out.paste(im, (ml, mt)); d = ImageDraw.Draw(out)
+    d.text((20, 14), 'REVB 27: two short wires on the BACK of board A', fill=(0, 0, 0), font=font(34, True))
+    d.text((20, 60), 'J501 USB PROG unplugged.  Back side up, SMAs to the right.  Behind the ADC chip', fill=(60, 60, 60), font=font(22))
+    at = lambda x, y: (ml + (px(x, y)[0] - int(cx0)) * z, mt + (px(x, y)[1] - int(cy0)) * z)
+    f = font(21, True)
+    for a, b, bulge, col, side, text in (((44.12, 51.62), (44.12, 54.66), 175, RED, 'L', 'Wire 1: the TOP end of C1311\nto the TOP end of C1321\n(REFT_A to REFT_B)'),
+                                         ((44.12, 53.70), (44.12, 56.70), -165, BLUE, 'R', 'Wire 2: the BOTTOM end of C1311\nto the BOTTOM end of C1321\n(REFB_A to REFB_B)')):
+        (ax, ay), (bx, by) = at(*a), at(*b); s = -1 if side == 'L' else 1
+        pts = [(ax + s * abs(bulge) * math.sin(math.pi * t / 30), ay + (by - ay) * t / 30) for t in range(31)]
+        for w, c in ((15, (255, 255, 255)), (9, col)):
+            d.line(pts, fill=c, width=w, joint='curve')
+            for x, y in ((ax, ay), (bx, by)):
+                r = 15 if w == 15 else 11
+                d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+        mx, my = pts[15]; lines = text.split('\n'); ww = max(d.textlength(q, font=f) for q in lines) + 24; h = 28 * len(lines) + 16
+        lx = 20 if side == 'L' else out.width - ww - 14; ly = my - h / 2
+        d.line((lx + ww if side == 'L' else lx, my, mx, my), fill=(255, 255, 255), width=9); d.line((lx + ww if side == 'L' else lx, my, mx, my), fill=col, width=4)
+        d.rectangle((lx, ly, lx + ww, ly + h), outline=col, width=4, fill=(255, 255, 255))
+        for i, q in enumerate(lines):
+            d.text((lx + 12, ly + 8 + 28 * i), q, fill=col, font=f)
+    note = ('C1311 and C1321 are the two LARGER tan capacitors, one above the other, 3 mm apart.  Fine insulated wire, bare only at the ends.\n'
+            'Neither wire may touch the other end of either capacitor.  Check before power, in ohms: wire 1 to wire 2 is not a short.')
+    d.rectangle((20, out.height - 96, out.width - 20, out.height - 12), fill=(255, 255, 235))
+    for i, q in enumerate(note.split('\n')):
+        d.text((30, out.height - 88 + 34 * i), q, fill=(0, 0, 0), font=font(21))
+    path = os.path.join(HERE, 'figs', 'revb27_ref_wires.jpg'); out.save(path, quality=88); print(path, out.size)
+
+
 def microsd_tails():
     """CONFIGS 3: J504's nine soldered tails and the five pull-ups beside them, named on the photo of board A's back
     (photos/20261116_084538.jpg; the back seen as it lies, SMAs to the right, so board x runs right to left).  The
@@ -397,6 +433,7 @@ def main():
     driver_probe()
     jumper_probe()
     tap_question()
+    ref_wires()
     microsd_tails()
 
 

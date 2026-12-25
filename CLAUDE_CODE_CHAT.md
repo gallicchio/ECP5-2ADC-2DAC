@@ -7278,3 +7278,16 @@ The left jumper was on EXT, not LED. I have now put a jumper on the right (step 
 **No: EXT was right, before and now, and there is nothing to probe again.**  DAC 1 still asked for 20 mA, so 0.815 V (2.975 V before) means the current
 goes out through the transistor, JP2009 and J210: the LED driver works.  November's dark LED is not explained.  Next: the jumper off J210 and the TAP B
 cable to CH4, one unplugging for both.
+
+## Prompt 235 2026-12-25 15:21
+
+I've connected the U.FL pigtail to Ch4 of the scope, which should now be booted.
+
+> (mid-turn) DAC 1 OUT's left jumper is unplugged. Board should be starting. Scope is still on and Ch4 plugged into the U.FL pigtail, which I haven't moved.
+
+## Response 235 2026-12-25 15:21 - 15:29 Claude Opus 5.6
+
+**The scope is innocent, and so was Jason's cable: the ADC was never damaged.  It is a design fault, and rev B had it too.**  The AD9238's SHARED_REF pin is high,
+which needs the two channels' references joined outside the chip; they are not.  So each channel's gain moves with the other's level.  This session's
+"straight" runs today, and the first in November, stepped both DACs together, which hides it: "it recovered" was wrong.  Rev B: the pin to ground, a new
+check, a new build started 15:29.  Board A: two wires asked for, which would prove it.

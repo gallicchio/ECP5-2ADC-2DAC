@@ -1067,14 +1067,15 @@ def test_dc_transfer(b):
     bd = b.bd
     rows = skipped_channels(b, "dc_transfer")
     b.analog_setup()
+    # Each channel alone, the other DAC at mid-scale.  Until 2026-12-25 both DACs stepped together, which hid REVB 27: with
+    # rev A's reference wiring a channel's gain moves with the OTHER channel's level, and equal levels cancel it.
     means = {ch: [] for _, ch in b.found.paths}
-    for code in DC_CODES:
-        for port, _ in b.found.paths:
+    for port in (1, 2):
+        bd.dac(port, "dc", code=8192)
+    for port, ch in b.found.paths:
+        for code in DC_CODES:
             bd.dac(port, "dc", code=code)
-        w = b.adc_window()
-        for _, ch in b.found.paths:
-            means[ch].append(w[ch]["mean"])
-    for port, _ in b.found.paths:
+            means[ch].append(b.adc_window()[ch]["mean"])
         bd.dac(port, "dc", code=8192)
     ideal_from_mid = [(code - 8192) / 4.0 for code in DC_CODES]       # the ideal ADC code is 2048 + (DAC code - 8192) / 4
     for port, ch in b.found.paths:
@@ -1093,7 +1094,7 @@ def test_dc_transfer(b):
         rows.append(row("dc_transfer", name + ": offset", "%+.1f ADC codes" % offset, "within 100 codes of mid-scale (BRINGUP.md 6.1)", "pass" if abs(offset) <= 100 else "FAIL",
                         "" if abs(offset) <= 100 else "an offset of %.0f mV at the ADC: an op amp's rails (+5VA, -4V2 at the chip) or a clamp diode conducting" % (offset / 2.048)))
         rows.append(row("dc_transfer", name + ": worst deviation from a line", "%.2f codes" % worst, "under 8", "pass" if worst < 8 else "FAIL",
-                        "" if worst < 8 else "the path bends: something clips or a clamp (BAV99) starts to conduct inside +-0.75 V; the log's dc_transfer entry has the seven means"))
+                        "" if worst < 8 else "rev A without REVB 27's two wires reads about 12 here (the ADC's reference mode).  Otherwise the path bends: something clips or a clamp (BAV99) starts to conduct inside +-0.75 V; the log's dc_transfer entry has the seven means"))
     return rows
 
 

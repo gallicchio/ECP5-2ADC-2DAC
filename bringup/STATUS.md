@@ -4,12 +4,12 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-25 15:20, by Claude (Prompt 234).  The project lives in its own repository,
+Updated: **2026-12-25 15:29, by Claude (Prompt 235).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Where we are (2026-12-25 15:20): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.  Board A on bell passes with
-both analog channels and Ethernet cabled, and its ADC reads straight again (REVB 27).  The LED driver works, out to J210.**  Jason approved
-rev B's five part swaps and what it leaves out (REVB 1-6, 21-24): its scope is settled.
+**Where we are (2026-12-25 15:29): DO NOT ORDER REV B YET.  A design fault in the ADC's reference wiring (REVB 27) is mended in the design, and the board
+is being built again (branch `revB-ref`); `mfg/release/` still holds the faulty version.**  Board A on bell passes with both analog channels and Ethernet
+cabled, but for that fault.  The LED driver works.  Rev B's part swaps and scope are settled (Jason).
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
 rev B changes: `REVB.md`'s first lines and `docs/DESIGN.md`, "Rev B".  What Jason does to order it: "Ordering rev B", next.  On the
 bench: "Now", first row.
@@ -18,9 +18,8 @@ bench: "Now", first row.
 
 **The LED driver works (2026-12-25 15:20, REVB 34):** 20.0 mA out through JP2009 and J210, measured on board A with a jumper in place of the LED.
 
-**One test first, two minutes (REVB 27):** J501 USB PROG unplugged; the jumper off J210 LED EXT; the SMA end of the thin tan cable on J108 TAP B to the scope's CH4, as in November; plug in;
-the session runs `bench.py v1b --only dc_transfer`.  Straight (under 8 codes): the taps are fine.  Bent (about 12): a scope on a tap upsets both ADC
-channels, and rev B has the same taps: find out why before ordering.
+**Wait for the new release (REVB 27).**  Best proof before ordering: the two wires on board A's back (`figs/revb27_ref_wires.jpg`), then
+`bench.py v1b --only dc_transfer`: under 8 codes on both channels if the fault is understood (about 12 now).
 
 1. **Upload** `mfg/release/ECP5-2ADC-2DAC_gerbers.zip`, then for the assembly `ECP5-2ADC-2DAC_bom.csv` and `ECP5-2ADC-2DAC_cpl_jlcpcb_upload.csv` (not the
    `_kicad_native` one).
@@ -51,7 +50,7 @@ Earlier on 2026-11-17: gigabit works both ways; CONFIGS 1a-1e done; REVB 22's 3 
 DAC 1 driving a load; REVB 24's steps are inside ADC B's chain after its preamp.  **Board A's ADC stage was hurt at
 about 14:35** (a U.FL pigtail fitted to J108 TAP B on the powered board): both ADC channels compress held levels at
 the ends of their range (1.5-3 % at +-0.75 of full scale; DNL, noise and distortion unchanged; U103 the AD9238 most
-likely: REVB 27).  **Gone on 2026-12-25 15:03, nothing done to mend it.**  Rule: the board powered off for any U.FL work.  The chain's ENOB and IMD and the clocks'
+likely: REVB 27).  **It was never damage: REVB 27 is a wiring fault of the design (2026-12-25).**  Rule: the board powered off for any U.FL work.  The chain's ENOB and IMD and the clocks'
 three-cornered hat are in the log (15:17-15:24).
 
 ## Now
