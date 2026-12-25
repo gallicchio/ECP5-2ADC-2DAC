@@ -7148,3 +7148,20 @@ but the sibling boards keep none on disk, so theirs is for them to check.  Two a
   there are (0 and 10 ns) are clean, the window's edges unknown; LiteSDCard never tried here; nothing written to a real card yet.
 * **Afterwards** bell-big-plans found a home-folder path in `sdprobe.py`; 16 Python files, `build.sh` and the `Makefile` had one and now start from `~`
   (bd5106d).  It also withdrew the urgency of the write test.  Nothing is written to a card without Jason's word.
+
+## Prompt 226 2026-12-24 23:18
+
+Add everything you know that we need to consign in ~/pcbs/CONSIGNMENT.md with a reference to your project and a way for an agent to verify that this part is, in fact, still needed in your project if ~/pcbs/CONSIGNMENT.md gets stale.
+
+## Response 226 2026-12-24 23:18 - 23:24 Claude Opus 5.6
+
+Section added at the end of `~/pcbs/CONSIGNMENT.md` (other sessions had started the file at 23:20).  The check is new: `tools/consign_check.py`
+reads `build/lcsc.json` and asks JLCPCB for all 95 codes, about 15 s, writing nothing.
+
+* **Free stock is the smaller of `stockCount` and `canPresaleNumber`** (learnt from the other sections).  The USB-C jack shows 3,032 on the shelf and
+  -733 free; our `make_fab.py` reads the shelf only and would pass it.  Not changed.
+* **To consign, if the board is ordered again: D103, VBPW34S (C145262), 2 needed, 4 sent.**  No order is open.  Everlight's PD70-01C/TR7
+  (C131196) may do instead; its datasheet could not be fetched, so its pads and polarity are not checked.
+* **Short, with a stand-in on the same pads:** U1 (LFE5U-25F-7BG256I, C1550762, 703 free, $24.01 against $15.24), J501 and J502
+  (USB4105-GF-A-060, C3025063, 1,120 free: 0.60 mm stakes by GCT's drawing), U304 (SN74LVC1G17DBVT, C2862344, 78 free).  Jason's choice; nothing
+  in `gen/parts.py` changed.

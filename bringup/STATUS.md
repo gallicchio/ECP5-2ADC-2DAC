@@ -79,8 +79,10 @@ count ten, plug it in again, card left in; the card is then out of SPI mode.  Wh
 **Before any new order at JLCPCB** (rev A again or rev B): make the release anew, do not upload `mfg/release/` as it lies.
 It is rev A's as ordered on 2026-10-09: its notes have three faults against JLCPCB's form of 2026-12-24, and its D201 line
 lands about 1 mm off JLCPCB's new drawing.  `mfg/make_fab.py` now stops on such notes (Prompt 219).  Notes in the form's
-order are in `mfg/draft/FABRICATION_NOTES.txt` (`make_fab.py --draft WHY`; a draft, not an order).  **JLCPCB had none of the FPGA
-on 2026-12-24 16:07** (C1521614, LFE5U-25F-6BG256C: 0; it was 81 on 2026-10-01) and 6 of C7836 (SN74LVC1G17DBVR): look first.
+order are in `mfg/draft/FABRICATION_NOTES.txt` (`make_fab.py --draft WHY`; a draft, not an order).  **Run `python3 tools/consign_check.py`
+first**: on 2026-12-24 23:23 JLCPCB could not supply four parts.  The FPGA (C1521614), the USB-C jacks (C5184243) and U304 (C7836) have
+stand-ins in stock on the same pads, Jason's choice, not made; the photodiode D103 (VBPW34S, C145262) has none checked and would have to be
+sent in (`~/pcbs/CONSIGNMENT.md`).  `mfg/make_fab.py` reads only the shelf count, not what is promised to others, so it does not see the jacks.
 
 **When there is time, the REVB 34 probe** (nothing to move first): the Fluke's black lead stays on J602 RAILS GND, the
 red one on a probe tip, at the five points of `figs/revb34_driver_probe.png`, the five readings typed into the chat.
