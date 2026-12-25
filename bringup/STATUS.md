@@ -4,10 +4,26 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-24 20:56, by Claude (Prompts 224 and 225).  The project lives in its own repository,
+Updated: **@@STAMP@@, by Claude (Prompt 228).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Where we are (2026-12-24, 20:56): the microSD socket works on board A; the silent card of November was our own gateware.**
+**Where we are (@@STAMP@@): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.**
+The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
+rev B changes: `REVB.md`'s first lines and `docs/DESIGN.md`, "Rev B".  What Jason does to order it: "Ordering rev B", next.  Nothing on the
+bench moved: board A is as the next paragraph says.
+
+## Ordering rev B
+
+1. **Upload** `mfg/release/ECP5-2ADC-2DAC_gerbers.zip`, then for the assembly `ECP5-2ADC-2DAC_bom.csv` and `ECP5-2ADC-2DAC_cpl_jlcpcb_upload.csv` (not the
+   `_kicad_native` one).
+2. **Set the form** from `mfg/release/FABRICATION_NOTES.txt`: its lines are in the form's own order, and `>>` marks each one that is not JLCPCB's default.
+3. **Read the placement preview** against `mfg/release/PLACEMENT_CHECKS.txt`, both sides.  First D103 (the photodiode) and D201 (the red LED): both are
+   new parts whose rotation is predicted from JLCPCB's drawings and has not been seen in a preview.  Then the six edge SMAs (REVB 35).
+4. **Before paying, if days have passed:** `python3 tools/consign_check.py`.  On 2026-12-25 nothing had to be sent in; X301, the 25 MHz TCXO, had 19 left.
+
+## The bench
+
+**Board A (2026-12-24, 20:56): the microSD socket works; the silent card of November was our own gateware.**
 The bring-up design's synthesis had tied DAT0-DAT2 to 0, so it held down the line the card answers on.  Two cards read
 right on four lines at 25 and 50 MHz with the probe design; the bring-up design is mended, rebuilt (20261224), passes its own card check
 and is in board A's flash (BRINGUP_LOG, 2026-12-24 20:34-20:55).  Board A is on bell by J501 USB PROG with the new 128 GB card in J504
@@ -71,18 +87,12 @@ JP102 and JP202 on SMA, JP1203 on PD, the four GAIN shunts in (JP103, JP104, JP2
 
 ## The next thing Jason does
 
+**To order rev B: "Ordering rev B" at the top.**
+
 **The microSD card on board A: nothing is needed.**  Only if the write test for DroneChirp-ECP5 is wanted (Response 225): unplug J501 USB PROG,
 count ten, plug it in again, card left in; the card is then out of SPI mode.  When there is an hour with the hot air: **board B's FB6241 rework**
 (`figs/rework_ftdi.png` job 1; REVB 12) with its two ohm checks, its first power from the current-limited supply (BRINGUP.md, visit
 1A), then `python3 bringup/sdvisit.py --skip-reader --boards B` for its socket.  The PYNQ card is good; do not overwrite it.
-
-**Before any new order at JLCPCB** (rev A again or rev B): make the release anew, do not upload `mfg/release/` as it lies.
-It is rev A's as ordered on 2026-10-09: its notes have three faults against JLCPCB's form of 2026-12-24, and its D201 line
-lands about 1 mm off JLCPCB's new drawing.  `mfg/make_fab.py` now stops on such notes (Prompt 219).  Notes in the form's
-order are in `mfg/draft/FABRICATION_NOTES.txt` (`make_fab.py --draft WHY`; a draft, not an order).  **Run `python3 tools/consign_check.py`
-first**: on 2026-12-24 23:23 JLCPCB could not supply four parts.  The FPGA (C1521614), the USB-C jacks (C5184243) and U304 (C7836) have
-stand-ins in stock on the same pads, Jason's choice, not made; the photodiode D103 (VBPW34S, C145262) has none checked and would have to be
-sent in (`~/pcbs/CONSIGNMENT.md`).  `mfg/make_fab.py` reads only the shelf count, not what is promised to others, so it does not see the jacks.
 
 **When there is time, the REVB 34 probe** (nothing to move first): the Fluke's black lead stays on J602 RAILS GND, the
 red one on a probe tip, at the five points of `figs/revb34_driver_probe.png`, the five readings typed into the chat.

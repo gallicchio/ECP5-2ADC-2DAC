@@ -3,7 +3,7 @@
 
     python3 bringup/make_figs.py
 
-Each is the board's own 3D render (docs/images/render-top.png, which every build regenerates) as it lies on the
+Each is the board's own 3D render (revA/render-top.png: the boards on the bench are rev A) as it lies on the
 bench, SMAs to the left, with a ring round each place a cable or a probe goes and a label saying what goes there.
 Positions come from build/placement.json (board millimetres), so a moved part moves its ring; the render shows the
 whole board with nothing else opaque in it, so millimetres map straight to pixels (the mapping is checked below against
@@ -33,7 +33,7 @@ def font(size, bold=False):
 
 class Fig:
     def __init__(self, title, subtitle=''):
-        src = Image.open(os.path.join(PROJECT, 'docs', 'images', 'render-top.png')).convert('RGBA')
+        src = Image.open(os.path.join(PROJECT, 'revA', 'render-top.png')).convert('RGBA')
         # the board is the dark green rectangle: its bounding box in the render, found from the pixels
         px = src.load(); w, h = src.size
         xs = [x for x in range(w) if sum(1 for y in range(0, h, 4) if _is_board(px[x, y])) > h // 16]
@@ -129,7 +129,7 @@ def zoom(name, title, subtitle, x0, y0, x1, y1, points, note='', z=5.0):
     """A close-up of the render, board millimetres (x0, y0)-(x1, y1) enlarged z times, with numbered points.  `points`:
     (n, (x, y) in board mm, label, colour, side 'L' or 'R').  Pad positions come from the board file (its origin is
     placement.json's plus 25 mm in x and y)."""
-    src = Image.open(os.path.join(PROJECT, 'docs', 'images', 'render-top.png')).convert('RGBA')
+    src = Image.open(os.path.join(PROJECT, 'revA', 'render-top.png')).convert('RGBA')
     px = src.load(); w, h = src.size
     xs = [x for x in range(w) if sum(1 for y in range(0, h, 4) if _is_board(px[x, y])) > h // 16]
     bx0 = min(xs); k0 = (max(xs) - bx0) / BOARD_W

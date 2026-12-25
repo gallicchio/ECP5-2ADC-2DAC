@@ -155,9 +155,10 @@ def selftest(board):
     def cc(p, v, t):
         p[("J501", "B5")] = p[("J501", "B5")][:2] + (p[("J501", "A5")][2],)
     n = 0
+    before = set(check(board)[0])                                      # a fault counts as caught only by a failure the untouched board does not have
     for name, fn in (("Pmod A end for end (rev A's fault)", flip("J303")), ("Pmod B end for end", flip("J304")),
                      ("RAILS rows exchanged (rev A's fault)", rows), ("J601 the other way round", j601), ("CC2 tied to CC1", cc)):
-        bad = plant(fn)
+        bad = [b for b in plant(fn) if b not in before]
         print("%-40s %s" % (name, "caught: " + bad[0] if bad else "NOT CAUGHT")); n += not bad
     return n
 
@@ -166,7 +167,8 @@ def main(argv):
     path = next((a for a in argv[1:] if not a.startswith("-")), BOARD)
     board = read(path)
     if "--selftest" in argv:
-        n = selftest(board); print("RESULT: %s" % ("FAIL" if n else "every planted fault caught")); return 1 if n else 0
+        n = selftest(board); own = len(check(board)[0])
+        print("RESULT: %s%s" % ("FAIL" if n else "every planted fault caught", "; the untouched board itself fails %d" % own if own else "")); return 1 if n else 0
     bad, said = check(board)
     for b in bad:
         print("FAIL", b)

@@ -10,15 +10,16 @@
 - **Results:** every measurement so far is in [`bringup/BRINGUP_LOG.md`](bringup/BRINGUP_LOG.md).
 
 > [!WARNING]
-> ## Rev A mostly works, but only after soldering work. Wait for rev B.
-> **Do not order this board yet.** Rev A's programming port is dead until two things are changed with a
-> soldering iron and a cut cable, and it has other faults listed below. Rev B will fix them.
+> ## The files here are rev B. It is drawn and checked, but nobody has built one yet.
+> The photographs and measurements on this page are of **rev A**, which mostly works, but only after soldering:
+> its programming port is dead until two things are changed. Rev B fixes that and the other faults listed below.
+> Rev A's files are in [`revA/`](revA/README.md): do not order from them.
 
 <a href="photos/20261116_084449.jpg"><img src="docs/images/photos/front.jpg" alt="The front of the rev A board: six SMA jacks on the left, the ECP5 and the converters in the middle, Ethernet, USB-C, HDMI and Pmods on the right"></a>
 
 <p><a href="photos/20261116_084512.jpg"><img src="docs/images/photos/detail_analog.jpg" alt="Close-up of the analog edge: SMA jacks and the ADC and DAC front ends" width="32%"></a> <a href="photos/20261116_084517.jpg"><img src="docs/images/photos/detail_fpga.jpg" alt="Close-up of the centre: the ECP5, the SDRAM and the two converters" width="32%"></a> <a href="photos/20261116_084523.jpg"><img src="docs/images/photos/detail_digital.jpg" alt="Close-up of the digital end: Ethernet, USB-C, mini-HDMI and the Pmods" width="32%"></a></p>
 
-Rev A as delivered. The back is [here](photos/20261116_084538.jpg). The same board as drawn in KiCad:
+Rev A as delivered. The back is [here](photos/20261116_084538.jpg). Rev B as drawn in KiCad:
 
 <p><a href="docs/images/render-iso.png"><img src="docs/images/render-iso.png" alt="3D render of the board" width="32%"></a> <a href="docs/images/render-top.png"><img src="docs/images/render-top.png" alt="Render of the front" width="32%"></a> <a href="docs/images/render-bottom.png"><img src="docs/images/render-bottom.png" alt="Render of the back" width="32%"></a></p>
 
@@ -63,7 +64,7 @@ Two boards were assembled. One has been powered, on 2026-11-16 and 17.
 | RISC-V Linux | **boots** | LiteX with a VexRiscv core at 50 MHz, Linux 6.12, loaded over the network |
 | Second USB-C, the FPGA's own | does not work | cause not found |
 | microSD | works | two cards read on four lines at 25 and 50 MHz, every CRC right (2026-12-24); November's silence was our gateware |
-| Pmod sockets | wrong | mirrored against the Pmod standard |
+| Pmod sockets | wrong | mirrored against the Pmod standard; rev B follows it |
 | HDMI, LED driver, photodiode receiver | not tested yet | |
 | The second assembled board | not powered yet | |
 
@@ -82,6 +83,23 @@ full scale are compressed. The record: [`bringup/STATUS.md`](bringup/STATUS.md),
 
 Either fault alone keeps the board off the PC. A wire across both pads of FB6241 puts 3.3 V on the chip's 1.8 V
 core. Every fault and its fix for rev B: [`bringup/REVB.md`](bringup/REVB.md).
+
+## What rev B changes
+
+| | rev A | rev B |
+|---|---|---|
+| Programming port | dead without rework | the USB chip's 3.3 V pins get 3.3 V; D+ and D- the right way round |
+| Second USB-C | does not attach | a plain 1.5 kΩ pull-up in place of a diode and 1 kΩ. Rev A's fault was never found, so test this first |
+| Pmod sockets | mirrored | the standard's order. **A plug made for rev A's order does not fit rev B pin for pin** |
+| microSD | works | adds card detect, a series resistor on the clock and three test pads |
+| LED driver | drew no current | a new range (22 mA at full scale) and a steadier loop. The cause was not found, so test this too |
+| On-board red LED | backwards | another part, the right way round |
+| ADC preamps | the two channels share supply noise | each has its own filter on -4.2 V |
+| CLK IN | miscounts slow, small sine waves | hysteresis |
+| Labels | RAILS and the bench input easy to misread | each rail's name beside its pin; +5V and GND in large type |
+
+The FPGA is the same chip in a faster grade, because that is the one JLCPCB has in stock. The converters, the clock generator,
+the SDRAM and Ethernet keep their parts and their FPGA pins, so the large-signal distortion above 2 MHz is still there.
 
 ## What "completely open" means here
 
@@ -113,8 +131,8 @@ Fewer bits in and a slower processor; nothing you cannot open.
 | path | what |
 |---|---|
 | `*.kicad_sch`, `ECP5-2ADC-2DAC.kicad_pcb` | the KiCad 10 project; the schematic as [PDF](docs/images/ECP5-2ADC-2DAC_schematic.pdf) |
-| [`mfg/release/`](mfg/release/) | what was uploaded to JLCPCB: Gerbers, BOM, placement |
-| [`mfg/draft/`](mfg/draft/FABRICATION_NOTES.txt) | the order notes in the form's order for the next order: a draft, not to be ordered from |
+| [`mfg/release/`](mfg/release/) | rev B for JLCPCB: Gerbers, BOM, placement, and the order form's answers in [`FABRICATION_NOTES.txt`](mfg/release/FABRICATION_NOTES.txt) |
+| [`revA/`](revA/README.md) | rev A: the board file, the schematic, its FPGA pins and what was uploaded to JLCPCB |
 | [`gateware/`](gateware/bringup/README.md) | the pin constraints, the bring-up Verilog and its bitstreams, the LiteX platform file |
 | [`bringup/`](bringup/README.md) | the bench programs, the log of every measurement, the list for rev B |
 | `gen/`, `pcb/`, `mfg/`, `tools/`, `sim/` | the scripts that generate and check the design (`python3 build.py`) |

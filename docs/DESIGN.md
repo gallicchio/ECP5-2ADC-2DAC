@@ -4,6 +4,9 @@ This was the project's front page while the board was designed, reviewed and ord
 2026-11-15).  It is kept as it stood: every decision with its reason, what each build changed, the checks.
 What the built board does is in [`../README.md`](../README.md) and [`../bringup/`](../bringup/STATUS.md).
 
+**The files are rev B since 2026-12-25: [what it changes and why](#rev-b-2026-12-25).**  The text below is rev A's; rev A's files are in
+[`../revA/`](../revA/README.md).  The pictures on this page are of the current files, so rev B.
+
 ![The board](images/render-iso.png)
 
 <p><img src="images/render-top.png" alt="top" width="49%"> <img src="images/render-bottom.png" alt="bottom" width="49%"></p>
@@ -330,7 +333,38 @@ them; the sheets' PDF read back with 0 overlapping words; nothing to hand-solder
 nothing).  For full dynamic range at high input frequencies, pass a clean clock to the ADC without the PLL: the 25 MHz
 TCXO itself (25 MS/s), a Si5351 output, or a low-jitter source on CLK IN.
 
-## Rev B candidates
+## Rev B (2026-12-25)
+
+Rev B is rev A with the bring-up's faults mended ([`../bringup/REVB.md`](../bringup/REVB.md), whose row numbers are used here).  The board's size,
+its layers, the connectors' places, the converters and the clocks are as they were.
+
+| part of the board | change | why |
+|---|---|---|
+| USB PROG | FB6241 feeds VPHY and VPLL from +3V3; U502 pin 7 is D-, pin 8 D+; R6231 pulls up the memory's DO | rows 12, 13, 37: the port was dead |
+| USB USER | D501 is gone; R6313 is 1.5 k from H13 straight to D+; R6312 and R6322 are 100 k | row 20: 2.96 V on D+ by calculation, where a device must hold 2.7 V |
+| Pmods J303, J304 | pin 1 at the north end: Pmod pin k on pad 13-2k, pin k+6 on pad 14-2k | row 14: Digilent's specification, figure 5 |
+| microSD J504 | R6507 22 ohm in the clock at the FPGA; card detect on P11 with R6506; the shell to GND; TP1-TP4; no track or via under the socket | row 36 |
+| ADC preamps U101, U102 | each V- (pin 4) through its own 10 ohm and 10 uF; each stage's drop at about 7 mA is 0.07 V | row 31 |
+| CLK IN U302 | 100 k and 22 pF in series from OUT to +IN: hysteresis only while an edge passes, so no DC shift | row 26 |
+| LED driver U202B | R2509 22 ohm (22 mA at 0.48 V); 1 k from the emitter to pin 6 and 22 pF from pin 7 to pin 6 | rows 33, 34 |
+| D201 | NCD1206R1, an ordinary 1206 LED | row 33: the 2835's large pad is its anode |
+| RGB LED | 330 ohm red, 1 k green, 100 ohm blue | row 30 |
+| RAILS J602 | rails on the even pins, the row beside the names; the odd row all GND | rows 10, 25 |
+| Clamps D101, D102 | the symbol now names the BAV99's own pins; no copper change | row 15 |
+| LEDs D301-D308 | LED7 at the left | row 28 |
+| Pin constraints | drive, edge and pull for every pin | rows 7, 8 |
+
+**Parts changed because JLCPCB cannot supply rev A's** (2026-12-25, `tools/consign_check.py`): U1 LFE5U-25F-**7**BG256**I** (a faster, industrial
+grade; the gateware is still built for grade 6), J501 and J502 USB4105-GF-A-060, U304 SN74LVC1G17QDBVRQ1, D103 PD70-01C/TR7.
+
+**Gates added to `build.py`**, each of which stops the build and each shown to fail on rev A's files: the voltage of every supply pin
+(`tools/check_power_pins.py`), every pair's polarity (`tools/check_pairs.py`), and the connectors as placed against their standards and their
+printed names (`tools/check_connectors.py`).
+
+**Not done, and why:** the preamp's large-signal distortion above 2 MHz (row 21) wants another op-amp tried first; the cross-talk (22) and ADC B's
+steps (24) have no located cause; the rail monitor, the analog switches and the loopbacks (3-5) are new circuits.
+
+## Rev B candidates (the list as it stood before 2026-12-25)
 
 * **Bypass jumpers for the DAC output and ADC input low-pass filters**, to show the DAC's images (zero-order
   hold) on a spectrum analyser and aliasing on the ADC, or to run a higher Nyquist zone on purpose.  Not in
