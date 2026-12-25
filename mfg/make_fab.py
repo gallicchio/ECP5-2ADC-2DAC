@@ -4,9 +4,10 @@ JLCPCB's assembly service, the hand-solder list, a cost estimate from
 JLCPCB's live parts API, and FABRICATION_NOTES.txt with everything the fab
 will otherwise come back to ask.
 
-    python3 mfg/make_fab.py [--boards N] [--refresh]
+    python3 mfg/make_fab.py [--boards N] [--refresh] [--draft WHY]
 
-Writes mfg/release/.  Reads the board (ECP5-2ADC-2DAC.kicad_pcb), the netlist
+Writes mfg/release/, which is the record of the last order until the next one is made.  --draft writes the same files into
+mfg/draft/ instead, named DRAFT_DO_NOT_ORDER_..., with WHY at the head of the notes.  Reads the board (ECP5-2ADC-2DAC.kicad_pcb), the netlist
 (build/netlist.net) and the LCSC codes the schematic carries (build/lcsc.json).
 """
 import os, sys, csv, json, re, shutil, subprocess, zipfile, collections, datetime, math
@@ -515,10 +516,11 @@ def gates():
     return n_fill, conv, fpname
 
 
-def order_form_gate(text):
-    """The notes against JLCPCB's order form, line by line, with remarks of 200 characters at most: a fault stops the release
-    (Jason, 2026-12-24).  This table has every field, so one the check only notes as absent is a fault here too."""
-    faults, absent = ORDER.check(text)
+def order_form_gate(text, zipped):
+    """The notes against JLCPCB's order form, line by line, with remarks of 200 characters at most, and an impedance table among
+    the Gerber zip's files (`zipped`: their names) if the form says +-10%: a fault stops the release (Jason, 2026-12-24).
+    This table has every field, so one the check only notes as absent is a fault here too."""
+    faults, absent = ORDER.check(text, zipped)
     if ORDER.self_test():
         faults.append("tools/check_order_notes.py misses faults planted in a good file (--self-test)")
     if faults or absent:
@@ -582,10 +584,14 @@ def measure():
 
 
 def main(argv):
+    global NAME, OUT
     boards = 2
     refresh = "--refresh" in argv
     if "--boards" in argv:
         boards = int(argv[argv.index("--boards") + 1])
+    draft = argv[argv.index("--draft") + 1] if "--draft" in argv else None
+    if draft:
+        NAME, OUT = "DRAFT_DO_NOT_ORDER_" + NAME, os.path.join(HERE, "draft")
     os.makedirs(OUT, exist_ok=True)
     n_fill, conv, convfp = gates()
     rows = components()
@@ -611,7 +617,7 @@ def main(argv):
     placement_checks(rows, unchecked, fits, preds, moved, OUT)
     zpath = export_gerbers(OUT)
     import end_panels
-    end_panels.main()                                   # the enclosure's two end plates, with every connector's cutout
+    end_panels.main(OUT)                                # the enclosure's two end plates, with every connector's cutout
     lines, parts_cost, ext, thin = cost(rows, boards, refresh)
     m = measure()
     import place as P
@@ -652,6 +658,8 @@ def main(argv):
             w.writerow(row)
     notes = []
     notes.append("%s rev A -- FABRICATION NOTES (written %s)\n" % (NAME, datetime.date.today().isoformat()))
+    if draft:
+        notes.append("DRAFT, DO NOT ORDER: %s\n" % draft)
     rf_w = float(re.search(r"^RF_W = ([\d.]+)", open(os.path.join(ROOT, "pcb", "build_pcb.py")).read(), re.M).group(1))   # the 50 ohm width, from its one source
     notes += jlc_form(m, boards, rows, rf_w)
     notes.append("NOTES")
@@ -695,7 +703,7 @@ def main(argv):
     if thin:
         notes.append("")
         notes.append("THIN STOCK (fewer than 10x what %d boards need): %s" % (boards, "; ".join("%s %s stock %d need %d" % t for t in thin)))
-    order_form_gate("\n".join(notes) + "\n")
+    order_form_gate("\n".join(notes) + "\n", zipfile.ZipFile(zpath).namelist())
     open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write("\n".join(notes) + "\n")
     print("\n".join(notes))
     print("release in", OUT)

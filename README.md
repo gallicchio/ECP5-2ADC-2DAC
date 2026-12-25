@@ -114,6 +114,7 @@ Fewer bits in and a slower processor; nothing you cannot open.
 |---|---|
 | `*.kicad_sch`, `ECP5-2ADC-2DAC.kicad_pcb` | the KiCad 10 project; the schematic as [PDF](docs/images/ECP5-2ADC-2DAC_schematic.pdf) |
 | [`mfg/release/`](mfg/release/) | what was uploaded to JLCPCB: Gerbers, BOM, placement |
+| [`mfg/draft/`](mfg/draft/FABRICATION_NOTES.txt) | the order notes in the form's order for the next order: a draft, not to be ordered from |
 | [`gateware/`](gateware/bringup/README.md) | the pin constraints, the bring-up Verilog and its bitstreams, the LiteX platform file |
 | [`bringup/`](bringup/README.md) | the bench programs, the log of every measurement, the list for rev B |
 | `gen/`, `pcb/`, `mfg/`, `tools/`, `sim/` | the scripts that generate and check the design (`python3 build.py`) |

@@ -90,3 +90,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+# a draft of the next order (make_fab.py --draft): only its notes are kept
+/mfg/draft/*
+!/mfg/draft/FABRICATION_NOTES.txt

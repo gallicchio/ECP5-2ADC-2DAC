@@ -7024,3 +7024,39 @@ ACMD51, and output delays (it has none).  It was run against the RTL, not the sy
 
 In the repository: the `--ext DIR` option of `host/sdprobe.py`, the hook in `sim/tb_sdprobe.v`, README, STATUS, a log row.  The
 model itself is not (LGPL; the README says where it is).  `rtl/` and `build/sdprobe.bit` are unchanged.
+
+## Prompt 221 2026-12-24 16:02 (relayed by the RabbitEars / wireless-white-rabbit session on bell, not typed here)
+
+Jason asks you to fix your mfg files now that the order-form format is settled: they went through JLCPCB's form with notes in
+this format, and every line matched.
+mfg/make_fab.py calls the check already, but mfg/release/FABRICATION_NOTES.txt still has 3 faults: Packaging stands after
+Special stencil, Layer Stackup has no line of its own, and there is no line PCB Remark (write none if the box stays empty).
+If that folder is the record of the order already placed, leave it as it is and put the new notes where the next order will
+be made; say which in your own notes.
+Your tools/check_order_notes.py is an older copy as well. Please copy it again from ai-pcb-design's tools/order_form/ (commit
+ef6a2d2) and pass it the names of the files in the Gerber zip: check(text, names). It now also fails when Impedance Control
+is +-10% and the zip has no impedance table.
+
+## Response 221 2026-12-24 16:02 - 16:09 Claude Opus 5.6
+
+(The time of the prompt is that of the session's first command after it.)
+
+**Which folder is which.**  `mfg/release/` is the record of the order placed (README: "what was uploaded to JLCPCB"), so it is left
+as it is, its three faults included; its files' checksums are the same before and after.  **The notes for the next order are in
+`mfg/draft/FABRICATION_NOTES.txt`**: they pass the check.  They are headed DRAFT, DO NOT ORDER, because the board they describe is
+rev A as it stands (D201, REVB 33; rev B's list is open).
+
+**What changed.**  `tools/check_order_notes.py` is ef6a2d2's, byte for byte.  `mfg/make_fab.py` passes it the names in the Gerber zip.
+New: `make_fab.py --draft WHY` writes the whole release into `mfg/draft/`, its BOM, CPLs and zip named DRAFT_DO_NOT_ORDER_..., with
+WHY at the head of the notes; only the notes are kept in git.  Without `--draft` it writes `mfg/release/` as before, over the
+record: right when the next order is really made.  `end_panels.py` takes the folder as an argument for this.
+This board orders Impedance Control "No requirement", so it needs no table.
+
+**Checked** in a scratch folder with the whole script: good notes pass; +-10% with no table, Packaging out of order, no Layer
+Stackup and no PCB Remark each stop it with no notes written.  The check's self-test passes with its three new cases.
+
+**Found on the way: JLCPCB has none of the FPGA.**  C1521614 (LFE5U-25F-6BG256C) read 0 in stock at 16:07, 81 on 2026-10-01; C7836
+(SN74LVC1G17DBVR) read 6.  The estimate for the same order is $714.53 with today's prices ($727.89 in October).  In STATUS.
+
+**Housekeeping.**  Five trials side by side stalled one of them at KiCad's start until its time limit; alone it took 13 s.  The
+KiCad image it left mounted was this session's own (by its environment and start time), was not in use, and was unmounted.

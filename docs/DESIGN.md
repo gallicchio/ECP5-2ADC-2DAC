@@ -88,7 +88,8 @@ the board measure itself.  Everything is simulated in iverilog (`make sim`, `mak
   the PHY's 2.49 kΩ RSET a 270 kΩ, the USB port's 27 Ω a 240 Ω, the 2.2 pF feedback capacitors a 1206
   resistor -- and every other check was green, because a code is only a name.
 * The release refuses to finish if `FABRICATION_NOTES.txt` does not follow JLCPCB's order form line by line, or if a remark
-  is not one line of at most 200 characters (Jason, 2026-12-24, at the form).  `tools/check_order_notes.py` is a copy of
+  is not one line of at most 200 characters, or if the form says +-10% impedance and the Gerber zip has no impedance table
+  (Jason, 2026-12-24, at the form; this board orders "No requirement").  `tools/check_order_notes.py` is a copy of
   ai-pcb-design's `tools/order_form/check_order_notes.py`: when the form changes, `FORM` changes there first.  The form's
   fields and this board's values are `make_fab.JLC_PCB_FORM` and `JLC_PCBA_FORM`.
 * The build fails if any track on the six SMA feed nets is not `RF_W` (0.35 mm, the 50 Ω width): the cloud

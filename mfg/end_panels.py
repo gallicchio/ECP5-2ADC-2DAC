@@ -118,10 +118,10 @@ def dxf(path, items):
     open(path, "w").write("\n".join(e) + "\n")
 
 
-def main():
+def main(out=None):
     placed = json.load(open(os.path.join(ROOT, "build", "placement.json")))
     fps, vals, nets, numof = netmap.load(os.path.join(ROOT, "build", "netlist.net"))
-    out = os.path.join(HERE, "release")
+    out = out or os.path.join(HERE, "release")
     os.makedirs(out, exist_ok=True)
     report = ["End plates for the Hammond 1455Q1601 (plate %.2f x %.2f mm, holes %.1f mm on %.2f x %.2f).  Viewed from outside; u right, v up, from the plate's centre."
               % (PLATE_W, PLATE_H, HOLE_D, HOLE_DX, HOLE_DY),
