@@ -7297,3 +7297,16 @@ demanded SHARED_REF high, which is why the gate had passed rev A.  Table correct
 
 **Sharing board A with DroneSAR** (bell-big-plans relayed Jason's words: "I'm doing ECP5-2ADC-2DAC's work now. Tell the DroneSAR agent to coordinate with
 ECP5-2ADC-2DAC agent to share the board."): terms agreed between the two sessions by 15:35, in STATUS's "Now".  DroneSAR waits for this session's word.
+
+## Prompt 236 2026-12-25 15:35
+
+I do not have time to solder anything today. Is there anything I can do in the next few minutes to help, or should I leave the board in its current configuration for you and for the DroneSAR agent to use for the next two weeks? Can I turn the scope off? Let me know answers to both in bols.
+
+> (mid-turn) bo.d
+>
+> (mid-turn) bold
+
+## Response 236 2026-12-25 15:35 - 15:35 Claude Opus 5.6
+
+Leave the board as it is; the scope can go off as far as this project goes (GPSDO-PYNQ-Z2 has claims on CH1-3; no program on bell had it open).  Two
+optional minutes: see that J303 and J304 are empty, and a USB-C cable from J502 USB USER to bell.  The two wires of REVB 27 wait; rev B's fix does not.
