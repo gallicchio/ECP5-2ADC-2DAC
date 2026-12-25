@@ -68,8 +68,8 @@ Two boards were assembled. One has been powered, on 2026-11-16 and 17.
 | HDMI, LED driver, photodiode receiver | not tested yet | |
 | The second assembled board | not powered yet | |
 
-The powered board's ADC stage was then damaged by a test lead that shorted on it. It still works; signals near
-full scale are compressed. The record: [`bringup/STATUS.md`](bringup/STATUS.md),
+A test lead then shorted on the powered board's ADC stage, and signals near full scale read compressed. On 2026-12-25
+they read right again, with nothing done to mend it; why is not known. The record: [`bringup/STATUS.md`](bringup/STATUS.md),
 [`bringup/BRINGUP_LOG.md`](bringup/BRINGUP_LOG.md).
 
 ### What rev A needs before it works

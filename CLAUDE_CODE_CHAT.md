@@ -7216,3 +7216,25 @@ bell's frames all counted by the board, none bad; the tutorial's `udp_stream`, `
 * **Not explained:** the PHY's register 10 says its receivers are "not OK" while the link carries everything without error.
 * Mended: `bench.py board ...` printed only its help (`ecp5bu.main` did not know the port "auto").
 * **The five part swaps of rev B are approved.**  What rev B leaves out is still for Jason to confirm.
+
+## Prompt 230 2026-12-25 15:02
+
+I think I have done all 3 of your "When you’re next at the board." Check all of these.
+
+## Response 230 2026-12-25 15:02 - 15:07 Claude Opus 5.6
+
+**All three are right**, and the two-channel tests and the tutorial's `deep` pass (BRINGUP_LOG, 15:02-15:03).
+
+**The ADC compression of 2026-11-17 (REVB 27) is gone on both channels**, with nothing done to mend it.  It went away some time after 2026-11-18 16:08.
+
+> (mid-turn) Are you saying that today's line is good and somehow "fixed" the problem?
+
+The line is good; nothing we did is known to have fixed it, and why it recovered is not known.
+
+> (mid-turn) This is a longer cable, so maybe more attenuation.
+
+Not that: a cable takes the same fraction at every level, so it changes the slope and cannot straighten a bend; ADC A recovered too; and in November
+the bend was after the preamp.  ADC B's slope is 0.08 % lower than on 2026-11-16, ADC A's 0.03 %.
+
+The session "bell-big-plans" asked, for Jason, what to do at the desk: answered with the LED driver probe, a look at J108 TAP B, a cable to USB USER,
+board B's rework, and the question of rev B's scope.  DAC 1 set to code 6827 for the probe (15:06).

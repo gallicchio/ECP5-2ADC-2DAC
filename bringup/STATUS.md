@@ -4,14 +4,15 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-25 14:37, by Claude (Prompt 229).  The project lives in its own repository,
+Updated: **2026-12-25 15:07, by Claude (Prompt 230).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Where we are (2026-12-25 14:37): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.  Board A's Ethernet is on the
-local network and works at gigabit, both ways.**  Jason approved rev B's five part swaps (2026-12-25); what rev B leaves out (REVB 1-6, 21-24) is not confirmed.
+**Where we are (2026-12-25 15:07): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.  Board A on bell passes with
+both analog channels and Ethernet cabled, and its ADC reads straight again (REVB 27).  DAC 1 is set for the LED driver's five readings.**  Jason approved
+rev B's five part swaps (2026-12-25); what rev B leaves out (REVB 1-6, 21-24) is not confirmed.
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
 rev B changes: `REVB.md`'s first lines and `docs/DESIGN.md`, "Rev B".  What Jason does to order it: "Ordering rev B", next.  On the
-bench only the Ethernet cable is new.
+bench: "Now", first row.
 
 ## Ordering rev B
 
@@ -48,7 +49,7 @@ Earlier on 2026-11-17: gigabit works both ways; CONFIGS 1a-1e done; REVB 22's 3 
 DAC 1 driving a load; REVB 24's steps are inside ADC B's chain after its preamp.  **Board A's ADC stage was hurt at
 about 14:35** (a U.FL pigtail fitted to J108 TAP B on the powered board): both ADC channels compress held levels at
 the ends of their range (1.5-3 % at +-0.75 of full scale; DNL, noise and distortion unchanged; U103 the AD9238 most
-likely: REVB 27).  Rule: the board powered off for any U.FL work.  The chain's ENOB and IMD and the clocks'
+likely: REVB 27).  **Gone on 2026-12-25 15:03, nothing done to mend it.**  Rule: the board powered off for any U.FL work.  The chain's ENOB and IMD and the clocks'
 three-cornered hat are in the log (15:17-15:24).
 
 ## Now
@@ -57,7 +58,7 @@ three-cornered hat are in the log (15:17-15:24).
 
 | | |
 |---|---|
-| **2026-12-25 14:37 on** | **J401 ETHERNET is on the local network, for any test of the next few weeks** (Jason): 1000 Mb/s full duplex.  JP202 is still on ALT and JP1203 on PD, so ADC B reads the room lights through the photodiode (120 Hz): `v1b`'s "ADC B IN" row and the tutorial's `deep` fail for that alone.  The bring-up design, version 20261224, was loaded again into SRAM; the flash holds the same. |
+| **2026-12-25 14:37 on** | **J401 ETHERNET is on the local network, for any test of the next few weeks** (Jason): 1000 Mb/s full duplex.  **JP202 is on SMA and J205 DAC 2 OUT -> J102 ADC B IN is fitted** (15:02, checked), beside J204 DAC 1 OUT -> J101 ADC A IN and CLK OUT -> CLK IN.  The bring-up design, version 20261224, runs; **DAC 1 is held at code 6827 for the REVB 34 probe (set 15:06; a reload or a power cycle loses it: set it again first).**  JP2009 was left on EXT with an LED on J210 in November; not checked since. |
 | **2026-12-24 20:44 on** | board A on bell, J501 USB PROG, D+/D- swapped cable; the new 128 GB card in J504 microSD.  By the board's own look at 20:53: J204 DAC 1 OUT -> J101 ADC A IN still on (TERM in, x1), CLK OUT -> CLK IN still on; nothing on ADC B IN, USB USER, Ethernet or mini-HDMI.  No instrument was touched.  This project's Fluke45 claim of 2026-11-17 is still listed. |
 | **What the session left running** (2026-12-24 20:56) | nothing on bell.  Board A runs the flash's bring-up design, version 20261224.  The card is in SPI mode until its power goes: `sdprobe.py card` (native mode) wants it out and in, or the board unplugged, first. |
 | **Board on the bench** | **A**, reworked: FB6241 gone, a wire from R6222's +3V3 end to its left pad (VPHY 3.3 V); USB PROG through the D+/D- swapped cable.  Board B still in the bag. |
