@@ -7310,3 +7310,12 @@ I do not have time to solder anything today. Is there anything I can do in the n
 
 Leave the board as it is; the scope can go off as far as this project goes (GPSDO-PYNQ-Z2 has claims on CH1-3; no program on bell had it open).  Two
 optional minutes: see that J303 and J304 are empty, and a USB-C cable from J502 USB USER to bell.  The two wires of REVB 27 wait; rev B's fix does not.
+
+## Prompt 237 2026-12-25 15:37
+
+Both Pmod sockets are empty, yes. I have plugged a USB-C cable into the USB hub on bell now.
+
+## Response 237 2026-12-25 15:37 - 15:40 Claude Opus 5.6
+
+USB USER with its cable: bell now logs the board as a full-speed device, which it never did in November; D+ is now and then slow to rise (REVB 20).  Then
+the board went to DroneSAR, which had Jason's yes in its own session.

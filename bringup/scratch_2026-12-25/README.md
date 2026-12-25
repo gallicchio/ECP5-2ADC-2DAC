@@ -6,3 +6,4 @@ Run from the repository's top folder, with the bring-up design running and J204 
 * `dcline.py`, `hold.py`: the DC line with both DACs stepped **together**, which hides REVB 27; and levels held for 15 s.
 * `tapb.py`: DAC 2 stepped, read by ADC B and by the scope's CH4 on J108 TAP B.
 * `ethlong.py`: 458,745 frames from the board to this PC alone, each one compared.
+* `usbuser.py`, `usbrise.py`: REVB 20. USB USER's lines held in each state against bell's kernel log, and how fast D+ rises.
