@@ -10,6 +10,7 @@ whole board with nothing else opaque in it, so millimetres map straight to pixel
 the picture's own opaque area).
 """
 import json
+import math
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -195,6 +196,32 @@ def driver_probe():
               'The resistors\' and the transistor\'s names are not printed on the board (only U202\'s is).')
 
 
+def tap_question():
+    # REVB 27: what was on J108 TAP B and over the ADC in November, from Jason's photo (its pixels, after the crop)
+    im = Image.open(os.path.join(PROJECT, 'photos', '20261118_113014.jpg')).crop((1950, 1050, 2750, 1750)).resize((1200, 1050), Image.LANCZOS)
+    ml, mr, mt, mb = 20, 590, 100, 20
+    out = Image.new('RGB', (1200 + ml + mr, 1050 + mt + mb), (255, 255, 255)); out.paste(im, (ml, mt)); d = ImageDraw.Draw(out)
+    d.text((20, 12), 'Board A on 18 November: what has changed since?', fill=(0, 0, 0), font=font(34, True))
+    d.text((20, 56), 'Just look; touch nothing here while the board has power.', fill=(60, 60, 60), font=font(22))
+    for n, tip, y, col, text in (
+            (1, (650, 292), 150, GREEN, 'An EMPTY connector, for comparison\n(J107 TAP A): a small round socket,\nno cable on it'),
+            (2, (585, 505), 400, RED, 'J108 TAP B: a thin TAN CABLE is\nplugged on here.  Is it still on,\nor is the socket empty like 1?'),
+            (3, (1005, 590), 650, ORANGE, 'A black CLIP lay across the ADC chip.\nIs it, or anything else, still there?'),
+            (4, (835, 590), 850, BLUE, 'The ADC chip (U103, AD9238).\nWas anything here cleaned or moved?')):
+        lines = text.split('\n'); x0, h = 1200 + ml + 24, 30 * len(lines) + 16; tx, ty = ml + tip[0], mt + tip[1]; sx, sy = x0, y + h / 2
+        L = math.hypot(sx - tx, sy - ty); ux, uy = (sx - tx) / L, (sy - ty) / L
+        for w, c in ((14, (255, 255, 255)), (7, col)):                      # white under the colour, so it shows on any part of the photo
+            d.line((sx, sy, tx + 20 * ux, ty + 20 * uy), fill=c, width=w)
+            s = 34 if w == 14 else 28
+            d.polygon([(tx - (3 if w == 14 else 0) * ux, ty - (3 if w == 14 else 0) * uy), (tx + s * ux - s * .5 * uy, ty + s * uy + s * .5 * ux), (tx + s * ux + s * .5 * uy, ty + s * uy - s * .5 * ux)], fill=c)
+        d.rectangle((x0, y, x0 + 550, y + h), outline=col, width=4, fill=(255, 255, 255))
+        d.text((x0 + 12, y + h / 2 - 18), str(n), fill=col, font=font(30, True))
+        for i, s in enumerate(lines):
+            d.text((x0 + 48, y + 8 + 30 * i), s, fill=col, font=font(22, True))
+    path = os.path.join(HERE, 'figs', 'revb27_tap_question.jpg')          # a photo: JPEG keeps its colours
+    out.save(path, quality=88); print(path, out.size)
+
+
 def microsd_tails():
     """CONFIGS 3: J504's nine soldered tails and the five pull-ups beside them, named on the photo of board A's back
     (photos/20261116_084538.jpg; the back seen as it lies, SMAs to the right, so board x runs right to left).  The
@@ -351,6 +378,7 @@ def main():
     f.label('J603', 'TAP -4V2 (U.FL)', BLUE, 'R', r=2.5)
     f.save('visit3_places.png')
     driver_probe()
+    tap_question()
     microsd_tails()
 
 

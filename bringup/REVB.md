@@ -5,7 +5,7 @@
 * **In rev B:** 7, 8, 9, 10, 12, 13, 14, 15, 20, 25, 26, 28, 29, 30, 31, 32, 33, 35, 36 (all but the load switch), 37; and the labels of 11 and 27.
 * **Changed without a known cause:** 20 (USB USER) and 34 (the LED driver).  Rev A's faults there were never located, so rev B's circuits
   are the first things to test.
-* **Not in rev B:** 1-6, 21-24.  Rev A's files, for the two boards on the bench, are in [`../revA/`](../revA/README.md).
+* **Not in rev B:** 1-6, 21-24 (Jason agreed, 2026-12-25).  Rev A's files, for the two boards on the bench, are in [`../revA/`](../revA/README.md).
 
 ## FIRST: USB PROG is dead on rev A (rows 12 and 13): fix in rev B, rework every rev A board
 

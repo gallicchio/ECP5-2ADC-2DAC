@@ -9,7 +9,7 @@ Updated: **2026-12-25 15:07, by Claude (Prompt 230).  The project lives in its o
 
 **Where we are (2026-12-25 15:07): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.  Board A on bell passes with
 both analog channels and Ethernet cabled, and its ADC reads straight again (REVB 27).  DAC 1 is set for the LED driver's five readings.**  Jason approved
-rev B's five part swaps (2026-12-25); what rev B leaves out (REVB 1-6, 21-24) is not confirmed.
+rev B's five part swaps (2026-12-25); and what it leaves out (REVB 1-6, 21-24): its scope is settled.
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
 rev B changes: `REVB.md`'s first lines and `docs/DESIGN.md`, "Rev B".  What Jason does to order it: "Ordering rev B", next.  On the
 bench: "Now", first row.
@@ -101,7 +101,8 @@ count ten, plug it in again, card left in; the card is then out of SPI mode.  Wh
 (`figs/rework_ftdi.png` job 1; REVB 12) with its two ohm checks, its first power from the current-limited supply (BRINGUP.md, visit
 1A), then `python3 bringup/sdvisit.py --skip-reader --boards B` for its socket.  The PYNQ card is good; do not overwrite it.
 
-**When there is time, the REVB 34 probe** (nothing to move first): the Fluke's black lead stays on J602 RAILS GND, the
+**Jason is taking these readings now (2026-12-25 15:11), with no LED on J210: then expect 1: 0.20 V, 2: about 2.9 V (the 20 mA goes through R2508 into
+the base), 3: about 0.95 V, 4: about 0.2 V, 5: 0.20 V.**  The REVB 34 probe as first planned, with an LED (nothing to move first): the Fluke's black lead stays on J602 RAILS GND, the
 red one on a probe tip, at the five points of `figs/revb34_driver_probe.png`, the five readings typed into the chat.
 If the driver works: 1 R2509's lower pad 0.20 V; 2 R2508's upper pad (U202 pin 7) about 0.95 V; 3 R2508's lower pad
 (Q201 base) about 0.95 V; 4 Q201's lone pin (collector) about 3 V lit, 4.1 V with no current; 5 U202 pin 5 (VA1)

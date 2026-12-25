@@ -7238,3 +7238,13 @@ the bend was after the preamp.  ADC B's slope is 0.08 % lower than on 2026-11-16
 
 The session "bell-big-plans" asked, for Jason, what to do at the desk: answered with the LED driver probe, a look at J108 TAP B, a cable to USB USER,
 board B's rework, and the question of rev B's scope.  DAC 1 set to code 6827 for the probe (15:06).
+
+## Prompt 231 2026-12-25 15:11
+
+There is a U.FL next to the text "ADC B IN". If you ask for something like that with a part number, you need to show me a picture with arrows like you did for the probing. For now, I'm fine leaving those things out of revB. I have no convenient LED to measure on EXT. I don't have time to get one together now. I will start the probing now.
+
+## Response 231 2026-12-25 15:11 - 15:13 Claude Opus 5.6
+
+**The probe needs no LED:** the loop then drives its 20 mA through the transistor's base, so the readings to expect change (STATUS has them).  DAC 1 still
+at code 6827 (ADC A 1705).  **Rev B's scope is settled.**  The question about J108 TAP B asked again as a picture with arrows, drawn on Jason's photo of
+2026-11-18: `bringup/figs/revb27_tap_question.jpg`, which shows the cable on J108 and a black clip lying across the ADC.
