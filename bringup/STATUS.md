@@ -4,11 +4,11 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-25 15:07, by Claude (Prompt 230).  The project lives in its own repository,
+Updated: **2026-12-25 15:16, by Claude (Prompt 232).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Where we are (2026-12-25 15:07): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.  Board A on bell passes with
-both analog channels and Ethernet cabled, and its ADC reads straight again (REVB 27).  DAC 1 is set for the LED driver's five readings.**  Jason approved
+**Where we are (2026-12-25 15:16): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.  Board A on bell passes with
+both analog channels and Ethernet cabled, and its ADC reads straight again (REVB 27).  The LED driver measures good up to its transistor.**  Jason approved
 rev B's five part swaps (2026-12-25); and what it leaves out (REVB 1-6, 21-24): its scope is settled.
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
 rev B changes: `REVB.md`'s first lines and `docs/DESIGN.md`, "Rev B".  What Jason does to order it: "Ordering rev B", next.  On the
@@ -16,9 +16,8 @@ bench: "Now", first row.
 
 ## Ordering rev B
 
-**Worth doing first, about five minutes on board A: the REVB 34 probe** ("When there is time", below).  Rev A's LED driver drew no current and nobody knows
-why; rev B has the same transistor and op amp with other values.  If the five readings show a solder fault, rev B is safe; if not, it can be mended before
-the order.  Rev B is orderable without it: only the light path is at stake.
+**The LED driver no longer stands in the way (2026-12-25 15:15):** rev A's measured good up to its transistor, regulating 20.0 mA (REVB 34).  Still
+untested is the way out to the LED: one reading with a jumper on J210, `figs/revb34_jumper_probe.png`, two minutes, optional.
 
 1. **Upload** `mfg/release/ECP5-2ADC-2DAC_gerbers.zip`, then for the assembly `ECP5-2ADC-2DAC_bom.csv` and `ECP5-2ADC-2DAC_cpl_jlcpcb_upload.csv` (not the
    `_kicad_native` one).
@@ -101,12 +100,9 @@ count ten, plug it in again, card left in; the card is then out of SPI mode.  Wh
 (`figs/rework_ftdi.png` job 1; REVB 12) with its two ohm checks, its first power from the current-limited supply (BRINGUP.md, visit
 1A), then `python3 bringup/sdvisit.py --skip-reader --boards B` for its socket.  The PYNQ card is good; do not overwrite it.
 
-**Jason is taking these readings now (2026-12-25 15:11), with no LED on J210: then expect 1: 0.20 V, 2: about 2.9 V (the 20 mA goes through R2508 into
-the base), 3: about 0.95 V, 4: about 0.2 V, 5: 0.20 V.**  The REVB 34 probe as first planned, with an LED (nothing to move first): the Fluke's black lead stays on J602 RAILS GND, the
-red one on a probe tip, at the five points of `figs/revb34_driver_probe.png`, the five readings typed into the chat.
-If the driver works: 1 R2509's lower pad 0.20 V; 2 R2508's upper pad (U202 pin 7) about 0.95 V; 3 R2508's lower pad
-(Q201 base) about 0.95 V; 4 Q201's lone pin (collector) about 3 V lit, 4.1 V with no current; 5 U202 pin 5 (VA1)
-0.20 V.  D201's rework is withdrawn (REVB 33: turned round it would short its two lands).  Later: the scope on J603 TAP -4V2 for REVB 31.
+**The REVB 34 probe is done (2026-12-25 15:15, all five as expected).**  What is left, when there is time: `figs/revb34_jumper_probe.png`.  J501 USB
+PROG unplugged; a jumper on JP2009, middle pin to EXT; a jumper across J210 LED EXT; plug in; the session sets DAC 1 to code 6827; then R2508's upper pad:
+about 0.9 V if the way out is good, 2.98 V if it is open.  Take J210's jumper off afterwards.  D201's rework is withdrawn (REVB 33: turned round it would short its two lands).  Later: the scope on J603 TAP -4V2 for REVB 31.
 
 **Before Prompt 174 (the AMOD-P march, paused)**, what was next (both boards' cables were on p11):
 

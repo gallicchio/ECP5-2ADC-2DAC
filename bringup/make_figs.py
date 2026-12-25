@@ -126,10 +126,10 @@ def _is_board(p):
     return a > 128 and g > r + 8 and g > b + 4 and r < 90        # the solder mask's green
 
 
-def zoom(name, title, subtitle, x0, y0, x1, y1, points, note='', z=5.0):
+def zoom(name, title, subtitle, x0, y0, x1, y1, points, note='', z=5.0, shunts=()):
     """A close-up of the render, board millimetres (x0, y0)-(x1, y1) enlarged z times, with numbered points.  `points`:
     (n, (x, y) in board mm, label, colour, side 'L' or 'R').  Pad positions come from the board file (its origin is
-    placement.json's plus 25 mm in x and y)."""
+    placement.json's plus 25 mm in x and y).  `shunts`: ((x, y), (x, y), colour), a jumper drawn over two pins."""
     src = Image.open(os.path.join(PROJECT, 'revA', 'render-top.png')).convert('RGBA')
     px = src.load(); w, h = src.size
     xs = [x for x in range(w) if sum(1 for y in range(0, h, 4) if _is_board(px[x, y])) > h // 16]
@@ -150,6 +150,9 @@ def zoom(name, title, subtitle, x0, y0, x1, y1, points, note='', z=5.0):
         return ml + (x - x0) * kk - (int(bx0 + x0 * k0) - (bx0 + x0 * k0)) * z, mt + (y - y0) * kk - (int(by0 + y0 * k0) - (by0 + y0 * k0)) * z
     taken = {'L': [], 'R': []}
     f, fn = font(21, True), font(26, True)
+    for a, b, col in shunts:
+        (ax, ay), (bx, by) = at(*a), at(*b); m = 1.25 * kk
+        d.rounded_rectangle((min(ax, bx) - m, min(ay, by) - m, max(ax, bx) + m, max(ay, by) + m), radius=14, outline=(255, 255, 255), fill=col, width=4)
     for n, (x, y), text, col, side in points:
         cx, cy = at(x, y)
         r = 0.55 * kk
@@ -194,6 +197,20 @@ def driver_probe():
          ],
          note='R2509\'s UPPER pad is GND.  Pads 1 and 2 are 1.5 mm apart: a slip between them reads in between.\n'
               'The resistors\' and the transistor\'s names are not printed on the board (only U202\'s is).')
+
+
+def jumper_probe():
+    # REVB 34, the last stretch: Q201's collector, JP2009 and J210, with a jumper on J210 in place of the LED
+    P = lambda x, y: (x - 25.0, y - 25.0)
+    zoom('revb34_jumper_probe.png', 'REVB 34, last step: a jumper on J210 in place of an LED',
+         'SMAs to the left.  J501 USB PROG unplugged while the two jumpers go on; then plug it in again, and one reading',
+         8.0, 70.0, 42.0, 90.0, [
+             ('1', (21.41, 83.60), 'Jumper on JP2009:\nmiddle pin and EXT pin', (150, 60, 190), 'L'),
+             ('2', (34.27, 84.60), 'Jumper on J210 LED EXT:\nacross its two pins', (20, 150, 60), 'R'),
+             ('3', P(48.40, 104.22), 'Red probe: point 2 again.\nAbout 0.9 V: all good.\nStill 2.98 V: a break\nbeyond the transistor', (40, 90, 220), 'R'),
+         ],
+         note='Black probe on J602 RAILS GND (top row), as before.  Take the jumper off J210 afterwards.',
+         shunts=(((20.14, 83.6), (22.68, 83.6), (150, 60, 190)), ((33.0, 84.6), (35.54, 84.6), (20, 150, 60))))
 
 
 def tap_question():
@@ -378,6 +395,7 @@ def main():
     f.label('J603', 'TAP -4V2 (U.FL)', BLUE, 'R', r=2.5)
     f.save('visit3_places.png')
     driver_probe()
+    jumper_probe()
     tap_question()
     microsd_tails()
 

@@ -7248,3 +7248,13 @@ There is a U.FL next to the text "ADC B IN". If you ask for something like that 
 **The probe needs no LED:** the loop then drives its 20 mA through the transistor's base, so the readings to expect change (STATUS has them).  DAC 1 still
 at code 6827 (ADC A 1705).  **Rev B's scope is settled.**  The question about J108 TAP B asked again as a picture with arrows, drawn on Jason's photo of
 2026-11-18: `bringup/figs/revb27_tap_question.jpg`, which shows the cable on J108 and a black clip lying across the ADC.
+
+## Prompt 232 2026-12-25 15:15
+
+1 is 200 mV. 2 is 2.975V. 3 is 0.9748 V. 4 is 204 mV. 5 is 200mV.
+
+## Response 232 2026-12-25 15:15 - 15:16 Claude Opus 5.6
+
+**All five are as expected: rev A's LED driver works up to its transistor**, regulating the 20.0 mA that DAC 1 asks for.  So the circuit rev B keeps is sound,
+and nothing here holds up the order.  Not tested: the way out to the LED (Q201's collector, JP2009, J210), where November's LED never lit; one more reading,
+with a jumper on J210 in place of an LED, would tell (`bringup/figs/revb34_jumper_probe.png`).
