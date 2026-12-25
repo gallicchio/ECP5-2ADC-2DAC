@@ -92,7 +92,7 @@ core. Every fault and its fix for rev B: [`bringup/REVB.md`](bringup/REVB.md).
 | Second USB-C | does not attach | a plain 1.5 kΩ pull-up in place of a diode and 1 kΩ. Rev A's fault was never found, so test this first |
 | Pmod sockets | mirrored | the standard's order. **A plug made for rev A's order does not fit rev B pin for pin** |
 | microSD | works | adds card detect, a series resistor on the clock and three test pads |
-| LED driver | drew no current | a new range (22 mA at full scale) and a steadier loop. Rev A's circuit has since measured good up to its transistor; the way out to the LED is still to be checked |
+| LED driver | drew no current | a new range (22 mA at full scale) and a steadier loop. Rev A's circuit measured good on 2026-12-25; why its LED stayed dark in November is not known |
 | On-board red LED | backwards | another part, the right way round |
 | ADC preamps, photodiode | the two channels share supply noise | each preamp, and the photodiode, has its own filter on -4.2 V |
 | CLK IN | miscounts slow, small sine waves | hysteresis |

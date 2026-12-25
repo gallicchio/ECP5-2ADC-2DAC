@@ -7268,3 +7268,13 @@ As for your tap questions, 1 yes it's empty. 2 yes, it's the same thin U.FL to S
 **The ADC was perhaps never damaged.**  Every bent reading of November was taken while the TAP B cable was on the board and before it came off the scope's CH4
 (2026-11-18 16:1x), and with the Fluke's clip about; both are gone now and the line is straight.  Not proved, and no mechanism is known.  Asked for one test:
 the cable's SMA end back on CH4, then `dc_transfer`.  Rev B has the same taps, so it is worth the two minutes before the order.
+
+## Prompt 234 2026-12-25 15:20
+
+The left jumper was on EXT, not LED. I have now put a jumper on the right (step 2). Probing step 3 gives 0.815 V. Did I have the left "EXT vs LED" jumper in the wrong position before? Should I move it and re-probe?
+
+## Response 234 2026-12-25 15:20 - 15:20 Claude Opus 5.6
+
+**No: EXT was right, before and now, and there is nothing to probe again.**  DAC 1 still asked for 20 mA, so 0.815 V (2.975 V before) means the current
+goes out through the transistor, JP2009 and J210: the LED driver works.  November's dark LED is not explained.  Next: the jumper off J210 and the TAP B
+cable to CH4, one unplugging for both.

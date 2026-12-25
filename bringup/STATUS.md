@@ -4,11 +4,11 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-25 15:17, by Claude (Prompt 233).  The project lives in its own repository,
+Updated: **2026-12-25 15:20, by Claude (Prompt 234).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Where we are (2026-12-25 15:17): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.  Board A on bell passes with
-both analog channels and Ethernet cabled, and its ADC reads straight again (REVB 27).  The LED driver measures good up to its transistor.**  Jason approved
+**Where we are (2026-12-25 15:20): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.  Board A on bell passes with
+both analog channels and Ethernet cabled, and its ADC reads straight again (REVB 27).  The LED driver works, out to J210.**  Jason approved
 rev B's five part swaps and what it leaves out (REVB 1-6, 21-24): its scope is settled.
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
 rev B changes: `REVB.md`'s first lines and `docs/DESIGN.md`, "Rev B".  What Jason does to order it: "Ordering rev B", next.  On the
@@ -16,10 +16,9 @@ bench: "Now", first row.
 
 ## Ordering rev B
 
-**The LED driver no longer stands in the way (2026-12-25 15:15):** rev A's measured good up to its transistor, regulating 20.0 mA (REVB 34).  Still
-untested is the way out to the LED: one reading with a jumper on J210, `figs/revb34_jumper_probe.png`, two minutes, optional.
+**The LED driver works (2026-12-25 15:20, REVB 34):** 20.0 mA out through JP2009 and J210, measured on board A with a jumper in place of the LED.
 
-**One test first, two minutes (REVB 27):** J501 USB PROG unplugged; the SMA end of the thin tan cable on J108 TAP B to the scope's CH4, as in November; plug in;
+**One test first, two minutes (REVB 27):** J501 USB PROG unplugged; the jumper off J210 LED EXT; the SMA end of the thin tan cable on J108 TAP B to the scope's CH4, as in November; plug in;
 the session runs `bench.py v1b --only dc_transfer`.  Straight (under 8 codes): the taps are fine.  Bent (about 12): a scope on a tap upsets both ADC
 channels, and rev B has the same taps: find out why before ordering.
 
@@ -61,7 +60,7 @@ three-cornered hat are in the log (15:17-15:24).
 
 | | |
 |---|---|
-| **2026-12-25 14:37 on** | **J401 ETHERNET is on the local network, for any test of the next few weeks** (Jason): 1000 Mb/s full duplex.  **JP202 is on SMA and J205 DAC 2 OUT -> J102 ADC B IN is fitted** (15:02, checked), beside J204 DAC 1 OUT -> J101 ADC A IN and CLK OUT -> CLK IN.  The bring-up design, version 20261224, runs; **DAC 1 is held at code 6827 for the REVB 34 probe (set 15:06; a reload or a power cycle loses it: set it again first).**  JP2009 was left on EXT with an LED on J210 in November; not checked since. |
+| **2026-12-25 14:37 on** | **J401 ETHERNET is on the local network, for any test of the next few weeks** (Jason): 1000 Mb/s full duplex.  **JP202 is on SMA and J205 DAC 2 OUT -> J102 ADC B IN is fitted** (15:02, checked), beside J204 DAC 1 OUT -> J101 ADC A IN and CLK OUT -> CLK IN.  The bring-up design, version 20261224, runs; **DAC 1 is held at code 6827 for the REVB 34 probe (set 15:06; a reload or a power cycle loses it: set it again first).**  JP2009 is on EXT; a jumper is across J210 (Jason, 15:20), to come off. |
 | **2026-12-24 20:44 on** | board A on bell, J501 USB PROG, D+/D- swapped cable; the new 128 GB card in J504 microSD.  By the board's own look at 20:53: J204 DAC 1 OUT -> J101 ADC A IN still on (TERM in, x1), CLK OUT -> CLK IN still on; nothing on ADC B IN, USB USER, Ethernet or mini-HDMI.  No instrument was touched.  This project's Fluke45 claim of 2026-11-17 is still listed. |
 | **What the session left running** (2026-12-24 20:56) | nothing on bell.  Board A runs the flash's bring-up design, version 20261224.  The card is in SPI mode until its power goes: `sdprobe.py card` (native mode) wants it out and in, or the board unplugged, first. |
 | **Board on the bench** | **A**, reworked: FB6241 gone, a wire from R6222's +3V3 end to its left pad (VPHY 3.3 V); USB PROG through the D+/D- swapped cable.  Board B still in the bag. |
@@ -104,9 +103,7 @@ count ten, plug it in again, card left in; the card is then out of SPI mode.  Wh
 (`figs/rework_ftdi.png` job 1; REVB 12) with its two ohm checks, its first power from the current-limited supply (BRINGUP.md, visit
 1A), then `python3 bringup/sdvisit.py --skip-reader --boards B` for its socket.  The PYNQ card is good; do not overwrite it.
 
-**The REVB 34 probe is done (2026-12-25 15:15, all five as expected).**  What is left, when there is time: `figs/revb34_jumper_probe.png`.  J501 USB
-PROG unplugged; a jumper on JP2009, middle pin to EXT; a jumper across J210 LED EXT; plug in; the session sets DAC 1 to code 6827; then R2508's upper pad:
-about 0.9 V if the way out is good, 2.98 V if it is open.  Take J210's jumper off afterwards.  D201's rework is withdrawn (REVB 33: turned round it would short its two lands).  Later: the scope on J603 TAP -4V2 for REVB 31.
+**REVB 34 is measured and closed for board A (2026-12-25 15:20):** the driver works out to J210; an LED on J210 (JP2009 on EXT) has still to be seen lit.  D201's rework is withdrawn (REVB 33: turned round it would short its two lands).  Later: the scope on J603 TAP -4V2 for REVB 31.
 
 **Before Prompt 174 (the AMOD-P march, paused)**, what was next (both boards' cables were on p11):
 
