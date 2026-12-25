@@ -173,9 +173,9 @@ def draw(sch, ids, fpga):
     # --- the rails header: every rail beside a ground pin, for a scope probe and its ground spring -----
     RAILS = ["+5V", "+3V3", "+1V1", "+2V5", "+3V3_ADC", "+3V3_DAC", "+5VA", "+1V0_PHY", "-4V2"]      # +1V0_PHY since build 26 (reviews: no pin for it); the negative rail last: its flag hangs down
     xt, yt = 100.0, 352.0
-    jr = part(ctx, "Connector_Generic:Conn_02x09_Odd_Even", "J602", "RAILS", "H2x9", xt, yt, ref_at=(xt + 0.5, yt - 16.7), val_at=(xt + 0.5, yt - 14.5), lcsc=None)      # (above the body: the 18-pin symbol is 23 mm tall, centred on its anchor)
+    jr = part(ctx, "Connector_Generic:Conn_02x09_Odd_Even", "J602", "RAILS", "H2x9", xt, yt, mirror="y", ref_at=(xt + 0.5, yt - 18.0), val_at=(xt + 0.5, yt - 15.0), lcsc=None)      # (above the body: the 18-pin symbol is 23 mm tall, centred on its anchor)
     for i, nm in enumerate(RAILS):
-        po = jr.pin(str(2 * i + 1)); pe = jr.pin(str(2 * i + 2))
+        po = jr.pin(str(2 * i + 2)); pe = jr.pin(str(2 * i + 1))      # rails on the EVEN pins since rev B: the top row, beside their printed names (REVB 10)
         # the rails step out to the left (the lowest row furthest), each flag clear of the rows above it
         xo = po[0] - 5.08 - 7.62 * i
         s.wire(*po, xo, po[1])
@@ -184,11 +184,11 @@ def draw(sch, ids, fpga):
         else:
             rail(ctx, xo, po[1], nm, stub=2.54)
         s.wire(*pe, pe[0] + 2.54, pe[1])
-    g0, g1 = jr.pin("2"), jr.pin("18")
+    g0, g1 = jr.pin("1"), jr.pin("17")
     s.wire(g0[0] + 2.54, g0[1], g1[0] + 2.54, g1[1]); gnd(ctx, g1[0] + 2.54, g1[1], stub=2.54)
     for i in range(1, 8):
-        s.junction(jr.pin(str(2 * i + 2))[0] + 2.54, jr.pin(str(2 * i + 2))[1])
-    s.text(xt - 62.0, yt - 19.0, "RAILS header: odd pins the rails, even pins ground (probe with a ground spring)", size=1.2, bold=True)
+        s.junction(jr.pin(str(2 * i + 1))[0] + 2.54, jr.pin(str(2 * i + 1))[1])
+    s.text(xt - 62.0, yt - 19.0, "RAILS header: even pins the rails, odd pins ground (probe with a ground spring)", size=1.2, bold=True)
     # --- power-good LEDs: a dim red LED on every rail --------------------------------------------------
     def pg_led(base, x, y, railname, rval, dref):
         """A red LED and its resistor from the rail to ground; a negative rail hangs from ground instead."""

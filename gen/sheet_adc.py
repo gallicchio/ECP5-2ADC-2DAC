@@ -39,7 +39,7 @@ def channel(ctx, tag, cl, base, alt_name, ids):
     s.wire(xt, cl, *rs.pin(1))
     xc = 68.58
     s.wire(*rs.pin(2), xc, cl)
-    d = part(ctx, "Diode:BAV99", "D%d" % (100 + n), "BAV99", "SOT23", xc, cl - 8.89, rot=0,
+    d = part(ctx, ids["bav99"], "D%d" % (100 + n), "BAV99", "SOT23", xc, cl - 8.89, rot=0,
              ref_at=(xc - 4.0, cl - 12.6), val_at=(xc - 4.0, cl - 12.3))      # (both left of the diodes since build 28: the NOISE line ran through "BAV99")
     s.wire(*d.pin(3), xc, cl)                       # common pin on the signal
     s.wire(*d.pin(1), d.pin(1)[0] - 2.54, d.pin(1)[1]); gnd(ctx, d.pin(1)[0] - 2.54, d.pin(1)[1], "-4V2", stub=3.81, up=True)
@@ -98,10 +98,19 @@ def channel(ctx, tag, cl, base, alt_name, ids):
     # what the pair does, centred under the pair (a block's label stands over the middle of its block)
     ctext(ctx, x1 + 22.86, cl + 36.5, "x1 or x10 per stage by its jumper (9.1 kΩ / 1 kΩ: x10.1): x1, x10 or x100 in all; 1.1 nV/√Hz", 0.9)
     # power unit of the OPA1612 (unit 3): under the gap between its two amplifiers, its capacitors to its left
-    xpw = x1 + 22.86 + 10.16
+    xpw = x1 + 22.86 + 2.54
     pw = part(ctx, ids["opa1612"], u, "OPA1612", "SOIC8", xpw, cl + 55.88, unit=3,
               ref_at=(xpw + 6.0, cl + 54.9), val_at=(xpw + 6.0, cl + 55.9))      # (10 mm lower since build 28: the gain line ran through its +5VA flag and C1101's labels)
-    rail(ctx, *pw.pin("8"), "+5VA", stub=3.81); gnd(ctx, *pw.pin("4"), "-4V2", stub=3.81)
+    rail(ctx, *pw.pin("8"), "+5VA", stub=3.81)
+    # V- through its own 10 R and 10 uF (REVB 31: the charge pump's 2 and 4 MHz lines were three quarters of both
+    # channels' noise at x100): 7 mA drops 70 mV, and 2 MHz falls by 10 ohm over the capacitor's few milliohms
+    yvm = pw.pin("4")[1] + 3.81
+    s.wire(*pw.pin("4"), pw.pin("4")[0], yvm)
+    rvm = R(ctx, base, "10R", pw.pin("4")[0] + 16.51, yvm, horiz=True, ref="R%d" % (1000 + base + 14), ref_at=(pw.pin("4")[0] + 13.5, yvm - 1.6), val_at=(pw.pin("4")[0] + 19.5, yvm - 1.6))
+    s.wire(pw.pin("4")[0], yvm, *rvm.pin(1)); s.junction(pw.pin("4")[0], yvm)
+    gnd(ctx, rvm.pin(2)[0] + 2.54, yvm, "-4V2", stub=2.54); s.wire(*rvm.pin(2), rvm.pin(2)[0] + 2.54, yvm)
+    cvm = C(ctx, base, "10uF", pw.pin("4")[0] + 7.62, yvm + 5.08, fp="C0603", side="right", ref="C%d" % (1000 + base + 7))
+    s.wire(pw.pin("4")[0] + 7.62, yvm, *cvm.pin(1)); s.junction(pw.pin("4")[0] + 7.62, yvm); gnd(ctx, *cvm.pin(2), stub=0); pwr_flag(ctx, pw.pin("4")[0] + 3.81, yvm); s.junction(pw.pin("4")[0] + 3.81, yvm)
     c1 = C(ctx, base, "100nF", xpw - 12.7, pw.pin("8")[1] - 3.81 + 3.81, side="left",
            ref_at=(xpw - 12.7 - 8.0, pw.pin("8")[1] - 1.5), val_at=(xpw - 12.7 - 8.0, pw.pin("8")[1] + 1.6))
     s.wire(pw.pin("8")[0], pw.pin("8")[1] - 3.81, xpw - 12.7, pw.pin("8")[1] - 3.81); s.wire(xpw - 12.7, pw.pin("8")[1] - 3.81, *c1.pin(1))
@@ -354,7 +363,7 @@ def draw(sch, ids, fpga):
     yp = 306.0
     xp = 150.0
     s.text(xp, yp - 4, "Photodiode receiver (channel B, jumper PHOTODIODE)", size=1.6, bold=True)
-    note(ctx, xp, yp, "VBPW34S PIN photodiode: 430-1100 nm, 60 % of its peak at\n"       # (lines under 57 characters: the run to JP1203 passes at x = 221)
+    note(ctx, xp, yp, "PD70-01C PIN photodiode: 400-1100 nm, about 60 % of its peak at\n"       # (lines under 57 characters: the run to JP1203 passes at x = 221)
                       "the red LED's 625 nm. Reverse biased 4.2 V into a\n"
                       "transimpedance amplifier, 10 kΩ: 10 mV per µA.\n"
                       "2.2 pF across it: 9 MHz with the diode at 25 pF (4.2 V),\n"
@@ -371,7 +380,7 @@ def draw(sch, ids, fpga):
     s.wire(*tp, tp[0] - 6.35, tp[1]); gnd(ctx, tp[0] - 6.35, tp[1], stub=2.54)
     # rot 270: cathode up to the summing node (virtual ground), anode down to -4V4:
     # reverse biased by the negative rail
-    pd = part(ctx, "Device:D_Photo", "D103", "VBPW34S", "PD", tm[0] - 15.24, tm[1] + 12.7, rot=270,
+    pd = part(ctx, "Device:D_Photo", "D103", "PD70-01C/TR7", "PD", tm[0] - 15.24, tm[1] + 12.7, rot=270,
               ref_at=(tm[0] - 12.0, tm[1] + 11.0), val_at=(tm[0] - 12.0, tm[1] + 14.0))
     kk, aa = pd.pin(1), pd.pin(2)
     xs_ = tm[0] - 2.54

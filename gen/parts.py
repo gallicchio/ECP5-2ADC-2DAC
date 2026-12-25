@@ -39,7 +39,7 @@ FP = {   # footprint shorthands
     "SOD323": "Diode_SMD:D_SOD-323",
     "SMA_D": "Diode_SMD:D_SMA",
     "LED0603": "LED_SMD:LED_0603_1608Metric",
-    "LED2835": "easyeda:LED-SMD_L3.5-W2.8-RD",
+    "LED1206": "LED_SMD:LED_1206_3216Metric",
     "C_1206": "Capacitor_SMD:C_1206_3216Metric",
     "C_1812": "Capacitor_SMD:C_1812_4532Metric",
     "R1206": "Resistor_SMD:R_1206_3216Metric",
@@ -72,6 +72,7 @@ FP = {   # footprint shorthands
     "H2x9": "Connector_PinHeader_2.54mm:PinHeader_2x09_P2.54mm_Vertical",
     "RGB1615": "easyeda:LED-ARRAY-SMD_4P-L1.6-W1.5-BR_XL-1615RGBC-RF",   # LCSC's land pattern for C965840 (easyeda2kicad)
     "TP": "TestPoint:TestPoint_Pad_D1.5mm",
+    "TP1": "TestPoint:TestPoint_Pad_D1.0mm",
     "HOLE": "MountingHole:MountingHole_3.2mm_M3_Pad",
 }
 
@@ -80,7 +81,7 @@ FP = {   # footprint shorthands
 # ---------------------------------------------------------------------------
 LCSC = {
     # --- the ICs -----------------------------------------------------------
-    ("LFE5U-25F-6BG256C", "BGA256"): ("C1521614", "the only ECP5 JLCPCB stocks in quantity (81 on 2026-10-01); $14.25"),
+    ("LFE5U-25F-7BG256I", "BGA256"): ("C1550762", "rev B: the -7, -40..100 C grade of rev A's LFE5U-25F-6BG256C (C1521614, sold out 2026-12-25); 703 free, $24; the same die and bitstreams"),
     ("AD9238BSTZ-65", "LQFP64_7"): ("C514277", "dual 12-bit 65 MSPS ADC, 21 in stock, $71; two AD9226 would be $157"),
     ("AD9767ASTZRL", "LQFP48"): ("C653820", "dual 14-bit 125 MSPS DAC, 147 in stock, $14"),
     ("RTL8211F-CG", "WQFN40"): ("C187932", "gigabit RGMII PHY with internal 1.0 V switcher, 88k in stock, $1.38"),
@@ -99,7 +100,7 @@ LCSC = {
     ("LM27761DSGR", "DFN8"): ("C129351", "inverting charge pump + LDO for -4.5 V, 21k in stock, $1.31"),
     ("PCA9306DC1Z", "VSSOP8"): ("C5119911", "HDMI DDC level shifter, 3723 in stock, $0.74"),
     ("SN74LVC1GU04DBVR", "SOT23-5"): ("C81934", "unbuffered inverter, self-biased clock squarer (GPSDO front end), 1748 in stock"),
-    ("SN74LVC1G17DBVR", "SOT23-5"): ("C7836", "Schmitt buffer, 58k in stock"),
+    ("SN74LVC1G17QDBVRQ1", "SOT23-5"): ("C202202", "Schmitt buffer, TI's automotive grade of the DBVR (C7836, sold out 2026-12-25); same package and pins; 9694 free, $0.85"),
     ("USBLC6-2SC6", "SOT23-6"): ("C2827654", "USB ESD, 90k in stock, $0.05"),
     ("SS8050", "SOT23"): ("C2150", "Basic NPN, 1.5 A, for the LED driver"),
     ("BAV99", "SOT23"): ("C2500", "Basic dual clamp diode"),
@@ -107,11 +108,11 @@ LCSC = {
     ("SS34", "SMA_D"): ("C8678", "Basic 3 A 40 V Schottky (SMA, 70 C/W): the bench input since build 32 -- the B5819W was 1 A / 0.5 W behind a 2 A fuse"),
     ("AO3401A", "SOT23"): ("C15127", "Basic P-FET, -30 V, 4 A, 60 mohm at -4.5 V: USB PROG's switch since build 32, off while a bench supply is on J601 (no back-feed into the laptop)"),
     ("2.2R", "R1206"): ("C2907376", "2.2 ohm 1206 0.25 W ahead of the ADC's LDO (build 32): 0.1 W of its 0.36 W at 65 MS/s"),
-    ("VBPW34S", "PD"): ("C145262", "PIN photodiode 430-1100 nm, 24k in stock, $0.60"),
-    ("XL-2835SURC-05", "LED2835"): ("C2843878", "red 0.4 W emitter (2835), 217k in stock, $0.06"),
+    ("PD70-01C/TR7", "PD"): ("C131196", "Everlight PIN photodiode 400-1100 nm, the VBPW34S's outline, land and anode lead (C145262, sold out 2026-12-24); 35 uA at 1 mW/cm2 against 55; 24k free, $0.21"),
+    ("NCD1206R1", "LED1206"): ("C84270", "NationStar red 1206, 623 nm, 195 mcd, 25 mA max; green cathode mark on terminal 1; 94k free, $0.03 (rev A's 2835 went on backwards: REVB 33)"),
     ("DSWB04LHGET", "DIP4"): ("C99418", "4-way DIP switch (noise-source resistors), 51k in stock, $0.21"),
     ("TS-1088-AR02016", "SW_1088"): ("C720477", "Basic tactile switch, the one that fits (jlcbuild README)"),
-    ("USB4105-GF-A-120", "USBC"): ("C5184243", "USB-C 16P receptacle, the Icepi Zero's part, 3949 in stock"),
+    ("USB4105-GF-A-060", "USBC"): ("C3025063", "USB-C 16P receptacle; the -120 of rev A (C5184243, sold out 2026-12-24) with 0.60 mm shell stakes; same land; 877 free, $1.20"),
     ("BWSMA-KWE-Z001", "SMA"): ("C496551", "edge SMA, 158k in stock, $0.53 (hand soldered)"),
     ("R-RJ45R08P-C000", "RJ45"): ("C386757", "plain shielded RJ45, 53k in stock, $0.45 (through-hole; JLCPCB fits it)"),
     ("G2406S", "MAG24"): ("C507595", "1000BASE-T magnetics with 4 separate chip-side centre taps, 30k in stock, $0.47"),
@@ -173,7 +174,7 @@ CAP = {
 # hand-solder list.
 ALIASES = {"AD9238": "AD9238BSTZ-65", "AD9767": "AD9767ASTZRL", "OPA2810": "OPA2810IDR", "OPA1612": "OPA1612AIDR",
            "THS4521": "THS4521IDGKR", "mini HDMI": "A71-05H4-111N1", "microSD": "TF-01A", "SMA": "BWSMA-KWE-Z001",
-           "RJ45": "R-RJ45R08P-C000", "USBC": "USB4105-GF-A-120", "U.FL": "U.FL-R-SMT-1(80)"}
+           "RJ45": "R-RJ45R08P-C000", "USBC": "USB4105-GF-A-060", "U.FL": "U.FL-R-SMT-1(80)"}
 
 
 # Through-hole parts JLCPCB fits since 2026-10-06 (Jason: "even if it costs extra"; the USB-C's shell
@@ -262,6 +263,25 @@ def make_antiparallel(lib_id, value="BAV99"):
     out.append(kisch._pin("3", "~", 0.0, 3.81, 270, 1.27, "passive"))
     out.append(kisch._pin("1", "~", -1.27, -3.81, 90, 1.27, "passive"))
     out.append(kisch._pin("2", "~", 1.27, -3.81, 90, 1.27, "passive"))
+    out.append(')')
+    out += ['(embedded_fonts no)', ')']
+    return SYMS.define(lib_id, "\n".join(out))
+
+
+def make_series_pair(lib_id, value="BAV99"):
+    """The BAV99 as its data sheet draws it: two diodes in series, pin 1 A1, pin 3 K1/A2 in the middle, pin 2 K2.  Pins
+    where KiCad's Diode:BAV99 has them (whose names, K A K, are a different part's: REVB 15)."""
+    name = lib_id.split(":", 1)[1]
+    out = kisch._hdr(name, "D", value, 6.0, keywords="dual series diode, clamp to two rails")
+    out.append('(symbol "%s_1_1"' % name)
+    for x0 in (-5.08, 2.54):
+        out.append(kisch._poly([(x0, 1.27), (x0 + 2.54, 0.0), (x0, -1.27), (x0, 1.27)], fill="outline"))
+        out.append(kisch._poly([(x0 + 2.54, 1.27), (x0 + 2.54, -1.27)]))
+    out.append(kisch._poly([(-2.54, 0.0), (2.54, 0.0)]))
+    out.append(kisch._poly([(0.0, 0.0), (0.0, -2.54)]))
+    out.append(kisch._pin("1", "A1", -7.62, 0.0, 0, 2.54, "passive"))
+    out.append(kisch._pin("2", "K2", 7.62, 0.0, 180, 2.54, "passive"))
+    out.append(kisch._pin("3", "K1A2", 0.0, -5.08, 90, 2.54, "passive"))
     out.append(')')
     out += ['(embedded_fonts no)', ')']
     return SYMS.define(lib_id, "\n".join(out))
@@ -482,11 +502,11 @@ def define_symbols(fpga_json):
     ids["hdmi"] = make_box("ours:HDMI_C", [dict(left=[(n, nm, "passive") for n, nm in hd], w=17.78)],
                            ref="J", value="A71-05H4-111N1", keywords="mini HDMI type C receptacle")
 
-    # --- microSD TF-01A: 8 contacts + 2 detect + shield ----------------------
+    # --- microSD TF-01A: 8 contacts, pad 9 the card-detect switch (to the shell), pads 10-13 the shell ----
     # VDD on top (its flag goes up freely), the five pulled-up lines and CLK as
     # a group (drawn as a staircase of pull-ups), then ground, detect, shield.
     sdp = [("4", "VDD"), ("", ""), ("1", "DAT2"), ("2", "DAT3/CD"), ("3", "CMD"), ("7", "DAT0"), ("8", "DAT1"), ("5", "CLK"),
-           ("", ""), ("6", "VSS"), ("9", "CD1"), ("10", "CD2"), ("SH", "SHIELD")]
+           ("", ""), ("6", "VSS"), ("", ""), ("9", "CD"), ("", ""), ("10", "SHELL"), ("11", "SHELL"), ("12", "SHELL"), ("13", "SHELL")]
     ids["usd"] = make_box("ours:microSD", [dict(left=[(n, nm, "passive") for n, nm in sdp], w=17.78)],
                           ref="J", value="TF-01A", keywords="microSD push-push socket")
 
@@ -529,6 +549,7 @@ def define_symbols(fpga_json):
     ids["sma_out"] = make_coax("ours:SMA_out", value="SMA", side="left")
     ids["ufl"] = make_coax("ours:UFL_tap", value="U.FL", side="left")
     ids["ap_diode"] = make_antiparallel("ours:BAV99_antiparallel")           # the anti-parallel pair across each FDA's inputs
+    ids["bav99"] = make_series_pair("ours:BAV99")                            # the clamps D101, D102
     ids["cmp"] = make_comparator("ours:TLV3501", "TLV3501AIDBVR")             # the CLK IN comparator        # the monitor taps: pin 1 signal, pin 2 the shell (both ground pads)
     # --- RGB LED, common anode.  LCSC's land pattern for the XL-1615RGBC-RF numbers the pads 1 R, 2 anode,
     # 3 B, 4 G (the datasheet numbers the same four pads 1 R, 2 anode, 3 G, 4 B going round the other way;

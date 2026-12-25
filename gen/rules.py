@@ -2,6 +2,8 @@
 JLC06161H-7628 6-layer stackup, net classes, and the custom DRC rules."""
 import json, os
 
+REV = "B"                          # printed on the board, the sheets, the release: one place
+
 # JLCPCB, multilayer, from their capabilities page (fetched 2026-10-01):
 #   track/space 0.09/0.09 mm (3.5 mil), 3 mil accepted inside BGA fan-outs;
 #   via 0.25 mm pad on a 0.15 mm hole; via-in-pad filled & capped is the

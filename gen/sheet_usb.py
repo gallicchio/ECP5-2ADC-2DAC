@@ -11,7 +11,7 @@ def usbc(ctx, ref, x, y, ids, name, base):
     D- and VBUS nodes to its right; the VBUS wire runs on past the CC
     resistors to (xv, y) so the ESD diode's supply pin can tie in there."""
     s = ctx.s
-    j = part(ctx, "Connector:USB_C_Receptacle_USB2.0_16P", ref, "USB4105-GF-A-120", "USBC", x, y,
+    j = part(ctx, "Connector:USB_C_Receptacle_USB2.0_16P", ref, "USB4105-GF-A-060", "USBC", x, y,
              ref_at=(x - 10.0, y - 23.0), val_at=(x + 3.5, y + 25.0))      # (value right of the GND stem since build 28: it ran through it)
     s.text(x - 10.0, y - 26.0, name, size=1.6, bold=True)
     vb = j.pin("A4"); cc1, cc2 = j.pin("A5"), j.pin("B5")
@@ -59,7 +59,7 @@ def draw(sch, ids, fpga):
                       "(openFPGALoader -c ft2232), channel B the serial console, so the console stays open while a bitstream\n"
                       "loads and the whole boot can be captured. Its USB-C also powers the board (VBUS to the power sheet).\n"
                       "USB USER: the second USB-C goes straight to FPGA pins (ULX3S style) for a soft USB device\n"
-                      "(full speed: 27 Ω series, 15 kΩ pull-downs, a 1.5 kΩ pull-up on D+ switched by an FPGA pin).\n"
+                      "(full speed: 27 Ω series, a 1.5 kΩ pull-up on D+ driven by an FPGA pin, 100 kΩ to hold an empty port low).\n"
                       "GPDI is the ULX3S / Icepi 22 nF-coupled HDMI; its DDC I2C is level shifted to 5 V. The microSD is wired 4-bit with pull-ups.", w=230, size=1.1)
     hp = []
     # --- FTDI USB-C -----------------------------------------------------------------
@@ -71,7 +71,8 @@ def draw(sch, ids, fpga):
     # FT2232H
     xf = 170.0
     u = part(ctx, "Interface_USB:FT2232HL", "U502", "FT2232HL", "LQFP64_10", xf, 150.0, ref_at=(xf + 20.0, 86.0), val_at=(xf - 32.0, 212.0))
-    dmp, dpp = u.pin("8"), u.pin("7")
+    # FT2232HL: pin 7 is DM, pin 8 is DP (DS_FT2232H table 3.1).  Rev A had the two crossed (REVB 13)
+    dmp, dpp = u.pin("7"), u.pin("8")
     s.wire(*e6, dmp[0] - 5.08, e6[1]); s.wire(dmp[0] - 5.08, e6[1], dmp[0] - 5.08, dmp[1]); s.wire(dmp[0] - 5.08, dmp[1], *dmp)
     s.wire(*e4, dpp[0] - 7.62, e4[1]); s.wire(dpp[0] - 7.62, e4[1], dpp[0] - 7.62, dpp[1]); s.wire(dpp[0] - 7.62, dpp[1], *dpp)
     # REF, RESET, TEST
@@ -117,14 +118,19 @@ def draw(sch, ids, fpga):
     s.wire(*cs_, ecs[0] - 2.54, cs_[1]); s.wire(ecs[0] - 2.54, cs_[1], ecs[0] - 2.54, ecs[1]); s.wire(ecs[0] - 2.54, ecs[1], *ecs)
     s.wire(*clk_, ecs[0] - 5.08, clk_[1]); s.wire(ecs[0] - 5.08, clk_[1], ecs[0] - 5.08, eclk[1]); s.wire(ecs[0] - 5.08, eclk[1], *eclk)
     xn = di[0] - 10.16
-    s.wire(*di, xn, di[1]); pullup(ctx, 1230, xn, di[1], "10k", "+3V3", side="left")
-    rd = R(ctx, 1230, "2.2k", xn + 3.81, do_[1], horiz=True, ref_at=(xn + 1.2, do_[1] + 3.4), val_at=(xn + 1.2, do_[1] + 3.7))      # (both under the body since build 28: the designator sat on it)
+    # the 10 k pull-up is on the memory's DO, the 2.2 k between DO and EEDATA (FTDI's circuit).  Rev A had it on EEDATA:
+    # a zero from DO reached the FT2232H through the divider as 0.8-0.9 V against its 0.8 V limit (REVB 37)
+    s.wire(*di, xn, di[1])
+    rd = R(ctx, 1230, "2.2k", xn + 3.81, do_[1], horiz=True, ref="R6232", ref_at=(xn - 9.5, do_[1] + 1.4), val_at=(xn - 9.5, do_[1] + 1.7), fsize=1.0)      # (both under the body since build 28: the designator sat on it)
     s.wire(*do_, *rd.pin(2)); s.junction(xn, do_[1])
+    xpu = rd.pin(2)[0]                       # stands clear of DI's wire, which crosses its lower lead
+    rpu_ = R(ctx, 1230, "10k", xpu, do_[1] - 8.89, side="left"); s.junction(xpu, do_[1]); s.wire(*rpu_.pin(2), xpu, do_[1]); rail(ctx, *rpu_.pin(1), "+3V3", stub=0)
     yd = 184.15
     s.wire(xn, di[1], xn, yd); s.wire(xn, yd, edat[0] - 7.62, yd); s.wire(edat[0] - 7.62, yd, edat[0] - 7.62, edat[1]); s.wire(edat[0] - 7.62, edat[1], *edat)
     rail(ctx, *ee.pin("6"), "+3V3", stub=0); gnd(ctx, *ee.pin("2"), stub=0)      # (no stubs since build 28: the box grew for its VCC/VSS names)
     label_node(ctx, 45.0, ecs[1] - 2.0, "optional: a blank EEPROM still enumerates;\nprogram it with ftdi_eeprom for a custom name", side="right", size=0.85)
-    # power pins: VREGIN 3.3 V; VREGOUT 1.8 V feeds VCORE x3 directly and VPHY + VPLL through a bead
+    # power pins: VREGIN 3.3 V; VREGOUT 1.8 V feeds VCORE x3 and nothing else.  VPHY and VPLL are 3.0-3.6 V inputs
+    # (DS_FT2232H table 3.1 and figure 6.1): +3V3 through a bead.  Rev A fed them the 1.8 V and never enumerated (REVB 12)
     vregin, vregout = u.pin("50"), u.pin("49")
     s.wire(*vregin, vregin[0] - 7.62, vregin[1]); rail(ctx, vregin[0] - 7.62, vregin[1], "+3V3", stub=3.81)
     tops = [u.pin(n) for n in ("12", "37", "64")]
@@ -138,13 +144,14 @@ def draw(sch, ids, fpga):
     xo = vregout[0] - 10.16
     s.wire(*vregout, xo, vregout[1]); s.wire(xo, vregout[1], xo, yfeed); s.wire(xo, yfeed, tops[0][0], yfeed); s.wire(tops[0][0], yfeed, tops[0][0], ybar)
     rail(ctx, xo, yfeed, "+1V8_FTDI", stub=0)
-    label_node(ctx, tops[0][0] - 24.0, yfeed - 2.0, "VREGOUT: internal 1.8 V, feeds VCORE x3, VPLL, VPHY", side="right", size=0.85)
+    label_node(ctx, tops[0][0] - 24.0, yfeed - 5.0, "VREGOUT: internal 1.8 V, feeds VCORE x3 only", side="right", size=0.85)
     ypb = vphy[1] - 2.54
     s.wire(*vphy, vphy[0], ypb); s.wire(*vpll, vpll[0], ypb); s.wire(vphy[0], ypb, vpll[0], ypb); s.junction(vphy[0], ypb)
     fb = part(ctx, "Device:FerriteBead", ctx.ref("FB", 1240), "600R@100MHz", "L0603", vphy[0], ypb - 5.08, rot=0, lcsc="C85833",
               ref_at=(vphy[0] - 3.2, ypb - 6.6), val_at=(vphy[0] - 3.2, ypb - 6.3), justify="right")
     fa, fb_ = sorted([fb.pin(1), fb.pin(2)], key=lambda q: q[1])
-    s.wire(vphy[0], ypb, *fb_); s.wire(*fa, vphy[0], yfeed); s.junction(vphy[0], yfeed); pwr_flag(ctx, vpll[0], ypb)
+    s.wire(vphy[0], ypb, *fb_); rail(ctx, *fa, "+3V3", stub=0); pwr_flag(ctx, vpll[0], ypb)
+    label_node(ctx, vphy[0] - 27.0, ypb - 9.0, "VPHY, VPLL: 3.3 V", side="right", size=0.85)
     cv = C(ctx, 1240, "100nF", vphy[0] - 6.35, ypb, horiz=True, ref_at=(vphy[0] - 11.5, ypb + 3.4), val_at=(vphy[0] - 11.5, ypb + 3.7))
     s.wire(vphy[0], ypb, *cv.pin(2)); s.power("GND", *cv.pin(1), down=True, rot=270)
     yv = vio[0][1] - 11.43
@@ -197,26 +204,26 @@ def draw(sch, ids, fpga):
     # D-
     r_n = R(ctx, 1320, "27R", xs, f6[1], horiz=True, ref_at=(xs - 2.6, f6[1] - 1.6), val_at=(xs + 4.0, f6[1] - 1.6))
     s.wire(*f6, *r_n.pin(1)); s.junction(xpd, f6[1])
-    pd_n = R(ctx, 1320, "15k", xpd, f6[1] + 6.35, side="right"); s.wire(xpd, f6[1], *pd_n.pin(1)); gnd(ctx, *pd_n.pin(2), stub=1.27)
+    pd_n = R(ctx, 1320, "100k", xpd, f6[1] + 6.35, side="right"); s.wire(xpd, f6[1], *pd_n.pin(1)); gnd(ctx, *pd_n.pin(2), stub=1.27)
     s.wire(*r_n.pin(2), x_dn_end, f6[1]); s.hlabel(x_dn_end, f6[1], "USB_DN", shape="bidirectional")
     # D+
     xj = f4[0] + 2.54
     s.wire(*f4, xj, f4[1]); s.wire(xj, f4[1], xj, y_dp); s.wire(xj, y_dp, xpd, y_dp)
     r_p = R(ctx, 1310, "27R", xs, y_dp, horiz=True, ref_at=(xs - 2.6, y_dp - 1.6), val_at=(xs + 4.0, y_dp - 1.6))
     s.wire(xpd, y_dp, *r_p.pin(1)); s.junction(xpd, y_dp)
-    pd_p = R(ctx, 1310, "15k", xpd, y_dp + 6.35, side="right"); s.wire(xpd, y_dp, *pd_p.pin(1)); gnd(ctx, *pd_p.pin(2), stub=1.27)
+    pd_p = R(ctx, 1310, "100k", xpd, y_dp + 6.35, side="right"); s.wire(xpd, y_dp, *pd_p.pin(1)); gnd(ctx, *pd_p.pin(2), stub=1.27)
     s.wire(*r_p.pin(2), x_dp_end, y_dp); s.hlabel(x_dp_end, y_dp, "USB_DP", shape="bidirectional")
     hp += [("USB_DP", "bidirectional"), ("USB_DN", "bidirectional")]
-    # pull-up: FPGA pin -> 1 k -> 1N4148 -> D+
+    # pull-up: the FPGA pin drives 1.5 k straight onto D+ (high: a full-speed device; tri-stated: detached).  Rev A had
+    # 1 k and a 1N4148 here and a host's 15 k pull-downs on both lines: about 2.4 V on D+ with a host attached, against
+    # the 2.7 V a device must hold (REVB 20).  Now 3.3 V x 13 k / 14.5 k = 2.96 V.  The 100 k only hold an empty port low
     y_pu = y_dp + 10.16
     x_lab = f6[0] + 22.86
     s.hlabel(x_lab, y_pu, "USB_PULLUP", shape="input", rot=180); hp.append(("USB_PULLUP", "input"))
-    rpu = R(ctx, 1310, "1k", x_lab + 6.35, y_pu, horiz=True, ref_at=(x_lab + 3.8, y_pu - 1.6), val_at=(x_lab + 10.3, y_pu - 1.6))
+    rpu = R(ctx, 1310, "1.5k", x_lab + 6.35, y_pu, horiz=True, ref_at=(x_lab + 3.8, y_pu - 1.6), val_at=(x_lab + 10.3, y_pu - 1.6))
     s.wire(x_lab, y_pu, *rpu.pin(1))
-    dpu = part(ctx, "Device:D", "D501", "1N4148W", "SOD123", rpu.pin(2)[0] + 7.62, y_pu, rot=180,
-               ref_at=(rpu.pin(2)[0] + 3.8, y_pu - 2.3), val_at=(rpu.pin(2)[0] + 3.8, y_pu + 1.8), lcsc="C81598")
-    s.wire(*rpu.pin(2), *dpu.pin(2)); s.wire(*dpu.pin(1), x_join, y_pu); s.wire(x_join, y_pu, x_join, y_dp); s.junction(x_join, y_dp)
-    label_node(ctx, x_lab + 2.0, y_pu + 6.0, "drive high to appear as a full-speed device", side="right", size=0.85)
+    s.wire(*rpu.pin(2), x_join, y_pu); s.wire(x_join, y_pu, x_join, y_dp); s.junction(x_join, y_dp)
+    label_node(ctx, x_lab + 2.0, y_pu + 6.0, "drive high to appear as a full-speed device, tri-state to detach", side="right", size=0.85)
 
     # --- GPDI / mini HDMI ---------------------------------------------------------------
     xh = 440.0
@@ -279,19 +286,37 @@ def draw(sch, ids, fpga):
     # --- microSD: pull-ups as a staircase, each line turning up at its own label ------------
     xs_ = 440.0
     sd = part(ctx, ids["usd"], "J504", "microSD", "USD", xs_, 260.0, ref_at=(xs_ - 9.0, 238.0), val_at=(xs_ - 9.0, 283.0))
-    s.text(xs_ - 60.0, 232.0, "microSD, 4-bit SD bus", size=1.6, bold=True)
+    s.text(xs_ - 60.0, 226.0, "microSD, 4-bit SD bus", size=1.6, bold=True)
     for k, (pin_, nm) in enumerate((("1", "SD_D2"), ("2", "SD_D3"), ("3", "SD_CMD"), ("7", "SD_D0"), ("8", "SD_D1"))):
         p = sd.pin(pin_)
         xk = p[0] - 12.7 - k * 15.24
         s.wire(*p, xk, p[1]); s.hlabel(xk, p[1], nm, shape="bidirectional", rot=180)
         pullup(ctx, 1500, xk, p[1], "47k", "+3V3")
         hp.append((nm, "bidirectional"))
-    p = sd.pin("5"); s.wire(*p, p[0] - 12.7, p[1]); s.hlabel(p[0] - 12.7, p[1], "SD_CLK", shape="bidirectional", rot=180); hp.append(("SD_CLK", "bidirectional"))
+    # card detect (REVB 36): the socket's switch joins pad 9 to the shell; a sixth 47 k holds the FPGA pin up otherwise
+    pcd = sd.pin("9"); xk = pcd[0] - 12.7 - 5 * 15.24
+    s.wire(*pcd, xk, pcd[1]); s.hlabel(xk, pcd[1], "SD_CD", shape="output", rot=180); hp.append(("SD_CD", "output"))
+    pullup(ctx, 1500, xk + 5.08, pcd[1], "47k", "+3V3", down=False)
+    # the clock: 22 R at the FPGA (REVB 36).  Test pads on CLK, CMD and DAT0
+    p = sd.pin("5")
+    rck = R(ctx, 1500, "22R", p[0] - 38.1, p[1], horiz=True, ref="R6507", ref_at=(p[0] - 41.0, p[1] - 1.6), val_at=(p[0] - 35.0, p[1] - 1.6), fsize=1.0)
+    s.wire(*p, *rck.pin(2)); s.wire(*rck.pin(1), p[0] - 58.42, p[1]); s.hlabel(p[0] - 58.42, p[1], "SD_CLK", shape="input", rot=180); hp.append(("SD_CLK", "input"))
+    s.label(p[0] - 24.0, p[1], "SD_CLK_R", size=1.0)
+    for k, (nm, val) in enumerate((("SD_CLK_R", "SD CLK"), ("SD_CMD", "SD CMD"), ("SD_D0", "SD D0"))):
+        xt, yt = xs_ - 60.0 + 15.24 * k, 312.0
+        part(ctx, "Connector:TestPoint", "TP%d" % (k + 1), val, "TP1", xt, yt, ref_at=(xt + 2.5, yt - 4.0), val_at=(xt + 2.5, yt - 2.0), fsize=1.0)
+        s.wire(xt, yt, xt, yt + 5.08); s.label(xt, yt + 5.08, nm, size=1.0, rot=90)
     vdd, vss = sd.pin("4"), sd.pin("6")
     s.wire(*vdd, vdd[0] - 5.08, vdd[1]); rail(ctx, vdd[0] - 5.08, vdd[1], "+3V3", stub=3.81)
     s.wire(*vss, vss[0] - 5.08, vss[1]); gnd(ctx, vss[0] - 5.08, vss[1], stub=0)
-    for pin_ in ("9", "10"):
-        s.nc(*sd.pin(pin_))
-    sh = sd.pin("SH"); s.wire(*sh, sh[0] - 5.08, sh[1]); gnd(ctx, sh[0] - 5.08, sh[1], stub=2.54)
+    # the shell's four tabs, pads 10-13, to ground: on rev A they had no net, so neither the shell nor the switch worked
+    shp = [sd.pin(n) for n in ("10", "11", "12", "13")]
+    xsh = shp[0][0] - 5.08
+    for q_ in shp:
+        s.wire(*q_, xsh, q_[1])
+    s.wire(xsh, shp[0][1], xsh, shp[-1][1])
+    for q_ in shp[1:-1]:
+        s.junction(xsh, q_[1])
+    gnd(ctx, xsh, shp[-1][1], stub=2.54)
     decouple(ctx, 1510, 480.0, 300.0, "+3V3", ["10uF", "100nF"], label="SD card supply")
     return hp

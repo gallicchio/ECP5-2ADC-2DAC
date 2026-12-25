@@ -161,14 +161,14 @@ def draw(sch, ids, fpga):
     s.wire(*bp, bp[0] - 2.54, bp[1]); gnd(ctx, bp[0] - 2.54, bp[1], stub=2.54)
     s.wire(*bm, bm[0] - 2.54, bm[1]); s.wire(bm[0] - 2.54, bm[1], bm[0] - 2.54, bm[1] + 6.35); s.wire(bm[0] - 2.54, bm[1] + 6.35, bo[0] + 2.54, bm[1] + 6.35); s.wire(bo[0] + 2.54, bm[1] + 6.35, bo[0] + 2.54, bo[1]); s.wire(*bo, bo[0] + 2.54, bo[1])
     label_node(ctx, bo[0] + 3.5, bo[1] + 0.5, "spare half, parked", side="right", size=0.85)
-    # --- LED driver on channel 1: V to I, 0..50 mA -------------------------------
+    # --- LED driver on channel 1: V to I, 0..22 mA (rev A: 10 ohm, 0..48 mA, over a 1206 or a 5 mm LED's 25 mA) -------------------------------
     yl = 300.0
     xl0 = 300.0
     s.text(xl0, yl - 4, "LED driver (channel 1): the DAC's unipolar node drives a current source", size=1.6, bold=True)
-    note(ctx, xl0, yl, "I_LED = VA1 / 10 Ω = 0 to 48 mA, linear in the DAC code.\n"
-                       "DC coupled: a code of 8192 is a 24 mA bias, and a sine on top of it is intensity modulation.\n"
-                       "JP2009 picks the on-board red LED (625 nm) or your own on J210 (anode to +5 V, cathode to the driver).\n"
-                       "Bandwidth is set by the transistor and the OPA2810: a few MHz.", w=150, size=0.95)
+    note(ctx, xl0, yl, "I_LED = VA1 / 22 Ω = 0 to 22 mA, linear in the DAC code.\n"
+                       "DC coupled: a code of 8192 is an 11 mA bias, and a sine on top of it is intensity modulation.\n"
+                       "JP2009 picks the on-board red LED (623 nm) or your own on J210 (anode to +5 V, cathode to the driver).\n"
+                       "1 kΩ and 22 pF close the loop round the op amp above 7 MHz, so the transistor cannot make it ring.", w=150, size=0.95)
     d = part(ctx, ids["opa2810"], "U202", "OPA2810", "SOIC8", xl0 + 40.0, yl + 48.0, unit=2,
              ref_at=(xl0 + 39.0, yl + 42.0), val_at=(xl0 + 39.0, yl + 42.3))      # (10 mm lower since build 28: the LED's +5V flag stood in the note)
     dp, dm, do = d.pin("5"), d.pin("6"), d.pin("7")
@@ -180,16 +180,22 @@ def draw(sch, ids, fpga):
              ref_at=(rb.pin(2)[0] + 12.0, do[1] - 1.5), val_at=(rb.pin(2)[0] + 12.0, do[1] + 0.0))
     s.wire(*rb.pin(2), *q.pin(1))
     e, c_ = q.pin(2), q.pin(3)
-    rs = R(ctx, 500, "10R", e[0], e[1] + 6.35, side="right")
+    rs = R(ctx, 500, "22R", e[0], e[1] + 6.35, side="right")
     s.wire(*e, *rs.pin(1)); gnd(ctx, *rs.pin(2), stub=1.27)
-    s.wire(*dm, dm[0] - 2.54, dm[1]); s.wire(dm[0] - 2.54, dm[1], dm[0] - 2.54, e[1] + 12.7); s.wire(dm[0] - 2.54, e[1] + 12.7, e[0] - 5.08, e[1] + 12.7)
+    # rev B: the emitter comes back through 1 k, and 22 pF from the op amp's own output takes over at high frequency
+    yfb = e[1] + 12.7
+    s.wire(*dm, dm[0] - 2.54, dm[1]); s.wire(dm[0] - 2.54, dm[1], dm[0] - 2.54, yfb)
+    rfb = R(ctx, 500, "1k", dm[0] + 7.62, yfb, horiz=True, ref="R2510", ref_at=(dm[0] + 5.0, yfb + 3.2), val_at=(dm[0] + 10.6, yfb + 3.2), fsize=1.0)
+    s.wire(dm[0] - 2.54, yfb, *rfb.pin(1)); s.wire(*rfb.pin(2), e[0] - 5.08, yfb)
+    cfb = C(ctx, 500, "22pF", dm[0] + 5.08, yfb - 5.08, horiz=True, ref="C2503", ref_at=(dm[0] - 1.0, yfb - 6.6), val_at=(dm[0] + 6.5, yfb - 6.6), fsize=1.0)
+    s.wire(dm[0] - 2.54, yfb - 5.08, *cfb.pin(1)); s.junction(dm[0] - 2.54, yfb - 5.08); s.wire(*cfb.pin(2), do[0] + 1.27, yfb - 5.08); s.wire(do[0] + 1.27, yfb - 5.08, do[0] + 1.27, do[1]); s.junction(do[0] + 1.27, do[1])
     s.wire(e[0] - 5.08, e[1] + 12.7, e[0] - 5.08, e[1] + 1.27); s.wire(e[0] - 5.08, e[1] + 1.27, e[0], e[1] + 1.27)
-    label_node(ctx, e[0] + 9.0, e[1] + 8.0, "10 Ω sense: 48 mA full scale", side="right", size=0.85)
+    label_node(ctx, e[0] + 9.0, e[1] + 8.0, "22 Ω sense: 22 mA full scale", side="right", size=0.85)
     jl = part(ctx, "Jumper:Jumper_3_Open", "JP2009", "LED", "H1x3", c_[0], c_[1] - 10.16, rot=0,
               ref_at=(c_[0] + 7.0, c_[1] - 11.5), val_at=(c_[0] + 7.0, c_[1] - 9.3))      # designator above the wire to J210, value below it
     ja, jb, jc = jl.pin(1), jl.pin(3), jl.pin(2)
     s.wire(*c_, *jc)
-    led = part(ctx, "Device:LED", "D201", "XL-2835SURC-05", "LED2835", ja[0] - 10.16, ja[1] - 7.62, rot=90,
+    led = part(ctx, "Device:LED", "D201", "NCD1206R1", "LED1206", ja[0] - 10.16, ja[1] - 7.62, rot=90,
                ref_at=(ja[0] - 7.5, ja[1] - 9.0), val_at=(ja[0] - 7.5, ja[1] - 8.5))
     lk, la = led.pin(1), led.pin(2)
     s.wire(*ja, ja[0] - 10.16, ja[1]); s.wire(ja[0] - 10.16, ja[1], *lk); rail(ctx, *la, "+5V", stub=2.54)

@@ -6,9 +6,9 @@
 	(paper "A2")
 	(title_block
 		(title "Gigabit Ethernet: RTL8211F, magnetics, RJ45")
-		(rev "A")
+		(rev "B")
 		(company "Jason Gallicchio and Claude -- https://github.com/gallicchio")
-		(comment 1 "2026-10-02")
+		(comment 1 "2026-12-25")
 	)
 	(lib_symbols
 		(symbol "Device:C"
@@ -6486,7 +6486,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0832a339-592f-3fca-3f56-39504948ddb6")
-		(property "Reference" "#PWR0202"
+		(property "Reference" "#PWR0204"
 			(at 270.51 372.11 0)
 			(hide yes)
 			(show_name no)
@@ -6546,7 +6546,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0202")
+					(reference "#PWR0204")
 					(unit 1)
 				)
 			)
@@ -6659,7 +6659,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "12c0e9e8-caa7-a9bf-1c97-d485134db53e")
-		(property "Reference" "#PWR0186"
+		(property "Reference" "#PWR0188"
 			(at 204.47 247.65 0)
 			(hide yes)
 			(show_name no)
@@ -6719,7 +6719,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0186")
+					(reference "#PWR0188")
 					(unit 1)
 				)
 			)
@@ -7187,7 +7187,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "1ce29fb1-80a0-d299-5e2e-3a34a4cbc659")
-		(property "Reference" "#PWR0179"
+		(property "Reference" "#PWR0181"
 			(at 54.61 234.95 0)
 			(hide yes)
 			(show_name no)
@@ -7247,7 +7247,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0179")
+					(reference "#PWR0181")
 					(unit 1)
 				)
 			)
@@ -7554,7 +7554,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3a3734ae-f83c-3daa-f24b-e23daabd9aa5")
-		(property "Reference" "#PWR0175"
+		(property "Reference" "#PWR0177"
 			(at 128.27 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -7614,7 +7614,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0175")
+					(reference "#PWR0177")
 					(unit 1)
 				)
 			)
@@ -7727,7 +7727,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "47ed0bd9-e752-f141-afd6-30bf84f5d063")
-		(property "Reference" "#PWR0172"
+		(property "Reference" "#PWR0174"
 			(at 111.76 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -7787,7 +7787,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0172")
+					(reference "#PWR0174")
 					(unit 1)
 				)
 			)
@@ -8092,7 +8092,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "53cfac5e-a0ae-2643-3027-0b8a7d107e6d")
-		(property "Reference" "#PWR0195"
+		(property "Reference" "#PWR0197"
 			(at 182.88 318.77 0)
 			(hide yes)
 			(show_name no)
@@ -8152,7 +8152,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0195")
+					(reference "#PWR0197")
 					(unit 1)
 				)
 			)
@@ -8650,7 +8650,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "668939b2-a612-7545-70b3-de11d8db728e")
-		(property "Reference" "#PWR0199"
+		(property "Reference" "#PWR0201"
 			(at 229.87 335.28 0)
 			(hide yes)
 			(show_name no)
@@ -8710,7 +8710,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0199")
+					(reference "#PWR0201")
 					(unit 1)
 				)
 			)
@@ -8727,7 +8727,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "68cdf9b7-09e7-cb57-101e-606caf1a8c2f")
-		(property "Reference" "#PWR0187"
+		(property "Reference" "#PWR0189"
 			(at 214.63 250.19 0)
 			(hide yes)
 			(show_name no)
@@ -8787,7 +8787,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0187")
+					(reference "#PWR0189")
 					(unit 1)
 				)
 			)
@@ -8997,7 +8997,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6d2ce777-246e-49ff-9ca4-a88b958f6c76")
-		(property "Reference" "#PWR0191"
+		(property "Reference" "#PWR0193"
 			(at 140.97 273.05 0)
 			(hide yes)
 			(show_name no)
@@ -9057,7 +9057,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0191")
+					(reference "#PWR0193")
 					(unit 1)
 				)
 			)
@@ -9074,7 +9074,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6ee3d3c7-4dbe-ceeb-68f8-454ba1ea038f")
-		(property "Reference" "#PWR0200"
+		(property "Reference" "#PWR0202"
 			(at 270.51 345.44 0)
 			(hide yes)
 			(show_name no)
@@ -9134,7 +9134,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0200")
+					(reference "#PWR0202")
 					(unit 1)
 				)
 			)
@@ -9151,7 +9151,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6f2cbc7a-bccd-5240-e052-5b524044fbec")
-		(property "Reference" "#PWR0183"
+		(property "Reference" "#PWR0185"
 			(at 88.9 251.46 0)
 			(hide yes)
 			(show_name no)
@@ -9211,7 +9211,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0183")
+					(reference "#PWR0185")
 					(unit 1)
 				)
 			)
@@ -9407,7 +9407,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "72b10bbe-3d83-8385-b4a3-527f5d144ff4")
-		(property "Reference" "#PWR0182"
+		(property "Reference" "#PWR0184"
 			(at 107.95 255.27 0)
 			(hide yes)
 			(show_name no)
@@ -9467,7 +9467,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0182")
+					(reference "#PWR0184")
 					(unit 1)
 				)
 			)
@@ -9677,7 +9677,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "78aeb5be-c6f6-6524-6235-9b9c2fa38c31")
-		(property "Reference" "#PWR0194"
+		(property "Reference" "#PWR0196"
 			(at 191.77 294.64 0)
 			(hide yes)
 			(show_name no)
@@ -9737,7 +9737,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0194")
+					(reference "#PWR0196")
 					(unit 1)
 				)
 			)
@@ -9754,7 +9754,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "79774905-36b3-f3da-d409-5c978b6cc312")
-		(property "Reference" "#PWR0184"
+		(property "Reference" "#PWR0186"
 			(at 88.9 259.08 0)
 			(hide yes)
 			(show_name no)
@@ -9814,7 +9814,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0184")
+					(reference "#PWR0186")
 					(unit 1)
 				)
 			)
@@ -9831,7 +9831,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7bf60cde-66fb-c0f0-05d4-52f92687e53e")
-		(property "Reference" "#PWR0193"
+		(property "Reference" "#PWR0195"
 			(at 149.86 323.85 0)
 			(hide yes)
 			(show_name no)
@@ -9891,7 +9891,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0193")
+					(reference "#PWR0195")
 					(unit 1)
 				)
 			)
@@ -9908,7 +9908,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7f7c4cc1-bf9a-3704-dab7-30019656f9df")
-		(property "Reference" "#PWR0185"
+		(property "Reference" "#PWR0187"
 			(at 194.31 245.11 0)
 			(hide yes)
 			(show_name no)
@@ -9968,7 +9968,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0185")
+					(reference "#PWR0187")
 					(unit 1)
 				)
 			)
@@ -10852,7 +10852,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "9ec63741-35ae-e1a2-6ae1-7f52e18b9660")
-		(property "Reference" "#PWR0178"
+		(property "Reference" "#PWR0180"
 			(at 44.45 245.11 0)
 			(hide yes)
 			(show_name no)
@@ -10912,7 +10912,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0178")
+					(reference "#PWR0180")
 					(unit 1)
 				)
 			)
@@ -11025,7 +11025,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a531b06c-fc00-0979-4aec-0640f231db0b")
-		(property "Reference" "#PWR0189"
+		(property "Reference" "#PWR0191"
 			(at 369.57 233.68 0)
 			(hide yes)
 			(show_name no)
@@ -11085,7 +11085,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0189")
+					(reference "#PWR0191")
 					(unit 1)
 				)
 			)
@@ -11102,7 +11102,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "a6e6e9ca-9c2f-7459-5e55-f659c8414e6b")
-		(property "Reference" "#PWR0201"
+		(property "Reference" "#PWR0203"
 			(at 229.87 361.95 0)
 			(hide yes)
 			(show_name no)
@@ -11162,7 +11162,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0201")
+					(reference "#PWR0203")
 					(unit 1)
 				)
 			)
@@ -11275,7 +11275,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "aca29a06-eb64-cd48-7218-b27824fc4672")
-		(property "Reference" "#PWR0197"
+		(property "Reference" "#PWR0199"
 			(at 381 288.29 0)
 			(hide yes)
 			(show_name no)
@@ -11335,7 +11335,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0197")
+					(reference "#PWR0199")
 					(unit 1)
 				)
 			)
@@ -11448,7 +11448,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b912aa98-6b72-b3a5-8a13-0cb17feed535")
-		(property "Reference" "#PWR0196"
+		(property "Reference" "#PWR0198"
 			(at 340.36 288.29 0)
 			(hide yes)
 			(show_name no)
@@ -11508,7 +11508,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0196")
+					(reference "#PWR0198")
 					(unit 1)
 				)
 			)
@@ -11645,7 +11645,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "ba96b6cf-8f86-2c38-b0f2-0ade9765b546")
-		(property "Reference" "#PWR0198"
+		(property "Reference" "#PWR0200"
 			(at 431.8 288.29 0)
 			(hide yes)
 			(show_name no)
@@ -11705,7 +11705,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0198")
+					(reference "#PWR0200")
 					(unit 1)
 				)
 			)
@@ -11722,7 +11722,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "bc725674-5bdf-718e-9615-abd5fbac5e1b")
-		(property "Reference" "#PWR0176"
+		(property "Reference" "#PWR0178"
 			(at 123.19 194.31 0)
 			(hide yes)
 			(show_name no)
@@ -11782,7 +11782,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0176")
+					(reference "#PWR0178")
 					(unit 1)
 				)
 			)
@@ -11799,7 +11799,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "c8555447-9898-98b1-f71f-037f9f19aa75")
-		(property "Reference" "#PWR0190"
+		(property "Reference" "#PWR0192"
 			(at 318.77 271.78 0)
 			(hide yes)
 			(show_name no)
@@ -11859,7 +11859,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0190")
+					(reference "#PWR0192")
 					(unit 1)
 				)
 			)
@@ -11876,7 +11876,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "cb1a9d58-da6f-7ff2-adbc-19079d9378ca")
-		(property "Reference" "#PWR0188"
+		(property "Reference" "#PWR0190"
 			(at 224.79 252.73 0)
 			(hide yes)
 			(show_name no)
@@ -11936,7 +11936,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0188")
+					(reference "#PWR0190")
 					(unit 1)
 				)
 			)
@@ -12145,7 +12145,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "cfef6b5f-e537-91c6-c6aa-8212f6158b2b")
-		(property "Reference" "#PWR0173"
+		(property "Reference" "#PWR0175"
 			(at 111.76 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -12205,7 +12205,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0173")
+					(reference "#PWR0175")
 					(unit 1)
 				)
 			)
@@ -13225,7 +13225,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "dfbb9c4e-1e53-2dc3-843c-af3f612ca35f")
-		(property "Reference" "#PWR0174"
+		(property "Reference" "#PWR0176"
 			(at 121.92 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -13285,7 +13285,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0174")
+					(reference "#PWR0176")
 					(unit 1)
 				)
 			)
@@ -13788,7 +13788,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e820e107-b706-84c5-9414-59ed2b919227")
-		(property "Reference" "#PWR0177"
+		(property "Reference" "#PWR0179"
 			(at 99.06 203.2 0)
 			(hide yes)
 			(show_name no)
@@ -13848,7 +13848,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0177")
+					(reference "#PWR0179")
 					(unit 1)
 				)
 			)
@@ -13865,7 +13865,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "e8be7501-1b4e-e346-1931-751600f43b6d")
-		(property "Reference" "#PWR0181"
+		(property "Reference" "#PWR0183"
 			(at 77.47 252.73 0)
 			(hide yes)
 			(show_name no)
@@ -13925,7 +13925,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0181")
+					(reference "#PWR0183")
 					(unit 1)
 				)
 			)
@@ -14232,7 +14232,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "f8d8de8e-1d75-cc8d-157a-3f4b19ecfe77")
-		(property "Reference" "#PWR0192"
+		(property "Reference" "#PWR0194"
 			(at 158.75 273.05 0)
 			(hide yes)
 			(show_name no)
@@ -14292,7 +14292,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0192")
+					(reference "#PWR0194")
 					(unit 1)
 				)
 			)
@@ -14309,7 +14309,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "fb9befa3-3b3e-1f36-45e9-09ed6fe7d29f")
-		(property "Reference" "#PWR0180"
+		(property "Reference" "#PWR0182"
 			(at 67.31 262.89 0)
 			(hide yes)
 			(show_name no)
@@ -14369,7 +14369,7 @@
 		(instances
 			(project "ECP5-2ADC-2DAC"
 				(path "/6687aba7-ac84-d2f3-e96a-32831960efe7/f5b22cbc-3992-b4d6-658d-0d5b03fc11be"
-					(reference "#PWR0180")
+					(reference "#PWR0182")
 					(unit 1)
 				)
 			)

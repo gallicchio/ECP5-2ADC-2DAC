@@ -102,7 +102,7 @@ RULES = {
     'PCA9306DC1Z': [(r'^SCL1', 'gpdi_scl'), (r'^SDA1', 'gpdi_sda')],
     'FT5HNBPK25.0-T1': [(r'^OUT', 'clk_tcxo')],
     'TLV3501AIDBVR': [(r'^pin:5$', 'clk_ext')],
-    'SN74LVC1G17DBVR': [(r'^pin:2$', 'clk_out')],
+    'SN74LVC1G17QDBVRQ1': [(r'^pin:2$', 'clk_out')],
 }
 # The LPF ports on dedicated balls, against Lattice's CSV (function or dual function)
 DEDICATED = {'jtag_tck': 'TCK', 'jtag_tdi': 'TDI', 'jtag_tdo': 'TDO', 'jtag_tms': 'TMS', 'flash_sck': 'CCLK|SCK',
@@ -120,7 +120,7 @@ IO_RAIL = {
     'PCA9306DC1Z': ('2', 'VREF1 side (MEMORY)'),
     'FT5HNBPK25.0-T1': ('4', 'VDD; VOH >= 80 % VDD (FT5HNBPK25.0-T1_C5742665.txt:25)'),
     'TLV3501AIDBVR': ('4', 'V+ (rail-to-rail output)'),
-    'SN74LVC1G17DBVR': ('5', 'VCC; inputs 5.5 V tolerant (SN74LVC1G17DBVR_C7836.txt:223)'),
+    'SN74LVC1G17QDBVRQ1': ('5', 'VCC; inputs 5.5 V tolerant (SN74LVC1G17QDBVRQ1_C202202.pdf p.4)'),
 }
 # What can arrive on a connector pin from outside (connector, pin): (most volts, why)
 EXTERNAL = {

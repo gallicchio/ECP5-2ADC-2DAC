@@ -71,7 +71,7 @@ def draw(sch, ids, fpga):
     inv = fpga["assign"]
     units = ids["fpga_units"]
     FP_ = "BGA256"
-    s.text(20, 22, "FPGA: Lattice ECP5 LFE5U-25F-6BG256C, 32 MB SDRAM, 16 MB flash, clocks, configuration", size=3.0, bold=True)
+    s.text(20, 22, "FPGA: Lattice ECP5 LFE5U-25F-7BG256I, 32 MB SDRAM, 16 MB flash, clocks, configuration", size=3.0, bold=True)
     note(ctx, 20, 26, "One box per I/O bank, in the position the bank has on the package:\n"
                       "7 and 6 on the west (ADC above, DAC below); 0 and 1 on the north (clocks, I2C, LEDs, buttons; the SDRAM);\n"
                       "2 and 3 on the east (Ethernet and HDMI; SD card, USB, serial, Pmods); 8 on the south (sysCONFIG: SPI flash, JTAG, slow controls).\n"
@@ -91,7 +91,7 @@ def draw(sch, ids, fpga):
     LEFT_SIDE = {"7", "6", "0", "8"}
 
     def U(bank, x, y, ref_at, val_at):
-        u = part(ctx, ids["fpga"], "U1", "LFE5U-25F-6BG256C", FP_, x, y, unit=units[bank], ref_at=ref_at, val_at=val_at)
+        u = part(ctx, ids["fpga"], "U1", "LFE5U-25F-7BG256I", FP_, x, y, unit=units[bank], ref_at=ref_at, val_at=val_at)
         for pp in fp_pins:
             if pp["unit"] == units[bank] and pp["num"] not in assigned and pp["num"] not in ("N9",):
                 s.nc(*u.pin(pp["num"]))
@@ -232,15 +232,21 @@ def draw(sch, ids, fpga):
     s.wire(pu.pin("4")[0], pu.pin("4")[1] - 3.81, pu.pin("4")[0] + 7.62, pu.pin("4")[1] - 3.81); s.wire(pu.pin("4")[0] + 7.62, pu.pin("4")[1] - 3.81, *cs_.pin(1)); gnd(ctx, *cs_.pin(2), stub=0)
     s.junction(pu.pin("4")[0], pu.pin("4")[1] - 3.81)
     re_ = R(ctx, 2420, "33R", co[0] + 8.89, ye, horiz=True, ref="R5423")      # (designator above, value below)
+    # rev B (REVB 26): 30 mV of hysteresis for the length of an edge, 100 k from OUT to +IN's 1 k through 22 pF.  A DC path
+    # would latch the input 0.15 V off with nothing plugged in.  sim/clkin_hysteresis.cir: 1 MHz, 50 mV pk-pk with noise
+    # on it counts 10 cycles in 10 us, against 30 without
+    yh = ye - 16.51
+    rh = R(ctx, 2420, "100k", cp[0] + 10.16, yh, horiz=True, ref="R5428"); ch_ = C(ctx, 2420, "22pF", cp[0] + 1.27, yh, horiz=True, ref="C5425")
+    s.wire(xs, cp[1], xs, yh); s.junction(xs, cp[1]); s.wire(xs, yh, *ch_.pin(1)); s.wire(*ch_.pin(2), *rh.pin(1)); s.wire(*rh.pin(2), co[0] + 2.54, yh); s.wire(co[0] + 2.54, yh, co[0] + 2.54, ye); s.junction(co[0] + 2.54, ye)
     s.wire(*co, *re_.pin(1)); to_bank("CLK_EXT", *re_.pin(2))
     note(ctx, xe - 15.0, ye + 38.0, "10 MHz sine from a GPSDO (0.3 V peak or more), or any 0.5 to 3.3 V square wave to 80 MHz. 50 Ω if the shunt is in. "
                                    "AC coupled into a TLV3501 comparator on the ADC's low-noise 3.3 V through 1 kΩ, which holds its input clamps under 10 mA "
-                                   "for a ±10 V generator: +IN biased to mid-rail through 10 kΩ, -IN at mid-rail, 6 mV of hysteresis inside, 4.5 ns. "
+                                   "for a ±10 V generator: +IN biased to mid-rail through 10 kΩ, -IN at mid-rail, 30 mV of hysteresis at each edge, 4.5 ns. "
                                    "The FPGA's PLL locks to it: 10 MHz or more for its jitter specification.", w=175, size=0.9)
     # clock out
     yo = 230.0
     s.text(xe - 15.0, yo - 22.0, "CLK OUT: sync a second board", size=1.2, bold=True)      # (under the CLK IN note)
-    bo = part(ctx, "74xGxx:74LVC1G17", "U304", "SN74LVC1G17DBVR", "SOT23-5", xe + 55.88, yo, ref_at=(xe + 46.0, yo - 12.0), val_at=(xe + 46.0, yo + 12.5))
+    bo = part(ctx, "74xGxx:74LVC1G17", "U304", "SN74LVC1G17QDBVRQ1", "SOT23-5", xe + 55.88, yo, ref_at=(xe + 46.0, yo - 12.0), val_at=(xe + 46.0, yo + 12.5))
     xk = chan["CLK_OUT"]; xin = bo.pin("2")[0] - 5.08
     if elsewhere("CLK_OUT"):
         s.label(xk, yo - 20.32, "CLK_OUT", size=1.0)
@@ -281,14 +287,15 @@ def draw(sch, ids, fpga):
         p = pins_[sname]; xd = p[0] - 17.78 + 1.27 * i
         s.wire(*p, xd, p[1]); s.wire(xd, p[1], xd, turn[sname]); s.wire(xd, turn[sname], xc, turn[sname]); s.wire(xc, turn[sname], xc, ytop)
     for i in range(8):
+        # D301 (the left end of the row on the board) is LED7, D308 LED0: a number on them reads as it is written (REVB 28)
         xc = cols["LED%d" % i]
-        r = R(ctx, 2440, "1k", xc, ytop + 5.08, fsize=1.0)                 # (1.0: at 1.27 "R5441" reached the next column's body)
+        r = R(ctx, 2440, "1k", xc, ytop + 5.08, fsize=1.0, ref="R544%d" % (8 - i))                 # (1.0: at 1.27 "R5441" reached the next column's body)
         s.wire(xc, ytop, *r.pin(1))
-        d = part(ctx, "Device:LED", "D%d" % (301 + i), "white", "LED0603", xc, ytop + 15.24, rot=90,
+        d = part(ctx, "Device:LED", "D%d" % (308 - i), "white", "LED0603", xc, ytop + 15.24, rot=90,
                  ref_at=(xc + 2.6, ytop + 13.9), val_at=(xc + 2.6, ytop + 19.3), lcsc="C2290", fsize=1.0)      # (value under the light arrows, 2.54 right of the body: the anchors snap to 1.27, and at +1.27 the value touched an arrowhead)
         ka, an = d.pin(1), d.pin(2)
         s.wire(*r.pin(2), *an); gnd(ctx, *ka, stub=2.54)
-    s.text(cols["LED0"] - 1.0, ytop + 30.0, "user LEDs 0-7, white, active high, ~1 mA", size=0.85)
+    s.text(cols["LED0"] - 1.0, ytop + 30.0, "user LEDs 0-7, white, active high, ~1 mA; on the board LED7 is the left end", size=0.85)
     for i in range(2):
         xc = cols["BTN%d" % i]; yn = ytop + 7.62
         s.wire(xc, ytop, xc, yn); s.junction(xc, yn)
@@ -429,7 +436,7 @@ def draw(sch, ids, fpga):
     hp += [("ETH_TXD[3..0]", "output"), ("ETH_RXD[3..0]", "input")]
     s.text(615.0, 357.5, "bank 3: SD card, USB, serial, Pmods", size=1.4, bold=True)
     for sname, sh in (("SD_CLK", "output"), ("SD_CMD", "bidirectional"), ("SD_D0", "bidirectional"), ("SD_D1", "bidirectional"),
-                      ("SD_D2", "bidirectional"), ("SD_D3", "bidirectional"), ("USB_DP", "bidirectional"), ("USB_DN", "bidirectional"),
+                      ("SD_D2", "bidirectional"), ("SD_D3", "bidirectional"), ("SD_CD", "input"), ("USB_DP", "bidirectional"), ("USB_DN", "bidirectional"),
                       ("USB_PULLUP", "output"), ("UART_RX", "input"), ("UART_TX", "output")):
         single(ctx, u3, sname, inv, xr_, sh, side="right")
         hp.append((sname, sh))
@@ -442,14 +449,14 @@ def draw(sch, ids, fpga):
         s.label(xb, ypm - 30.48, "PMOD%s_[7..0]" % "AB"[pm], rot=90, size=1.0)
         for (mx, my, nm) in members:
             s.wire(mx, my, xb - 2.54, my); s.bus_entry(xb - 2.54, my, 2.54, -2.54); s.label(mx + 0.5, my - 0.2, nm, size=1.0)
-        jp = part(ctx, "Connector_Generic:Conn_02x06_Odd_Even", jref, "PMOD %s" % "AB"[pm], "PMOD", xpm, ypm, ref_at=(xpm - 6.0, ypm - 10.0), val_at=(xpm - 6.0, ypm - 9.7))      # (name under the designator: the +3V3 is below the socket)
+        jp = part(ctx, "Connector_Generic:Conn_02x06_Odd_Even", jref, "PMOD %s" % "AB"[pm], "PMOD", xpm, ypm, ref_at=(xpm - 6.0, ypm + 12.0), val_at=(xpm - 6.0, ypm + 12.3))      # (both under the socket: the +3V3 is above it)
         # the socket's pads are numbered the KiCad way (odd/even: column k of the 2 x 6 holds pads 2k-1 and
         # 2k), the Pmod standard numbers its pins 1-6 along one row and 7-12 along the other, so Pmod pin k
-        # is pad 2k-1 and Pmod pin k+6 is pad 2k.  IO1-4 (Pmod 1-4) = pads 1, 3, 5, 7; IO5-8 (Pmod 7-10) =
-        # pads 2, 4, 6, 8; GND (Pmod 5, 11) = pads 9, 10; VCC (Pmod 6, 12) = pads 11, 12.  (Rev A's first
-        # draft had GND on pads 5/11 and VCC on 6/12: a module's pin 6 would have met GND and its pin 12
-        # 3.3 V, a dead short through the module.)
-        pinmap = {"1": sig[0], "3": sig[1], "5": sig[2], "7": sig[3], "2": sig[4], "4": sig[5], "6": sig[6], "8": sig[7]}
+        # and k+6 always share a column.
+        # Rev B (REVB 14): the socket stands on the east edge with pad 1 at the SOUTH end, and Digilent's figure 5 puts
+        # Pmod pin 1 at the NORTH end: so Pmod pin k is pad 13-2k and Pmod pin k+6 is pad 14-2k.  IO1-4 on pads 11, 9,
+        # 7, 5; IO5-8 on 12, 10, 8, 6; GND on 3 and 4; VCC on 1 and 2.  Rev A had pin k on pad 2k-1: end for end wrong.
+        pinmap = {"11": sig[0], "9": sig[1], "7": sig[2], "5": sig[3], "12": sig[4], "10": sig[5], "8": sig[6], "6": sig[7]}
         xbl, xbr = xpm - 36.0, xpm + 36.0
         s.bus((xb, ypm - 20.32), (xbl, ypm - 20.32), (xbl, ypm + 10.16))
         s.bus((xbl, ypm - 20.32), (xbr, ypm - 20.32), (xbr, ypm + 10.16))
@@ -466,21 +473,21 @@ def draw(sch, ids, fpga):
                 xr_ = pj[0] + stag
                 r = R(ctx, 2600 + 10 * pm, "33R", xr_, pj[1], horiz=True, ref_at=(xr_ - 2.4, pj[1] - 1.1), val_at=(xr_ - 2.4, pj[1] + 1.1), fsize=0.9, hide_value=True)
                 s.wire(*r.pin(1), *pj); s.wire(*r.pin(2), xbr - 2.54, pj[1]); s.bus_entry(xbr - 2.54, pj[1], 2.54, -2.54); s.label(r.pin(2)[0] + 0.8, pj[1] - 0.2, sname, size=0.9)
-        # GND on pads 9 (left) and 10 (right): grounds lying on their side at the end of a short wire.  VCC on
-        # pads 11 (left) and 12 (right): both wires drop under the socket to one bar with one +3V3 flag, so no
-        # ground glyph stands across the 3.3 V wire (rev A's first drafts had exactly that)
-        for pin_, dx in (("9", -3.81), ("10", 3.81)):
+        # GND on pads 3 (left) and 4 (right): grounds lying on their side at the end of a short wire.  VCC on
+        # pads 1 (left) and 2 (right), the symbol's top row: both wires rise over the socket to one bar with one +3V3 flag
+        for pin_, dx in (("3", -3.81), ("4", 3.81)):
             pj = jp.pin(pin_); s.wire(*pj, pj[0] + dx, pj[1]); s.power("GND", pj[0] + dx, pj[1], down=True, rot=270 if dx < 0 else 90)
-        p11, p12 = jp.pin("11"), jp.pin("12")
-        yv = p11[1] + 7.62
+        p11, p12 = jp.pin("1"), jp.pin("2")
+        yv = p11[1] - 3.81
         s.wire(*p11, p11[0] - 2.54, p11[1]); s.wire(p11[0] - 2.54, p11[1], p11[0] - 2.54, yv)
         s.wire(*p12, p12[0] + 2.54, p12[1]); s.wire(p12[0] + 2.54, p12[1], p12[0] + 2.54, yv)
         s.wire(p11[0] - 2.54, yv, p12[0] + 2.54, yv); s.junction(xpm, yv); rail(ctx, xpm, yv, "+3V3", stub=0)
     note(ctx, 600.0, 548.0, "Pmod sockets, 0.9 inch apart on the board edge so a double-width module spans both.\n"
                             "33 Ω series; Pmod pins 1-4 = IO0-3, 7-10 = IO4-7, 5/11 ground, 6/12 3.3 V\n"
-                            "(pads 1,3,5,7 / 2,4,6,8 / 9,10 / 11,12 in KiCad's odd/even numbering).\n"
+                            "(Pmod pin k on pad 13-2k, pin k+6 on pad 14-2k: pin 1 at the north end, as Digilent's figure 5 has it).\n"
                             "Both buses are drawn; the labels on the socket end are the same bus members.", w=200, size=0.9)
-    # the RGB LED: three bank-3 balls sink its cathodes through 330 R, the common anode on +3V3 (active low)
+    # the RGB LED: three bank-3 balls sink its cathodes, the common anode on +3V3 (active low).  330 R red, 1 k green, 100 R
+    # blue (REVB 30): with 330 R on all three, green was far too bright and blue too dim
     rgb_sigs = ["LED_R", "LED_G", "LED_B"]
     for sn in rgb_sigs:
         p = unit_of(sn, u3).pin(inv[sn]); s.wire(*p, p[0] + 6.35, p[1]); s.label(p[0] + 6.35, p[1], sn, size=1.0)
@@ -491,11 +498,11 @@ def draw(sch, ids, fpga):
         pl_ = led.pin(pin_)
         xr_ = pl_[0] - 7.62 - 10.16 * k_                 # a staircase: the three resistors clear of each other's fields
         # the top row's fields above its body; the lower rows' below, clear of the row above's net label
-        r = R(ctx, 2460, "330R", xr_, pl_[1], horiz=True, ref_at=(xr_ - 2.6, pl_[1] - 1.6) if k_ == 0 else (xr_ - 2.6, pl_[1] + 3.4),
+        r = R(ctx, 2460, ("330R", "1k", "100R")[k_], xr_, pl_[1], horiz=True, ref_at=(xr_ - 2.6, pl_[1] - 1.6) if k_ == 0 else (xr_ - 2.6, pl_[1] + 3.4),
               val_at=(xr_ + 4.0, pl_[1] - 3.4) if k_ == 0 else (xr_ + 4.0, pl_[1] + 1.6))
         s.wire(*r.pin(2), *pl_); s.wire(*r.pin(1), r.pin(1)[0] - 3.81, pl_[1]); s.label(r.pin(1)[0] - 3.81, pl_[1], sn, size=1.0, justify="right bottom")
     pa_ = led.pin("2"); s.wire(*pa_, pa_[0] + 2.54, pa_[1]); rail(ctx, pa_[0] + 2.54, pa_[1], "+3V3", stub=2.54)
-    s.text(xg + 5.0, yg_ - 12.0, "RGB LED (common anode): drive a cathode low to light it, ~2 mA", size=0.85)      # (clear of Pmod B's ground)
+    s.text(xg - 22.0, yg_ + 12.5, "RGB LED (common anode): drive a cathode low to light it", size=0.85)      # (clear of Pmod B's ground)
 
     # ---- bank 8: flash, config, JTAG, slow controls ------------------------------------------------
     s.text(395.0, 258.0, "bank 8: sysCONFIG, flash, JTAG, slow controls", size=1.4, bold=True)
@@ -564,7 +571,7 @@ def draw(sch, ids, fpga):
     draw_pending()
 
     # ---- power unit, bottom left, with the decoupling rows ------------------------------------------
-    up = part(ctx, ids["fpga"], "U1", "LFE5U-25F-6BG256C", FP_, 110.0, 505.0, unit=ids["fpga_power_unit"], ref_at=(56.0, 491.5), val_at=(56.0, 492.0))      # (above the box's corner: the box grew for its pin names)
+    up = part(ctx, ids["fpga"], "U1", "LFE5U-25F-7BG256I", FP_, 110.0, 505.0, unit=ids["fpga_power_unit"], ref_at=(56.0, 491.5), val_at=(56.0, 492.0))      # (above the box's corner: the box grew for its pin names)
     _, fpins = kisch.SYMS.get(ids["fpga"])
     pu = ids["fpga_power_unit"]
     vcc = [p for p in fpins if p["unit"] == pu and p["name"] == "VCC"]

@@ -26,7 +26,7 @@ OUT = os.path.join(HERE, "..", "build", "fpga_pins.json")
 
 ROWS = "ABCDEFGHJKLMNPRT"          # 16 rows, no I, O, Q, S
 PITCH = 0.8
-PART = "LFE5U-25F-6BG256C"
+PART = "LFE5U-25F-7BG256I"
 
 
 def load():
@@ -148,6 +148,7 @@ PLAN = [
     ("PMOD_A", 3, _bus("PMODA_", 8)),
     ("PMOD_B", 3, _bus("PMODB_", 8)),
     ("RGB", 3, ["LED_R", "LED_G", "LED_B"]),
+    ("SD_DET", 3, ["SD_CD"]),                       # rev B: the microSD socket's card-detect switch (FIXED on a spare ball)
     # bank 8, south: the flash is on dedicated dual-purpose pins (fixed below);
     # the slow controls take whatever is left.
     ("CTRL", 8, ["ADC_DCS", "ADC_DFS", "ADC_PDWN_A", "ADC_PDWN_B",
@@ -166,6 +167,7 @@ FIXED = {
     "FLASH_IO3": "N7",     # D3 / HOLD#
     "JTAG_TCK": "T10", "JTAG_TMS": "T11", "JTAG_TDI": "R11", "JTAG_TDO": "M10",
     "PROGRAMN": "R9", "INITN": "T9", "DONE": "P9",
+    "SD_CD": "P11",        # rev B: a spare of rev A's, so no other signal has to move
     "CFG0": "N10", "CFG1": "P10", "CFG2": "R10",
     "ETH_RXC": "E8",       # a PCLK ball of bank 1: bank 2's other PCLK balls (J14-K16) sit south of the HDMI
                            # pairs, which wall the east side on every layer; this one leaves on the back

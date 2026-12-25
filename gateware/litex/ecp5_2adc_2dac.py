@@ -153,7 +153,7 @@ class Platform(LatticeECP5Platform):
     default_clk_period = 1e9/25e6
 
     def __init__(self, toolchain="trellis", **kwargs):
-        LatticeECP5Platform.__init__(self, "LFE5U-25F-6BG256C", _io, _connectors, toolchain=toolchain, **kwargs)
+        LatticeECP5Platform.__init__(self, "LFE5U-25F-7BG256I", _io, _connectors, toolchain=toolchain, **kwargs)
 
     def create_programmer(self):
         return OpenFPGALoader(cable="ft2232")

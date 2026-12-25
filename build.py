@@ -13,7 +13,7 @@ import argparse, os, re, subprocess, sys, time, json, glob
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 NAME = "ECP5-2ADC-2DAC"
-KICAD = os.environ.get("KICAD_APPIMAGE", os.path.expanduser("~/.local/bin/kicad-10.0.6-x86_64.AppImage"))   # or kicad-cli on PATH
+KICAD = os.environ.get("KICAD_APPIMAGE", os.path.expanduser("~/.local/bin/kicad-10.0.7-x86_64.AppImage"))   # or kicad-cli on PATH
 
 
 def cli():

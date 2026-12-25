@@ -12,10 +12,10 @@ sys.path.insert(0, HERE)
 import kisch, parts, fpga
 
 NAME = "ECP5-2ADC-2DAC"
-KICAD = os.environ.get("KICAD_APPIMAGE", os.path.expanduser("~/.local/bin/kicad-10.0.6-x86_64.AppImage"))
+KICAD = os.environ.get("KICAD_APPIMAGE", os.path.expanduser("~/.local/bin/kicad-10.0.7-x86_64.AppImage"))
 TITLE_COMPANY = "Jason Gallicchio and Claude -- https://github.com/gallicchio"
-REV = "A"
-DATE = "2026-10-02"
+from rules import REV                       # one place: gen/rules.py
+DATE = "2026-12-25"
 
 SHEETS = [  # (module, filename, title, paper, page)
     ("sheet_fpga", "fpga.kicad_sch", "FPGA, memory, clocks, configuration", "A1", 2),

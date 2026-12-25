@@ -135,7 +135,7 @@ import place as P
 FPKEY = {v: k for k, v in PARTS.FP.items()}          # footprint id -> the generator's key ("H1x2", "PMOD", ...)
 
 def cli():
-    for c in (os.environ.get("KICAD_CLI"), os.environ.get("KICAD_APPIMAGE"), os.path.expanduser("~/.local/bin/kicad-10.0.6-x86_64.AppImage")):
+    for c in (os.environ.get("KICAD_CLI"), os.environ.get("KICAD_APPIMAGE"), os.path.expanduser("~/.local/bin/kicad-10.0.7-x86_64.AppImage")):
         if c and os.path.exists(c):
             return [c, "kicad-cli"] if c.endswith("AppImage") else [c]
     return ["kicad-cli"]

@@ -110,7 +110,8 @@ def _ecp5():
 OPA_SPAN = {}           # part -> (V+ pin, V- pin, span min, span max, source): check_power_pins.py checks V+ - V-
 
 PARTS = {
-    'LFE5U-25F-6BG256C': _ecp5(),
+    'LFE5U-25F-6BG256C': _ecp5(),        # rev A
+    'LFE5U-25F-7BG256I': _ecp5(),        # rev B: the same family data sheet, die and package; -7 and -40..100 C do not change the supplies
 
     'FT2232HL': {
         **_pins('4', ('VPHY', 3.0, 3.6, 'DS_FT2232H.txt:3319 "VPHY, VPLL PHY Operating Supply Voltage 3.0 3.3 3.6 V"; :679 "VPHY +3.3V Input"')),
@@ -212,8 +213,8 @@ PARTS = {
         **_pins('4', ('VOUT', -5.0, -1.5, 'LM27761DSGR_C129351.txt:18 "adjustable between -1.5 V and -5 V"')),
         **_pins('2 9', ('GND / thermal pad', 0, 0, 'LM27761DSGR_C129351.txt:172, :181')),
     },
-    'SN74LVC1G17DBVR': {
-        **_pins('5', ('VCC', 1.65, 5.5, 'SN74LVC1G17DBVR_C7836.txt:220 "VCC Supply voltage Operating 1.65 5.5 V"')),
+    'SN74LVC1G17QDBVRQ1': {
+        **_pins('5', ('VCC', 1.65, 5.5, 'SN74LVC1G17QDBVRQ1_C202202.pdf p.4 "VCC Supply voltage Operating 1.65 5.5 V"')),
         **_pins('3', ('GND', 0, 0, 'SN74LVC1G17 DBV pinout: GND 3')),
         **_pins('1', ('NC', None, None, 'SN74LVC1G17 DBV pinout: NC 1')),
     },

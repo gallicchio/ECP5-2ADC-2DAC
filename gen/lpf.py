@@ -36,6 +36,26 @@ def groups(assign):
     return out, single
 
 
+def pull(n):
+    """The pull inside the FPGA.  (Rev A's file named sd_d0..3 here, but they are the vector sd_d and never got theirs.)"""
+    if n in ("sd_cmd", "sd_d", "sd_cd", "i2c_sda", "i2c_scl", "eth_mdio"):
+        return " PULLMODE=UP"
+    if n in ("usb_dp", "usb_dn", "usb_pullup"):                # a device port's only pull is the board's 1.5 k (REVB 7)
+        return " PULLMODE=NONE"
+    return ""
+
+
+def drive(n):
+    """Edge and strength, the same choices as the LiteX platform file below (rev A's LPF had none: REVB 8)."""
+    if n.startswith("gpdi_") and n.endswith(("_p", "_n")):
+        return " DRIVE=4"
+    if n in ("eth_txc", "eth_tx_ctl", "eth_txd", "dac_clk1", "dac_clk2", "dac_wrt1", "dac_wrt2", "sd_clk"):
+        return " SLEWRATE=FAST"
+    if n.startswith("sdram_") or n in ("dac_p1_d", "dac_p2_d"):
+        return " SLEWRATE=SLOW"
+    return ""
+
+
 def write_lpf(j, path):
     a = j["assign"]
     vec, single = groups(a)
@@ -46,15 +66,12 @@ def write_lpf(j, path):
     for s, b in sorted(single.items()):
         n = s.lower()
         L.append('LOCATE COMP "%s" SITE "%s";' % (n, b))
-        extra = ""
-        if n in ("usb_dp", "usb_dn", "sd_cmd", "sd_d0", "sd_d1", "sd_d2", "sd_d3", "i2c_sda", "i2c_scl", "eth_mdio"):
-            extra = " PULLMODE=UP"
-        L.append('IOBUF PORT "%s" IO_TYPE=%s%s;' % (n, IOSTD, extra))
+        L.append('IOBUF PORT "%s" IO_TYPE=%s%s%s;' % (n, IOSTD, pull(n), drive(n)))
     for k, balls in sorted(vec.items()):
         n = k.lower().rstrip("_")
         for i, b in enumerate(balls):
             L.append('LOCATE COMP "%s[%d]" SITE "%s";' % (n, i, b))
-            L.append('IOBUF PORT "%s[%d]" IO_TYPE=%s;' % (n, i, IOSTD))
+            L.append('IOBUF PORT "%s[%d]" IO_TYPE=%s%s%s;' % (n, i, IOSTD, pull(n), drive(n)))
     L.append("")
     for n, f in clocks.items():
         if n in [s.lower() for s in single]:
