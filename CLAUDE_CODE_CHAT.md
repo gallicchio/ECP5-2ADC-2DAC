@@ -7258,3 +7258,13 @@ at code 6827 (ADC A 1705).  **Rev B's scope is settled.**  The question about J1
 **All five are as expected: rev A's LED driver works up to its transistor**, regulating the 20.0 mA that DAC 1 asks for.  So the circuit rev B keeps is sound,
 and nothing here holds up the order.  Not tested: the way out to the LED (Q201's collector, JP2009, J210), where November's LED never lit; one more reading,
 with a jumper on J210 in place of an LED, would tell (`bringup/figs/revb34_jumper_probe.png`).
+
+## Prompt 233 2026-12-25 15:16
+
+As for your tap questions, 1 yes it's empty. 2 yes, it's the same thin U.FL to SMA, currently connected to nothing on the other end. 3. No, the black clip is somewhere else. 4. I did not do anything with the ADC chip.
+
+## Response 233 2026-12-25 15:16 - 15:17 Claude Opus 5.6
+
+**The ADC was perhaps never damaged.**  Every bent reading of November was taken while the TAP B cable was on the board and before it came off the scope's CH4
+(2026-11-18 16:1x), and with the Fluke's clip about; both are gone now and the line is straight.  Not proved, and no mechanism is known.  Asked for one test:
+the cable's SMA end back on CH4, then `dc_transfer`.  Rev B has the same taps, so it is worth the two minutes before the order.

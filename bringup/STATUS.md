@@ -4,12 +4,12 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-25 15:16, by Claude (Prompt 232).  The project lives in its own repository,
+Updated: **2026-12-25 15:17, by Claude (Prompt 233).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Where we are (2026-12-25 15:16): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.  Board A on bell passes with
+**Where we are (2026-12-25 15:17): rev B is drawn, checked and ready to order; nothing has been uploaded or ordered.  Board A on bell passes with
 both analog channels and Ethernet cabled, and its ADC reads straight again (REVB 27).  The LED driver measures good up to its transistor.**  Jason approved
-rev B's five part swaps (2026-12-25); and what it leaves out (REVB 1-6, 21-24): its scope is settled.
+rev B's five part swaps and what it leaves out (REVB 1-6, 21-24): its scope is settled.
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
 rev B changes: `REVB.md`'s first lines and `docs/DESIGN.md`, "Rev B".  What Jason does to order it: "Ordering rev B", next.  On the
 bench: "Now", first row.
@@ -18,6 +18,10 @@ bench: "Now", first row.
 
 **The LED driver no longer stands in the way (2026-12-25 15:15):** rev A's measured good up to its transistor, regulating 20.0 mA (REVB 34).  Still
 untested is the way out to the LED: one reading with a jumper on J210, `figs/revb34_jumper_probe.png`, two minutes, optional.
+
+**One test first, two minutes (REVB 27):** J501 USB PROG unplugged; the SMA end of the thin tan cable on J108 TAP B to the scope's CH4, as in November; plug in;
+the session runs `bench.py v1b --only dc_transfer`.  Straight (under 8 codes): the taps are fine.  Bent (about 12): a scope on a tap upsets both ADC
+channels, and rev B has the same taps: find out why before ordering.
 
 1. **Upload** `mfg/release/ECP5-2ADC-2DAC_gerbers.zip`, then for the assembly `ECP5-2ADC-2DAC_bom.csv` and `ECP5-2ADC-2DAC_cpl_jlcpcb_upload.csv` (not the
    `_kicad_native` one).
