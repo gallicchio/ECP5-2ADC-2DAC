@@ -776,7 +776,7 @@ def verdict(r, base=None):
 
 
 # ---- the simulated board (sim/tb_sdprobe.v) ---------------------------------------------------------------------
-OSS = os.environ.get('OSS_CAD_SUITE', '/home/jason/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite')
+OSS = os.environ.get('OSS_CAD_SUITE', os.path.expanduser('~/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite'))
 KNOBS = {'card': 1, 'open': 2, 'ball': 3, 'bridge': 4, 'power': 5, 'nopull': 6, 'cb': 7, 'cc': 8, 't_out': 9, 'spi_mode': 10, 'old': 11, 'ext_bad_data_crc': 12, 'ext_bad_cmd_crc': 13,
          'pull': 14, 'pull3': 15, 'lock': 16}
 

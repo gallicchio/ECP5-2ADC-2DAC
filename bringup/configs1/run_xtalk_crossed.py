@@ -2,12 +2,12 @@
 cross-talk sweep with the channels' roles swapped.  DAC 1 plays: its own path is ADC B, the victim ADC A; DAC 2 plays:
 its path ADC A, the victim ADC B.  fast.bit loaded; run from the tutorial repo's src/verilog."""
 import json
-import sys
+import os, sys
 import time
 
 import numpy as np
 
-sys.path.insert(0, "/home/jason/mudd/133electronics/ecp5-2adc-2dac-tutorial/src/verilog")
+sys.path.insert(0, os.path.expanduser("~/mudd/133electronics/ecp5-2adc-2dac-tutorial/src/verilog"))
 import fast                                         # noqa: E402
 
 OUT = sys.argv[1]

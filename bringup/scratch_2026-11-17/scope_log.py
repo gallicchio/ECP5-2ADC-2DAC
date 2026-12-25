@@ -1,5 +1,5 @@
-import sys, time
-sys.path.insert(0, "/home/jason/OpticsPCBs/ECP5-2ADC-2DAC/bringup")
+import os, sys, time
+sys.path.insert(0, os.path.expanduser("~/OpticsPCBs/ECP5-2ADC-2DAC/bringup"))
 import bench
 secs, out = float(sys.argv[1]), sys.argv[2]
 b = bench.Bench("A"); b.require(["SDS2104X:4"], "the scope's CH4"); sc = b.scope

@@ -437,7 +437,7 @@ def verify_v1b(b):
 
 
 # ---- loading the FPGA: on the bench only -----------------------------------------------------------------------
-OSS = os.environ.get("OSS_CAD_SUITE", "/home/jason/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite")   # as gateware/bringup/build.sh
+OSS = os.environ.get("OSS_CAD_SUITE", os.path.expanduser("~/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite"))   # as gateware/bringup/build.sh
 LOADER = os.path.join(OSS, "bin", "openFPGALoader")
 BITSTREAMS = os.path.join(bench.PROJECT, "gateware", "bringup", "build")
 IDCODE_LFE5U_25F = 0x41111043    # BRINGUP.md 2.2

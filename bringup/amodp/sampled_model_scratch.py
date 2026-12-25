@@ -1,6 +1,6 @@
-import sys, numpy as np
+import os, sys, numpy as np
 from scipy.optimize import least_squares
-sys.path.insert(0, "/home/jason/mudd/133electronics/ecp5-2adc-2dac-tutorial/src/verilog")
+sys.path.insert(0, os.path.expanduser("~/mudd/133electronics/ecp5-2adc-2dac-tutorial/src/verilog"))
 from amodp import expected
 FS = 25e6; T = 1 / FS; K = np.arange(-400, 401)
 

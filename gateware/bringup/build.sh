@@ -8,7 +8,7 @@
 #   openFPGALoader -c ft2232 -f build/bringup.bit       (into the flash: it boots by itself from then on)
 set -e
 cd "$(dirname "$0")"
-OSS=${OSS_CAD_SUITE:-/home/jason/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite}
+OSS=${OSS_CAD_SUITE:-$HOME/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite}
 PATH="$OSS/bin:$PATH"; export PATH
 LPF=build/$1.lpf
 mkdir -p build

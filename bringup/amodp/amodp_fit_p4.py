@@ -6,15 +6,15 @@ model: the coil R(f) = R0 (f / 1.07 MHz)^k in series with L, both shunted by Cs;
 board A's 50 ohm source and 50 ohm load.  Then the same coil goes between the Icepi's source and load (amodp.py's
 BOARD_LOAD), with nothing fitted, and is compared with the Icepi's own sweep (its own AMOD-P board).
 """
-import sys
+import os, sys
 import numpy as np
 from scipy.optimize import least_squares
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-TUT = "/home/jason/mudd/133electronics/ecp5-2adc-2dac-tutorial"
-ICE = "/home/jason/mudd/133electronics/icepi-zero-dac-adc"
+TUT = os.path.expanduser("~/mudd/133electronics/ecp5-2adc-2dac-tutorial")
+ICE = os.path.expanduser("~/mudd/133electronics/icepi-zero-dac-adc")
 sys.path.insert(0, TUT + "/src/verilog")
 from amodp import TILES, BOARD_LOAD, expected   # noqa: E402
 

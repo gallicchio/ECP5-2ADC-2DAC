@@ -1,5 +1,5 @@
-import sys, time
-sys.path.insert(0, "/home/jason/mudd/lab-instrument-control/fluke")
+import os, sys, time
+sys.path.insert(0, os.path.expanduser("~/mudd/lab-instrument-control/fluke"))
 from fluke_45 import Fluke45
 secs, out = float(sys.argv[1]), sys.argv[2]
 d = Fluke45(serial="/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A95AME9U-if00-port0", timeout=3.0)

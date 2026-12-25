@@ -2,12 +2,12 @@
 terminates ADC B at 50 ohm).  DAC 1 plays: what reaches ADC B, against ADC A's tone.  DAC 2 plays into its open
 connector: what reaches ADC A, against the level DAC 1 gives ADC A at the same frequency.  fast.bit loaded."""
 import json
-import sys
+import os, sys
 import time
 
 import numpy as np
 
-sys.path.insert(0, "/home/jason/mudd/133electronics/ecp5-2adc-2dac-tutorial/src/verilog")
+sys.path.insert(0, os.path.expanduser("~/mudd/133electronics/ecp5-2adc-2dac-tutorial/src/verilog"))
 import fast                                         # noqa: E402
 
 OUT = sys.argv[1]

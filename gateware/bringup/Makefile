@@ -1,6 +1,6 @@
 # ECP5-2ADC-2DAC bring-up gateware.  Tools: the oss-cad-suite (yosys, nextpnr-ecp5, ecppack, iverilog);
 # set OSS_CAD_SUITE if it is not at the default path in build.sh.
-OSS ?= /home/jason/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite
+OSS ?= $(HOME)/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite
 IV = $(OSS)/bin/iverilog
 VVP = $(OSS)/bin/vvp
 RTL = rtl/top.v rtl/uart.v rtl/regbus.v rtl/cdc.v rtl/clkcount.v rtl/adc_capture.v rtl/dac_gen.v rtl/sdram_test.v rtl/pll_sys.v \

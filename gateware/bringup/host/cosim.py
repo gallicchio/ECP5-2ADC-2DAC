@@ -27,7 +27,7 @@ TOP = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import ecp5bu                                                     # noqa: E402
 
-OSS = os.environ.get('OSS_CAD_SUITE', '/home/jason/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite')
+OSS = os.environ.get('OSS_CAD_SUITE', os.path.expanduser('~/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite'))
 RTL_FILES = 'top.v uart.v regbus.v cdc.v clkcount.v adc_capture.v dac_gen.v sdram_test.v pll_sys.v periph.v eth_test.v hdmi_test.v'.split()
 SIM_FILES = 'tb_cosim.v ecp5_sim_models.v models.v models2.v sdram_model.v rgmii_phy_model.v'.split()
 # the knobs of sim/tb_cosim.v (K id value)

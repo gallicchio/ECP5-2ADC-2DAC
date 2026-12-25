@@ -15,7 +15,7 @@ sys.path.insert(0, HERE)
 import ecp5bu                                                     # noqa: E402
 from ecp5bu import REGS, ID                                        # noqa: E402
 
-OSS = os.environ.get('OSS_CAD_SUITE', '/home/jason/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite')
+OSS = os.environ.get('OSS_CAD_SUITE', os.path.expanduser('~/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite'))
 BUILD = os.path.join(TOP, 'build')
 RTL = os.path.join(TOP, 'rtl')
 

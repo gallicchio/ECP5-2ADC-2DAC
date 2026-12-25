@@ -6,7 +6,7 @@ import time
 
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))      # bringup/, wherever the project is
-sys.path.insert(0, "/home/jason/mudd/133electronics/ecp5-2adc-2dac-tutorial/src/verilog")
+sys.path.insert(0, os.path.expanduser("~/mudd/133electronics/ecp5-2adc-2dac-tutorial/src/verilog"))
 import bench                                        # noqa: E402
 import clocks                                       # noqa: E402
 
