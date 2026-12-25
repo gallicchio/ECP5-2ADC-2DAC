@@ -1,18 +1,25 @@
-LED driver: VA2 (0..0.48 V) -> OPA2810 -> 100 R -> SS8050 -> LED to +5 V, 10 R emitter sense: I_LED = VA2 / 10 R
+LED driver: VA1 (0..0.48 V) -> OPA2810 -> 100 R -> SS8050 -> LED to +5 V, 22 R emitter sense: I_LED = VA1 / 22 R (rev B: REVB 34)
+* 1 k from the emitter and 22 pF from the op amp's output close the loop round the op amp above 7 MHz.
+* alter Cf to 0.01p and Rf to 1 for the same loop without them (rev A's, whose sense resistor was 10 R).
 .include opamps.lib
-Vin va 0 DC 0.24
-X1 va sense vp5 vm5 out OPA2810
+Vin va 0 DC 0.24 PULSE(0.20 0.28 0.2u 5n 5n 1u 2u)
+X1 va fb vp5 vm5 out OPA2810
 Rb out base 100
+Rf emit fb 1k
+Cf out fb 22p
 Q1 col base emit SS8050
-.model SS8050 NPN(IS=1e-13 BF=200 VAF=100 RB=5 RC=0.5 RE=0.1 CJE=20p CJC=10p TF=0.5n)
-Rsense emit sense 1e-3
-Rs sense 0 10
+.model SS8050 NPN(IS=1e-13 BF=250 VAF=100 RB=5 RC=0.5 RE=0.1 CJE=40p CJC=15p TF=1.2n)
+Rs emit 0 22
 Dled vp5 col LEDR
-.model LEDR D(IS=1e-18 N=1.8 RS=1.5)
+.model LEDR D(IS=1e-18 N=1.8 RS=1.5 CJO=40p)
 Vp5 vp5 0 5
 Vm5 vm5 0 -4.15
 .control
 dc Vin 0 0.48 0.08
-print i(Vp5) v(col) v(sense)
+print i(Vp5) v(col) v(emit)
+tran 0.5n 2.2u
+meas tran epk MAX v(emit) from=0.2u to=1.2u
+meas tran esettled AVG v(emit) from=1.0u to=1.2u
+meas tran erip PP v(emit) from=1.0u to=1.2u
 .endc
 .end

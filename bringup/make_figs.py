@@ -51,7 +51,7 @@ class Fig:
         if subtitle:
             self.d.text((20, 54), subtitle, fill=(60, 60, 60), font=font(22))
         self.taken = {'L': [], 'R': []}
-        self.place = json.load(open(os.path.join(PROJECT, 'build', 'placement.json')))
+        self.place = json.load(open(os.path.join(PROJECT, 'revA', 'build', 'placement.json')))
 
     def xy(self, where, dx=0.0, dy=0.0):
         x, y = (self.place[where][0], self.place[where][1]) if isinstance(where, str) else where

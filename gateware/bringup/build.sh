@@ -1,5 +1,5 @@
 #!/bin/sh
-# Synthesise, place, route and pack one of the bring-up designs against the generated LPF.
+# Synthesise, place, route and pack one of the bring-up designs against a board's generated LPF (BOARD=A, the default, or B).
 #   ./build.sh blink      -> build/blink.bit    (rtl/blink.v: LEDs, CLK OUT, a serial greeting)
 #   ./build.sh bringup    -> build/bringup.bit  (rtl/top.v: the register bus and every engine)
 #   ./build.sh sdprobe    -> build/sdprobe.bit  (rtl/sdprobe.v: the microSD socket's six lines; FPGA only, never the flash)
@@ -11,14 +11,21 @@ cd "$(dirname "$0")"
 OSS=${OSS_CAD_SUITE:-$HOME/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite}
 PATH="$OSS/bin:$PATH"; export PATH
 LPF=build/$1.lpf
+# Which board: rev A's pins (../../revA/, the two boards on the bench) unless BOARD=B says rev B's (../, the current design).
+# Their Pmod, LED and card-detect balls differ; a bitstream for the one on the other drives the wrong Pmod pins.
+case "${BOARD:-A}" in
+  A) PINS=../../revA/ecp5_2adc_2dac.lpf ;;
+  B) PINS=../ecp5_2adc_2dac.lpf ;;
+  *) echo "BOARD is A or B"; exit 2 ;;
+esac
 mkdir -p build
 case "$1" in
-  blink)   TOP=blink;  SRC="rtl/blink.v rtl/uart.v"; cp ../ecp5_2adc_2dac.lpf $LPF ;;
+  blink)   TOP=blink;  SRC="rtl/blink.v rtl/uart.v"; cp $PINS $LPF ;;
   bringup) TOP=top;    SRC="rtl/top.v rtl/uart.v rtl/regbus.v rtl/cdc.v rtl/clkcount.v rtl/adc_capture.v rtl/dac_gen.v rtl/sdram_test.v rtl/pll_sys.v rtl/periph.v rtl/eth_test.v rtl/hdmi_test.v"
            [ -f rtl/tmds_enc.v ] && SRC="$SRC rtl/tmds_enc.v"
-           cat ../ecp5_2adc_2dac.lpf bringup_extra.lpf > $LPF ;;      # the board's constraints, then this design's pulls
+           cat $PINS bringup_extra.lpf > $LPF ;;      # the board's constraints, then this design's pulls
   sdprobe) TOP=sdprobe; SRC="rtl/sdprobe.v rtl/sd_host.v rtl/uart.v rtl/regbus.v"
-           cat ../ecp5_2adc_2dac.lpf sdprobe_extra.lpf > $LPF ;;      # no pull inside the FPGA on CMD and DAT0-3; one on CLK
+           cat $PINS sdprobe_extra.lpf > $LPF ;;      # no pull inside the FPGA on CMD and DAT0-3; one on CLK
   *) echo "usage: $0 blink|bringup|sdprobe"; exit 2 ;;
 esac
 NAME=${1}

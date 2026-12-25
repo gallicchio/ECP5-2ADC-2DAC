@@ -829,6 +829,8 @@ def pmods_sd(pl):
     # up, REVB 36 e): card detect, DAT1, DAT0, CMD, DAT3, DAT2 from the north
     for i, r in enumerate(("R6506", "R6505", "R6504", "R6503", "R6502", "R6501")):
         put_facing(pl, r, sx - 8.5, sy - 7.6 + 2.0 * i, "+3V3", "W", "B.Cu")
+    p6 = pad_of(pl, "J504", num="6")                                            # VSS: its via by hand, just outside the no-via strip beside the tails
+    HAND.append(("B.Cu", "GND", [p6, (SD_TAILS_NOVIA[0] - 0.4, p6[1])], 0.3)); HAND.append(("via", "GND", SD_TAILS_NOVIA[0] - 0.4, p6[1], 0.45, 0.25))
     put_facing(pl, "R6507", 81.9, 67.9, net_of(pl, "U1", "T15"), "W")          # 22 R in SD_CLK where it leaves the FPGA
     for i, r in enumerate(("TP1", "TP2", "TP3", "TP4")):                       # CLK, CMD, DAT0 and ground, on the front over the socket
         put(pl, r, sx - 2.0, sy - 8.5 + 2.3 * i, 0)

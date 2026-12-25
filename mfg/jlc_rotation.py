@@ -105,10 +105,13 @@ JLC_ROTATION_BY_PART = {
     "C88374": (0, "derived", "U.FL: our footprint is JLCPCB's own drawing with its pad 3 renamed 2 (both grounds are 2)"),
     "C145262": (0, "derived", "photodiode VBPW34S: our footprint is JLCPCB's drawing with the pads renumbered (ours: 1 = cathode); "
                               "the part sits as their library draws it, their pad 1 (anode) on the -4.2 V side"),
-    # READ in JLCPCB's placement viewer (Jason, 2026-10-08, build 34): at +0 D201 showed its "-" and corner triangle on the
-    # left, where our pad 1 (the cathode, the large pad) is on the right.  Their viewer draws this LED a half turn from
-    # their own land drawing, so "our footprint is their drawing" did not make +0 right.
-    "C2843878": (180, "read", "2835 LED XL-2835SURC-05: +0 showed the cathode on the anode's side in build 34's preview (Jason, 2026-10-08); +180"),
+    # rev B's photodiode and its light-path LED, from JLCPCB's symbol and land drawings (fetched 2026-12-25): the
+    # PD70's anode ("+", their pad 1, a dot beside it) on the left at 0 like the VBPW34S's, so 0 for the same footprint;
+    # the 1206 LED's cathode ("-", their pad 2, a bar beside it) on the left at 0, where KiCad's pad 1 (the cathode) is
+    "C131196": (0, "predicted", "photodiode PD70-01C/TR7 on ours:VBPW34S_K1_A2, by the mark: anode left in both drawings"),
+    "C84270": (0, "predicted", "NCD1206R1 red 1206 LED, by the mark: cathode left in both drawings"),
+    # (rev A's 2835 LED, C2843878, had +180 here, read in build 34's preview.  JLCPCB has since replaced that drawing by
+    # one with the polarity on the other pads; the LED went on backwards; it is off the board: REVB 33)
     # 2026-10-22, before production: JLCPCB's engineer asked to confirm D309's orientation (their snapshot is
     # mfg/jlcpcb_order/2026-10-22_D309_RGB_LED_orientation_check.png).  At +0 their "+" is on our pad 2 (+3V3, the
     # common anode, upper right), their pin-1 mark on our pad 1 (R, lower right, beside our silkscreen dot) and the
@@ -136,15 +139,24 @@ JLC_ROTATION_BY_PART = {
     "C8678": (0, "predicted", "SS34 SMA (build 32), by the mark: the band and the '-' on the left pad at 0 deg in JLCPCB's land drawing, the bar on the left in its symbol; KiCad's D_SMA has pad 1 (cathode) on the left"),
 }
 
+# The footprint each per-part correction was read or predicted on.  The same LCSC part on another footprint (another
+# library's, with another zero) needs its own number: this table once said 0 for the edge SMAs because another board's
+# footprint of the same jack needed 0, and a release built from it would have laid all six along the board's edge
+# (REVB 35).  correction() refuses a part whose footprint is not the one named here.
+READ_ON_FOOTPRINT = {
+    "C88374": "UFL_Hirose_U.FL-R-SMT-1", "C145262": "VBPW34S_K1_A2", "C131196": "VBPW34S_K1_A2", "C84270": "LED_1206_3216Metric",
+    "C965840": "LED-ARRAY-SMD_4P-L1.6-W1.5-BR_XL-1615RGBC-RF", "C2290": "LED_0603_1608Metric", "C2286": "LED_0603_1608Metric",
+    "C12624": "LED_0603_1608Metric", "C81598": "D_SOD-123", "C8598": "D_SOD-123", "C492401": "PinHeader_1x02_P2.54mm_Vertical",
+    "C496551": "SMA_BAT_Wireless_BWSMA-KWE-Z001", "C22373932": "PinSocket_2x06_P2.54mm_Horizontal", "C8678": "D_SMA",
+}
+
 # Parts that JLCPCB's placement viewer draws a half turn from their own land drawing, turned about the BODY's centre (the
 # middle of their silkscreen outline), not about the drawing's origin.  Read in the viewer (Jason, 2026-10-08, build 34):
 # D201 needed +180 to put its cathode on ours (the table above), and then sat 0.56 mm short along its axis, which is
 # exactly twice the 0.30 mm from the 2835 LED's pad midpoint (the drawing's origin) to its body's centre.  A half turn
 # about the body moves every pad by twice that, so make_fab.py moves the CPL point back by it, and
 # preview_check.py draws the part the same way to prove the pads land.
-VIEWER_HALF_TURN = {
-    "C2843878": "2835 LED XL-2835SURC-05: turned about its body, 0.30 mm from the origin toward the cathode pad",
-}
+VIEWER_HALF_TURN = {}         # (rev A's 2835 LED was the only one, and it is off the board)
 
 # HOW THIS BOARD STORES ITS BOTTOM-SIDE FOOTPRINTS, and why it matters here.
 #
@@ -210,6 +222,10 @@ ROTATION_NA = ("R_0402_1005Metric", "R_0201_0603Metric", "C_0402_1005Metric",
 def correction(footprint, code=None):
     """(degrees, confidence, why) for one part: per part first, then per footprint, else (0, "none", "")."""
     if code in JLC_ROTATION_BY_PART:
+        want = READ_ON_FOOTPRINT.get(code)
+        if want != footprint:
+            raise SystemExit("jlc_rotation: %s's correction was read on footprint %s and this board uses %s: read it again on this "
+                             "footprint, then change JLC_ROTATION_BY_PART and READ_ON_FOOTPRINT together" % (code, want, footprint))
         return JLC_ROTATION_BY_PART[code]
     return JLC_ROTATION.get(footprint, (0, "none", ""))
 
@@ -304,6 +320,14 @@ def self_test():
             bad += 1
     print("%d of %d bottom-side readings still satisfied"
           % (len(EVIDENCE) - bad, len(EVIDENCE)))
+    missing = sorted(set(JLC_ROTATION_BY_PART) - set(READ_ON_FOOTPRINT))
+    if missing:
+        print("  per-part corrections that name no footprint: %s" % ", ".join(missing)); bad += 1
+    try:                                                     # the planted fault: CostasLink's footprint for the same jack
+        correction("SMA_BWSMA-KWE-Z001", "C496551")
+        print("  a correction was applied to a footprint it was not read on"); bad += 1
+    except SystemExit:
+        print("a correction is refused on a footprint it was not read on (REVB 35)")
     return bad
 
 

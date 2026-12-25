@@ -1,0 +1,37 @@
+CLK IN: the TLV3501 with 100 k + 22 pF from OUT to +IN (rev B, REVB 26): how many times a slow small sine is counted in 10 us
+* 50 mV pk-pk at the jack at 1 MHz: 10 is right.  Rev A (Ch = 0.001p) counts 30.
+.param amp=0.05 f=1meg
+Vin src 0 SIN(0 {amp} {f})
+Rs src sma 50
+Rt sma 0 50
+C1 sma a 10n
+R5427 a inp 1k
+R5426 inp mid 10k
+Vmid mid 0 1.65
+Cin inp 0 3p
+Rh out x 100k
+Ch x inp 22p
+* noise 5 mV pk-pk at 37 MHz riding on the input
+Vn inn mid SIN(0 0.004 37meg)
+* comparator: 6 mV hysteresis inside, 4.5 ns delay
+Bc c 0 V = 1.65+1.65*tanh((V(inp)-V(inn)+0.003*(V(outd)-1.65)/1.65)*3000)
+Rc c outi 100
+Cc outi 0 20p
+Eo out 0 outi 0 1
+Rd out outd 10
+Cd outd 0 10p
+.control
+tran 1n 12u 2u
+meas tran rises WHEN v(out)=1.65 RISE=LAST
+let n = 0
+let k = 1
+let o = v(out)
+while k < length(o)
+if (o[k-1] < 1.65) & (o[k] >= 1.65)
+let n = n + 1
+end
+let k = k + 1
+end
+print n
+.endc
+.end

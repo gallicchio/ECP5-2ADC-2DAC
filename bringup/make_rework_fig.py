@@ -3,7 +3,7 @@
 
     python3 bringup/make_rework_fig.py
 
-Drawn from the board file's own pads (ECP5-2ADC-2DAC.kicad_pcb), top view as the board lies on the bench (SMAs to
+Drawn from the board file's own pads (revA/ECP5-2ADC-2DAC_revA.kicad_pcb), top view as the board lies on the bench (SMAs to
 the left, the USB-Cs on the right edge), so every pad is where the iron goes.  Two jobs:
   1. FB6241 removed whole (hot air takes the whole part; never "lift one end": Jason, 2026-11-16) and an insulated
      wire from R6222's +3V3 end to FB6241's LEFT pad only (pad 2, toward C6241: VPHY/VPLL).  The RIGHT pad (pad 1,
@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw
 from make_figs import font, RED, BLUE, GREEN, ORANGE, GREY
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PCB = os.path.join(os.path.dirname(HERE), 'ECP5-2ADC-2DAC.kicad_pcb')
+PCB = os.path.join(os.path.dirname(HERE), 'revA', 'ECP5-2ADC-2DAC_revA.kicad_pcb')
 X0, X1, Y0, Y1 = 141.0, 184.0, 53.0, 79.0          # board-file millimetres shown
 PX = 44                                            # pixels per millimetre
 TOP = 120                                          # room for the title

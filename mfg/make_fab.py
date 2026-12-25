@@ -132,6 +132,7 @@ sys.path.insert(0, os.path.join(ROOT, "gen"))
 import parts as PARTS
 import footprint_check as FC
 import place as P
+import rules
 FPKEY = {v: k for k, v in PARTS.FP.items()}          # footprint id -> the generator's key ("H1x2", "PMOD", ...)
 
 def cli():
@@ -307,7 +308,7 @@ def write_cpls(rows, fits, preds, outdir):
 
 def placement_checks(rows, unchecked, fits, preds, moved, outdir):
     """What to look at in JLCPCB's 'Confirm parts placement' preview, part by part."""
-    L = ["%s rev A: PLACEMENT CHECKS for JLCPCB's preview" % NAME, ""]
+    L = ["%s rev %s: PLACEMENT CHECKS for JLCPCB's preview" % (NAME, rules.REV), ""]
     if moved:
         L += ["MOVED in %s_cpl_jlcpcb_upload.csv to where JLCPCB's library puts the part's origin (their drawing's zero is not" % NAME,
               "KiCad's; FOOTPRINT_CHECK.txt's 'datum').  In the preview each should sit squarely on its pads.  If one",
@@ -356,6 +357,27 @@ def placement_checks(rows, unchecked, fits, preds, moved, outdir):
     return L
 
 
+def fill_page(path, mirrored, page=(1224.0, 792.0), margin=28.0):
+    """The assembly drawing as large as an 11 x 17 inch sheet takes, centred (REVB 32: rev A's was life size, in KiCad's
+    yellow on white, and nobody could find a jumper on it).  The plot's page is KiCad's own (the board at OX, OY); the
+    six SMA barrels stand 7 mm past the left edge and the right-hand connectors 2 mm past theirs."""
+    import pypdf
+    mm = 72.0 / 25.4
+    r = pypdf.PdfReader(path); src = r.pages[0]
+    H = float(src.mediabox.height); W = float(src.mediabox.width)
+    x0, x1, y0, y1 = (P.OX - 7.6) * mm, (P.OX + P.BW + 2.6) * mm, (P.OY - 0.6) * mm, (P.OY + P.BH + 0.6) * mm
+    if mirrored:
+        x0, x1 = W - x1, W - x0
+    s = min((page[0] - 2 * margin) / (x1 - x0), (page[1] - 2 * margin) / (y1 - y0))
+    tx = (page[0] - s * (x1 - x0)) / 2.0 - s * x0
+    ty = (page[1] - s * (y1 - y0)) / 2.0 - s * (H - y1)
+    w = pypdf.PdfWriter()
+    out = w.add_blank_page(*page)
+    out.merge_transformed_page(src, pypdf.Transformation().scale(s).translate(tx, ty))
+    with open(path, "wb") as f:
+        w.write(f)
+
+
 def export_gerbers(outdir):
     gerb = os.path.join(outdir, "gerbers")
     if os.path.isdir(gerb):
@@ -372,7 +394,8 @@ def export_gerbers(outdir):
     for side, layers, mirror in (("top", "F.Fab,F.SilkS,Edge.Cuts", False), ("bottom", "B.Fab,B.SilkS,Edge.Cuts", True)):
         p = os.path.join(outdir, "%s_assembly_%s.pdf" % (NAME, side))
         try:
-            run(k + ["pcb", "export", "pdf", "-o", p, "--layers", layers, "--mode-single", "--exclude-value"] + (["--mirror"] if mirror else []) + [PCB])
+            run(k + ["pcb", "export", "pdf", "-o", p, "--layers", layers, "--mode-single", "--exclude-value", "--black-and-white"] + (["--mirror"] if mirror else []) + [PCB])
+            fill_page(p, mirror)
         except Exception as e:
             print("   assembly pdf:", str(e)[:120])
     return zpath
@@ -657,7 +680,7 @@ def main(argv):
         for row in lines:
             w.writerow(row)
     notes = []
-    notes.append("%s rev A -- FABRICATION NOTES (written %s)\n" % (NAME, datetime.date.today().isoformat()))
+    notes.append("%s rev %s -- FABRICATION NOTES (written %s)\n" % (NAME, rules.REV, datetime.date.today().isoformat()))
     if draft:
         notes.append("DRAFT, DO NOT ORDER: %s\n" % draft)
     rf_w = float(re.search(r"^RF_W = ([\d.]+)", open(os.path.join(ROOT, "pcb", "build_pcb.py")).read(), re.M).group(1))   # the 50 ohm width, from its one source
@@ -668,7 +691,7 @@ def main(argv):
     notes.append("Via-in-pad under the BGA: all 0.3 mm / 0.15 mm vias must be epoxy filled and capped (JLCPCB's default for 6+ layers; tick it).")
     notes.append("The FPGA's 100 nF decoupling sits on the BACK directly under the BGA, each 0402 on two adjacent ball vias (0.8 mm pitch): those vias must be capped on the back too (the filled-and-capped option covers both sides).")
     notes.append("Enclosure: Hammond 1455Q (125 x 51.5 mm extrusion, 160 or 220 mm long); the board's long edges slide into its PCB slots, so nothing sits within 3.5 mm of them.  SMAs through the left end plate, all other connectors through the right one.")
-    notes.append("Photodiode D103 uses ours:VBPW34S_K1_A2 (LCSC's footprint with pads renumbered so pad 1 is the cathode); its orientation on the board is the same as JLCPCB's library part, pad 1 of theirs (the anode) on the -5 V side.  Check it in the placement preview.")
+    notes.append("Photodiode D103 (PD70-01C/TR7 since rev B; the VBPW34S fits the same land) uses ours:VBPW34S_K1_A2 (LCSC's footprint with pads renumbered so pad 1 is the cathode); its orientation on the board is the same as JLCPCB's library part, pad 1 of theirs (the anode) on the -5 V side.  Check it in the placement preview.")
     notes.append("The mini-HDMI jack is wired with type C pin numbering (shield first in each pair, DDC ground 13, CEC 14); its four shell tabs (pads 20-23) are grounded.")
     notes.append("Minimum track/space on the board: %.3f mm (inside the BGA fan-out; 0.127 mm elsewhere).  Via sizes: %s.  Smallest drill %.2f mm."
                  % (m["min_track"] or 0, ", ".join("%g/%g" % v for v in m["vias"]), m["min_drill"] or 0))

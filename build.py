@@ -147,6 +147,14 @@ def main():
         s.done("ERC: %d violations; netlist written" % n)
         if n:
             raise SystemExit("FAILED: ERC is not clean")
+        # rev A went out with its USB port dead (REVB 12, 13): every supply pin's voltage and every pair's polarity,
+        # against the data sheets' tables (tools/pin_tables.py), stop the build
+        for tool in ("tools/check_power_pins.py", "tools/check_pairs.py"):
+            r = subprocess.run([sys.executable, tool], capture_output=True, text=True, cwd=ROOT)
+            print("    %s: %s" % (tool, " ".join(r.stdout.strip().splitlines()[-2:])))
+            if r.returncode or "RESULT: PASS" not in r.stdout:
+                sys.stderr.write(r.stdout + r.stderr)
+                raise SystemExit("FAILED: %s" % tool)
         # every signal path, walked through the netlist, for review (docs/SIGNAL_PATHS.md)
         open(os.path.join(ROOT, "docs", "SIGNAL_PATHS.md"), "w").write(run([sys.executable, "tools/trace_paths.py"]))
 
@@ -183,6 +191,12 @@ def main():
     print("    " + out.strip().splitlines()[0]); print("    " + out.strip().splitlines()[-1])
     if "every pad is where KiCad puts it" not in out:
         raise SystemExit("FAILED: pad positions disagree with KiCad (tools/check_pads_kicad.py)")
+    # the Pmods, the RAILS header, the bench input and the USB-Cs against their standards and their printed names (REVB 10, 14)
+    r = subprocess.run([sys.executable, "tools/check_connectors.py"], capture_output=True, text=True, cwd=ROOT)
+    print("    connectors: " + r.stdout.strip().splitlines()[-1])
+    if r.returncode or "RESULT: PASS" not in r.stdout:
+        sys.stderr.write(r.stdout + r.stderr)
+        raise SystemExit("FAILED: tools/check_connectors.py")
     out = run([sys.executable, "pcb/rotscan.py"])
     print("    rotations of the bus chips (total signal distance per rotation, lower is better):\n    " + "\n    ".join(out.strip().splitlines()))
     s = Step("8/9  DRC  <- kicad-cli pcb drc, all severities, with our rules (zones filled and SAVED: the gerbers plot what the file holds)")

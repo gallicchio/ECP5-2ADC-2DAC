@@ -1,4 +1,4 @@
-"""The pin tables for ECP5-2ADC-2DAC rev A: what every IC's supply, reference, ground and strap pins want, transcribed
+"""The pin tables for ECP5-2ADC-2DAC (rev A and rev B): what every IC's supply, reference, ground and strap pins want, transcribed
 from the data sheets, and every rail's real voltage.  Read by tools/check_power_pins.py and tools/check_pairs.py, and
 by the shared engine's config ~/OpticsPCBs/tools/pin_audit/boards/ECP5-2ADC-2DAC.py.
 

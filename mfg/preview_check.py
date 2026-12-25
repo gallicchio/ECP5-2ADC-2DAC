@@ -21,17 +21,16 @@ BODY_MIN = 1.0          # mm: their outline's centre must be this far from the o
 
 
 # Our marked pin by footprint: the cathode of every diode and LED footprint on this board is pad 1 (KiCad's convention,
-# kept by ours:VBPW34S_K1_A2 and by the 2835 LED's EasyEDA pattern, whose large pad 1 JLCPCB marks "-"); the RGB LED's
+# kept by ours:VBPW34S_K1_A2); the RGB LED's
 # common anode is pad 2.  JLCPCB's marked pin comes from their own symbol's pin names (K, A, COM+), so a library that
 # numbers the cathode 2 (their 0603 LEDs) is caught by where the pad lands, not by its number.
 OURS_MARKED = {"D_SOD-123": ("K", "1"), "D_SMA": ("K", "1"), "LED_0603_1608Metric": ("K", "1"), "VBPW34S_K1_A2": ("K", "1"),
-               "LED-SMD_L3.5-W2.8-RD": ("K", "1"), "LED-ARRAY-SMD_4P-L1.6-W1.5-BR_XL-1615RGBC-RF": ("COM+", "2")}
+               "LED_1206_3216Metric": ("K", "1"), "LED-ARRAY-SMD_4P-L1.6-W1.5-BR_XL-1615RGBC-RF": ("COM+", "2")}
 
 
-# Parts whose symbol names no pins, and whose marked pad was READ in JLCPCB's viewer instead.  The 2835 LED (Jason,
-# 2026-10-08): its "-" is the large pad 1 of their drawing.  (Their viewer also turns it a half turn about its body:
-# jlc_rotation.VIEWER_HALF_TURN, applied to every pad below.)
-VIEWER_READ = {"C2843878": ("1", 0.0)}
+# Parts whose symbol names no pins, and whose marked pad was READ in JLCPCB's viewer instead: code -> (pad, turn).  None
+# since rev A's 2835 LED left the board (REVB 33).
+VIEWER_READ = {}
 
 
 def their_pin(code, name):
@@ -51,7 +50,7 @@ def their_pin(code, name):
 
 
 # Parts whose JLCPCB drawing numbers its pads unlike our footprint (the rotation table says how they were read instead).
-PIN_NUMBERS_DIFFER = {"C496551", "C22373932", "C88374", "C145262"}
+PIN_NUMBERS_DIFFER = {"C496551", "C22373932", "C88374", "C145262", "C131196"}
 
 
 def turn(x, y, deg):

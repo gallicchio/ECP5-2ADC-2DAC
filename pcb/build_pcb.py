@@ -1429,9 +1429,9 @@ class Build:
             if ref in placed:
                 x, y = at(ref)
                 self._put("F.Cu", [(name, 0.8, True)], (x + dx, y + dy), maxd=2.5, rot_ok=True, tag=ref + " name", ref=ref)
-        for ref, lines, dx, dy in (("J601", [("BENCH 5V IN", 1.0, True), ("turns USB power off", 0.7, False)], 4.9, -7.6),      # east of the Schottky (REVB 11: it could be misread)
+        for ref, lines, dx, dy in (("J601", [("BENCH 5V IN", 0.9, True), ("turns USB off", 0.7, False)], 3.9, 5.4),      # under the header's east side (REVB 11: it could be misread): a plug here turns USB PROG's power off
                                    ("J305", [("JTAG", 0.8, True)], -5.5, 0.0),         # (what it is for is in the legend: FTDI channel A, or an external programmer with FTDI OFF fitted)
-                                   ("J105", [("EXT R", 0.8, True)], 4.5, 0.0),                     # your own noise resistor, NOISE to GND (its pins are named)
+                                   ("J105", [("EXT R", 0.8, True)], 7.6, 0.4),                     # your own noise resistor, NOISE to GND (its pins are named)
                                    ("J106", [("PD EXT", 0.8, True)], 0.8, 5.1),                   # under the header (the photodiode is east of it; the legend says the anode is at -4.2 V)
                                    ("D201", [("LED", 1.0, True)], 0.0, -4.0),
                                    ("J210", [("LED EXT", 0.8, True)], 0.0, -4.5),
@@ -1466,7 +1466,7 @@ class Build:
                 self._put("F.Cu", lines, at(ref, dx, dy), maxd=6.0, rot_ok=True, tag=ref + " clock", ref=ref)
         # ---- pin names beside the hand-use headers, checked against the netlist (tools/trace_paths.py once found three reversed)
         for ref, names in (("J305", ["3V3", "TCK", "TMS", "TDI", "TDO", "GND"]), ("J601", ["GND", "+5V"]),
-                           ("J105", ["GND", "NOISE"]), ("J106", ["A", "K"]), ("J210", ["A +5V", "K"])):
+                           ("J105", ["GND", "R"]), ("J106", ["A", "K"]), ("J210", ["A +5V", "K"])):
             allp = [p for k, p in self.pads.items() if k[0] == ref]
             vertical = len({round(p["x"], 1) for p in allp}) == 1
             for i, nm in enumerate(names):
@@ -1499,7 +1499,7 @@ class Build:
             ref = "TP%d" % i
             if ref in placed:
                 nm = self.vals.get(ref, "")                             # the microSD's test pads, a column with each name east of its pad
-                self._put("F.Cu", [(nm, 0.7, False)], at(ref, 1.3 + SK.text_w(nm, 0.7) / 2.0, 0.0), maxd=1.0, tag=ref, ref=ref)
+                self._put("F.Cu", [(nm, 0.7, False)], at(ref, 1.3 + SK.text_w(nm, 0.7) / 2.0, 0.0), maxd=0.2, tag=ref, ref=ref)      # exactly there: the socket on the back claims this side too, for its two peg holes
         # the Pmods' supply pins (at the south ends, as the standard has them) and Pmod pin 1
         for ref in ("J303", "J304"):
             if ref in placed:
@@ -1594,8 +1594,8 @@ class Build:
         import textwrap
         import floorplan as FPL
         E = FPL.E
-        front = [("HEADERS   RAILS: each rail under its name, the bottom row all GND; 3V3A / 3V3D = the ADC's / DAC's 3.3 V; 1V0 = the PHY's core.  "
-                  "EXT R: your own noise resistor, NOISE to GND (the DIP switch adds the board's four).  "
+        front = [("HEADERS   RAILS: 3V3A / 3V3D = the ADC's / DAC's 3.3 V; 1V0 = the PHY's core.  "
+                  "EXT R: your own noise resistor, R to GND (the DIP switch adds the board's four).  "
                   "PD EXT: anode at -4.2 V.  LED EXT: anode at +5 V, cathode sinks.",
                   (60.0, 83.8, 121.6, 93.7), (90.8, 88.7)),                       # above the POWER box
                  ("USB PROG: power (0.7 A), JTAG and the UART (FT2232H).  "

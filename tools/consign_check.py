@@ -20,13 +20,13 @@ import jlc_api
 
 # Stand-ins that go on the same land with no change to the drawing.  Using one means changing its code in gen/parts.py and
 # a new build and release, and is Jason's choice.
+# (Rev B, 2026-12-25, took rev A's four sold-out parts off the board; each is now the stand-in of its replacement.)
 STANDINS = {
-    "C1521614": [("C1550762", "the same chip, faster grade (-7) and industrial range; bitstreams built for -6 run on it")],
-    "C7836": [("C2862344", "the same TI part on a small reel (T for R)")],
-    "C5184243": [("C3025063", "the same jack and land, shell stakes 0.60 mm long, not 1.20 (GCT's drawing, ordering grid)")],
+    "C1550762": [("C1521614", "rev A's chip: the same die in the slower -6, commercial grade")],
+    "C202202": [("C7836", "rev A's buffer, the same TI part without the automotive grade"), ("C2862344", "the same on a small reel (T for R)")],
+    "C3025063": [("C5184243", "rev A's jack: the same land, shell stakes 1.20 mm long, not 0.60")],
+    "C131196": [("C145262", "rev A's photodiode, VBPW34S: the same land and polarity, 55 against 35 uA at 1 mW/cm2")],
 }
-# C145262 (VBPW34S) has none.  VBPW34SR is the reverse gullwing (it looks into the board); VBPW34FAS is blind below 780 nm.
-# C131196 (Everlight PD70-01C/TR7, 400-1100 nm, the same 4.4 x 3.9 mm body) may do: its land and polarity are not checked.
 
 
 def ask(code):
