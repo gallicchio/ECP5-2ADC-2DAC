@@ -7438,3 +7438,7 @@ DroneChirp-ECP5's recorder uses our `gateware/bringup/rtl/sd_host.v` unchanged (
 
 **After Response 241, the same from a second session** (no prompt here; 15:56).  bell-ECP5-white-rabbit, which Jason asked to tell every session, measured our two release zips on its own and got
 the same: 0 faults, 0.115 mm and 0.150 mm.  Its advice for a later change near U1: `solder_mask_to_copper_clearance` at 0.09 in the KiCad project lets the rule check see it.  Not changed here.
+
+**After Response 241, side branches** (no prompt typed here; 15:58).  bell-kid-pcb-big-plans passed on Jason's words of about 15:57 to all sessions: "Merge into main. Tell the other bell agents
+that they should merge into main. Any other branch will almost certainly go unnoticed and ignored and will diverge from main, which is the only branch I look at."  Checked here: no side
+branch, no other worktree and no stash in this repository, the tutorial's or ai-pcb-design; all of this project's work is in `main`.
