@@ -612,4 +612,5 @@ on the floor there).  With the board centred the ledges reach 1.5 mm in under it
 channel.  Screws: 4 an end on 118.3 x 44.3 mm, M3 by the drawing, M2.5 x 6 by the parts list.  The end plates come on top of the length.
 
 **Its end plates are not the Hammond's:** other screw holes, and the board's top 8.35 mm above the plate's bottom edge, not 10.0.  `python3 mfg/end_panels.py --box H23`
-draws them into `mfg/end_panels_h23/` (from the maker's drawing: measure a box before cutting); the release keeps the Hammond's.  The maker cuts holes to a drawing (square holes get corners of 1 mm radius; price on request).  For a run: buy one H23 and try the board in it first.
+draws them into `mfg/end_panels_h23/` (from the maker's drawing: measure a box before cutting); the release keeps the Hammond's.  The maker cuts holes to a drawing (square holes get corners of 1 mm radius; price on request).  For a run: try the board in a sample first
+(on `~/pcbs/BUY_FOR_LAB.md` since 2026-12-26; what to do with it: there, and `bringup/figs/h23_box_trial.png`).

@@ -339,6 +339,82 @@ def microsd_tails():
     return path
 
 
+def h23_trial():
+    """The sample box (Yongu H23, BUY_FOR_LAB.md; docs/DESIGN.md, last section): what to look at and measure when it comes.
+    Left: the board's back (revA/render-bottom.png, board x running right to left).  Right: the box seen from one end,
+    drawn from the numbers in the maker's drawing; no box has been measured."""
+    im = Image.new('RGB', (2300, 1330), (255, 255, 255)); d = ImageDraw.Draw(im)
+    fb, f, fs = font(34, True), font(23, True), font(22)
+    d.text((24, 16), 'Trying a board in the sample box (Yongu H23, 125 x 51 x 160 mm)', fill=(0, 0, 0), font=fb)
+    d.text((24, 62), 'Board B, bare: no power, no cables, standoffs off.  Slide it in from one end, component side up, in the LOWER pair of slots.', fill=(60, 60, 60), font=fs)
+
+    def tag(x, y, text, col, to=None):
+        lines = text.split('\n'); w = max(d.textlength(q, font=f) for q in lines) + 22; h = 29 * len(lines) + 14
+        if to:
+            sx, sy = min(max(to[0], x), x + w), min(max(to[1], y), y + h); a = math.atan2(to[1] - sy, to[0] - sx)
+            d.line((sx, sy, to[0], to[1]), fill=(255, 255, 255), width=10); d.line((sx, sy, to[0], to[1]), fill=col, width=5)
+            d.polygon([to] + [(to[0] - 24 * math.cos(a + s), to[1] - 24 * math.sin(a + s)) for s in (-0.4, 0.4)], fill=col)
+        d.rectangle((x, y, x + w, y + h), fill=(255, 255, 255), outline=col, width=4)
+        for i, q in enumerate(lines):
+            d.text((x + 11, y + 7 + 29 * i), q, fill=col, font=f)
+
+    src = Image.open(os.path.join(PROJECT, 'revA', 'render-bottom.png')).convert('RGB')
+    x0, x1, y0, y1 = 133, 1242, 142, 977                    # the board in the render, px
+    assert abs((x1 - x0) / (y1 - y0) - BOARD_W / BOARD_H) < 0.005
+    place = json.load(open(os.path.join(PROJECT, 'revA', 'build', 'placement.json')))
+    cx, cy, z, px, py = 100, 112, 0.86, 30, 190
+    crop = src.crop((cx, cy, 1330, 1008)); im.paste(crop.resize((int(crop.width * z), int(crop.height * z)), Image.LANCZOS), (px, py))
+    k = (x1 - x0) / BOARD_W
+    at = lambda x, y: (px + (x1 - x * k - cx) * z, py + (y0 + y * k - cy) * z)
+    d.text((30, 142), "The board's BACK", fill=(0, 0, 0), font=font(27, True))
+    for y in (0.0, BOARD_H):                                # the strips that ride in the slots
+        a, b = at(BOARD_W, y), at(0, y); s = 1 if y == 0 else -1
+        d.rectangle((a[0], min(a[1], a[1] + s * 1.5 * k * z), b[0], max(a[1], a[1] + s * 1.5 * k * z)), fill=BLUE)
+    tx, ty = at(*place['T401'][:2]); d.rectangle((tx - 6.8 * k * z, ty - 8 * k * z, tx + 6.8 * k * z, ty + 8 * k * z), outline=RED, width=5)
+    qx, qy = at(*place['C4951'][:2]); d.rectangle((qx - 3.4 * k * z, qy - 2.3 * k * z, qx + 3.4 * k * z, qy + 2.3 * k * z), outline=ORANGE, width=5)
+    tag(330, 296, 'T401 magnetics (black, "G2406S"):\nthe tallest part on the back, up to 4.4 mm.\nIt must not touch the floor of the box', RED, (tx + 6.8 * k * z, ty))
+    tag(420, 214, 'C4951 (tan): must clear the screw channel', ORANGE, (qx + 3.4 * k * z, qy))
+    tag(330, 800, 'Blue: the two long edges ride in the slots.\nNo part on the back may scrape', BLUE, (at(80, BOARD_H)[0], at(80, BOARD_H)[1] - 6))
+
+    # the box from one end: millimetres from its outside bottom left corner
+    K, bx, by = 8.3, 1150, 830
+    P = lambda x, y: (bx + x * K, by - y * K)
+    box = lambda a, b, c, e, **kw: d.rectangle((P(a, e)[0], P(a, e)[1], P(c, b)[0], P(c, b)[1]), **kw)
+    d.text((bx, 142), 'The box from the SMA end, plate off (expected sizes, in mm)', fill=(0, 0, 0), font=font(27, True))
+    metal = (175, 178, 184)
+    box(0, 0, 125, 51, fill=metal); box(2, 2, 123, 49, fill=(255, 255, 255))
+    ledge = (51 - 37.5) / 2
+    for flip in (0, 1):
+        for m in (0, 1):
+            def b2(a, b, c, e, col):
+                a, c = (125 - c, 125 - a) if m else (a, c); b, e = (51 - e, 51 - b) if flip else (b, e); box(a, b, c, e, fill=col)
+            b2(2, 5.5, 4.475, ledge, metal); b2(2, ledge + 1.8, 4.475, ledge + 2.8, metal); b2(2, 2, 6, 5.2, metal)
+            hx, hy = (125 - 118.3) / 2, (51 - 44.3) / 2
+            X, Y = P(125 - hx if m else hx, 51 - hy if flip else hy); r = 1.45 * K; d.ellipse((X - r, Y - r, X + r, Y + r), fill=(60, 60, 60))
+    box(3, ledge, 122, ledge + 1.6, fill=(30, 105, 60)); tc = 125 / 2 + BOARD_H / 2 - place['T401'][1]; box(tc - 7.5, ledge - 4.4, tc + 7.5, ledge, fill=(35, 35, 35))      # seen from the SMA end
+    tag(bx + 250, by - 340, 'Board: the LOWER slots,\ncomponent side up', GREEN, P(62, ledge + 1.6))
+    tag(bx + 560, by - 230, 'T401: about 0.4 mm or more\nof air under it', RED, P(tc, ledge - 2.2))
+
+    def dim(a, b, text, tx, ty):
+        (ax, ay), (cx2, cy2) = P(*a), P(*b); d.line((ax, ay, cx2, cy2), fill=PURPLE, width=4)
+        for X, Y in ((ax, ay), (cx2, cy2)):
+            d.ellipse((X - 6, Y - 6, X + 6, Y + 6), fill=PURPLE)
+        w = d.textlength(text, font=f); d.rectangle((tx - 8, ty - 4, tx + w + 8, ty + 32), fill=(255, 255, 255), outline=PURPLE, width=3); d.text((tx, ty), text, fill=PURPLE, font=f)
+    dim((12, 0), (12, ledge + 1.6), '1: 8.35', bx + 120, by - 62)
+    dim((hx, 51 + 3.5), (125 - hx, 51 + 3.5), '2: 118.3 between screw centres', bx + 320, by - 51 * K - 80)
+    dim((125 + 3, hy), (125 + 3, 51 - hy), '3: 44.3', P(128, 0)[0] - 48, by - 51 * K / 2 - 14)
+
+    y = 985; d.rectangle((24, y, 2276, 1306), fill=(255, 255, 235), outline=(200, 200, 160), width=2)
+    for i, (q, col) in enumerate((('Good: the board slides in by hand along its whole length, nothing scrapes, and a strip of paper passes between T401 and the floor.', GREEN),
+                                  ('Not good: it jams, rocks, or T401 touches.  Stop and say so; do not force or file anything.', RED),
+                                  ('Measure (a caliper, to 0.1 mm) and type the numbers in the chat:', (0, 0, 0)),
+                                  ("   1  from the box's outside bottom to the board's TOP surface, at one end        2, 3  between the centres of the screw holes, across and up", PURPLE),
+                                  ('   4  an end plate: width, height, thickness        5  the length of the box without its end plates (160)        6  the screws: M3 or M2.5', PURPLE),
+                                  ('Do not power a board in the box yet: first a strip of insulating tape goes on the floor under T401.', (0, 0, 0)))):
+        d.text((44, y + 14 + 49 * i), q, fill=col, font=font(23, i < 3 or i == 5))
+    path = os.path.join(HERE, 'figs', 'h23_box_trial.png'); im.save(path); print(path, im.size)
+
+
 def main():
     # ---- the map: every place the plan names ------------------------------------------------------------------
     f = Fig('ECP5-2ADC-2DAC: where things are', 'the board as it lies on the bench: SMAs to the left, USB and Ethernet to the right')
@@ -435,6 +511,7 @@ def main():
     tap_question()
     ref_wires()
     microsd_tails()
+    h23_trial()
 
 
 if __name__ == '__main__':

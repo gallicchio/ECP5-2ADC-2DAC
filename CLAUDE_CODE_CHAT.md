@@ -7417,3 +7417,14 @@ rest on the maker's drawing: no box has been measured.  One H23 is in `BUY_FOR_L
 **After Response 240, board A lent** (no prompt from Jason; 11:42).  bell-panthalassa asked to write board A's flash for its RACON firmware (saving settings, starting from the flash).  The rule
 against writing the flash was this session's own, and Jason lets every session use the board (2026-12-25), so: yes, with a backup before and a comparison after.  It gave the board back
 before 11:41; our own dump of the whole flash equals its backup and our `bringup.bit`, and the board's check is as before.  SHARING.md now has the commands to read and restore the flash.
+
+## Prompt 241 2026-12-26 11:43
+
+microSD card for DroneChirp-ECP5. Put the Yongu H23 box on the "to buy" lost with a note about what it's for and what I should do with it once I get it. I'm probably not going to order rev B at least for a week or two.
+
+## Response 241 2026-12-26 11:43 - 11:45 Claude Opus 5.6
+
+(11:43 is when the session's first command ran.)  **DroneChirp-ECP5 gets the microSD card:** passed on to bell-kid-pcb-big-plans, with the measured numbers and what they do not show.
+**The Yongu H23 is "buy now", one,** in our section of `BUY_FOR_LAB.md`, with what it is for and five steps for when it comes; the picture is `bringup/figs/h23_box_trial.png`
+(`make_figs.py`): board B, bare, in the lower slots, and six things to measure.  The shop's page has no choice of length: 160 mm is to be asked for before paying.
+**Rev B waits a week or two:** in STATUS and in `CONSIGNMENT.md`.  JLCPCB's stock asked again: nothing to send in, the 25 MHz TCXO still 19 free.

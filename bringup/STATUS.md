@@ -19,6 +19,9 @@ bench: "Now", first row.
 
 ## Ordering rev B
 
+**Not yet: "probably not going to order rev B at least for a week or two" (Jason, 2026-12-26), so not before about 2027-01-02 to 01-09.**  Until then the design may still change.
+On the day, step 4 matters: X301, the 25 MHz TCXO, had 19 free on 2026-12-25 and on 2026-12-26.
+
 **The LED driver works (2026-12-25 15:20, REVB 34):** 20.0 mA out through JP2009 and J210, measured on board A with a jumper in place of the LED.
 
 **The mend of REVB 27 rests on the data sheet and on the pattern measured, not on a repaired board.**  Optional proof: the two wires on board A's back
@@ -31,7 +34,8 @@ bench: "Now", first row.
    new parts whose rotation is predicted from JLCPCB's drawings and has not been seen in a preview.  Then the six edge SMAs (REVB 35).
 4. **Before paying, if days have passed:** `python3 tools/consign_check.py`.  On 2026-12-25 nothing had to be sent in; X301, the 25 MHz TCXO, had 19 left.
 5. **For the lab, when the boards arrive:** jumper shunts (11 a board), M3 standoffs and a mini-HDMI cable are somewhere in the lab (Jason, 2026-12-26).  To buy: one
-   Hammond 1455Q1601 box, in our section of `~/pcbs/BUY_FOR_LAB.md` (the list shared by all projects).  A cheaper box for many boards: `docs/DESIGN.md`, the last section.  Nothing on rev B is soldered by hand.  Once rev B is ordered, bring that section and `CONSIGNMENT.md`'s up to date.
+   Hammond 1455Q1601 box, and one Yongu H23 as a sample of a cheaper box, in our section of `~/pcbs/BUY_FOR_LAB.md` (the list shared by all projects).  **When the H23 comes:
+   `figs/h23_box_trial.png` and that section say what to do with it (board B, bare).**  Nothing on rev B is soldered by hand.  Once rev B is ordered, bring that section and `CONSIGNMENT.md`'s up to date.
 
 ## The bench
 
@@ -67,7 +71,7 @@ three-cornered hat are in the log (15:17-15:24).
 | **Board A is free** (2026-12-26 11:42) | It runs its flash's bring-up design (20261224).  **Leave it as cabled for two weeks.**  J303 and J304 are empty (Jason, 15:37); J502 USB USER goes to bell's hub, port 1-6.4.4.3. |
 | **The next two weeks** (Jason, 2026-12-25 15:35) | No soldering today; board A stays as it is cabled for this session and DroneSAR.  The J108 TAP B pigtail stays on the scope's CH4 with the scope off (claim SDS2104X:4 kept).  Waiting for a day with an iron: REVB 27's two wires. |
 | **Sharing board A** | Open to every session on bell, its microSD card included (Jason, 2026-12-25, in this session).  How, what never to do, and who waits: [`SHARING.md`](SHARING.md). |
-| **microSD write test for DroneChirp-ECP5** | **Done, passed (2026-12-25): the card in J504 takes 12.5 MB/s for 2 h 45 min, 123.5 GB, without slowing down; longest pause 63.6 ms (limit 640).**  Also 20 MB/s for 90 s, 1 MB and 64 KB pieces, blocks written before.  One card of one kind.  Numbers: BRINGUP_LOG, `scratch_2026-12-25/sdwrite.json`.  DroneChirp-ECP5's eMMC is Jason's decision. |
+| **microSD write test for DroneChirp-ECP5** | **Done, passed (2026-12-25): the card in J504 takes 12.5 MB/s for 2 h 45 min, 123.5 GB, without slowing down; longest pause 63.6 ms (limit 640).**  Also 20 MB/s for 90 s, 1 MB and 64 KB pieces, blocks written before.  One card of one kind.  Numbers: BRINGUP_LOG, `scratch_2026-12-25/sdwrite.json`.  **Jason chose the microSD card for DroneChirp-ECP5, not the eMMC (2026-12-26);** bell-kid-pcb-big-plans has been told. |
 | **2026-12-25 14:37 on** | **J401 ETHERNET is on the local network, for any test of the next few weeks** (Jason): 1000 Mb/s full duplex.  **JP202 is on SMA and J205 DAC 2 OUT -> J102 ADC B IN is fitted** (15:02, checked), beside J204 DAC 1 OUT -> J101 ADC A IN and CLK OUT -> CLK IN.  The bring-up design, version 20261224, runs; **DAC 1 is held at code 6827 for the REVB 34 probe (set 15:06; a reload or a power cycle loses it: set it again first).**  JP2009 is on EXT; a jumper is across J210 (Jason, 15:20), to come off. |
 | **2026-12-24 20:44 on** | board A on bell, J501 USB PROG, D+/D- swapped cable; the new 128 GB card in J504 microSD.  By the board's own look at 20:53: J204 DAC 1 OUT -> J101 ADC A IN still on (TERM in, x1), CLK OUT -> CLK IN still on; nothing on ADC B IN, USB USER, Ethernet or mini-HDMI.  No instrument was touched.  This project's Fluke45 claim of 2026-11-17 is still listed. |
 | **What the session left running** (2026-12-24 20:56) | nothing on bell.  Board A runs the flash's bring-up design, version 20261224.  The card is in SPI mode until its power goes: `sdprobe.py card` (native mode) wants it out and in, or the board unplugged, first. |
