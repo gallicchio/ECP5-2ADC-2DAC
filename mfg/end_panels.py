@@ -3,6 +3,8 @@
 
     python3 mfg/end_panels.py            -> mfg/release/end_panel_left.{svg,dxf}, end_panel_right.{svg,dxf},
                                             end_panels.txt (every cutout's centre and size)
+    python3 mfg/end_panels.py --box H23  -> the same five files in mfg/end_panels_h23/, for the cheaper box
+                                            (docs/DESIGN.md, last section); the release keeps the Hammond's
 
 Reads build/placement.json (where the connectors are) and pcb/place.py (the board's size).  The drawings are
 1:1 in mm, viewed FROM OUTSIDE the box, and carry the plate's outline and its four countersunk screw holes
@@ -30,6 +32,13 @@ WALL = 2.0                                       # extrusion wall: the inside fl
 PCB_TOP_ABOVE_FLOOR = 8.0                        # MEASURE THIS.  The SECOND slot from the floor: the Ethernet magnetics on the back are 4.0 +-0.4 mm tall and
                                                  # the lowest slot leaves ~4.4 mm under the board; one slot up leaves 6.4 mm
 BOARD_T = 1.6
+BOX = "Hammond 1455Q1601"
+SCREW_HEAD = 5.9                                 # a #6 flat head (Hammond's countersink, 0.230 in), or an M3 pan head: nothing may be cut under it
+
+# Yongu H23, from the maker's drawing of its profile (datasheets/Yongu_H23_profile.jpg, 2026-12-26); no box has been measured.
+# The board rides in the lower slot, whose ledge is (51 - 37.5) / 2 = 6.75 mm above the outside bottom: 4.75 mm above the floor.
+# Its end plate is taken as the profile's outline; the plate's thickness is not in the drawing.  3.4 mm clears an M3 screw.
+H23 = dict(BOX="Yongu H23", PLATE_W=125.0, PLATE_H=51.0, HOLE_DX=118.3, HOLE_DY=44.3, HOLE_D=3.4, WALL=2.0, PCB_TOP_ABOVE_FLOOR=4.75 + BOARD_T)
 
 # The two USB-C jacks and the mini-HDMI stand 2.5 mm past the board edge (build 26): the plate is 1.45 mm thick and the
 # board can float up to 2 mm between the plates, so their faces land within a millimetre of the plate's outer surface
@@ -123,8 +132,8 @@ def main(out=None):
     fps, vals, nets, numof = netmap.load(os.path.join(ROOT, "build", "netlist.net"))
     out = out or os.path.join(HERE, "release")
     os.makedirs(out, exist_ok=True)
-    report = ["End plates for the Hammond 1455Q1601 (plate %.2f x %.2f mm, holes %.1f mm on %.2f x %.2f).  Viewed from outside; u right, v up, from the plate's centre."
-              % (PLATE_W, PLATE_H, HOLE_D, HOLE_DX, HOLE_DY),
+    report = ["End plates for the %s (plate %.2f x %.2f mm, holes %.1f mm on %.2f x %.2f).  Viewed from outside; u right, v up, from the plate's centre."
+              % (BOX, PLATE_W, PLATE_H, HOLE_D, HOLE_DX, HOLE_DY),
               "Board %.0f x %.0f mm, top surface %.1f mm above the inside floor (PCB_TOP_ABOVE_FLOOR: measure the slot before milling)." % (P.BW, P.BH, PCB_TOP_ABOVE_FLOOR), ""]
     for side in ("left", "right"):
         items = []
@@ -147,6 +156,8 @@ def main(out=None):
         for i, a in enumerate(items):
             if abs(a[2]) + a[4] / 2 > PLATE_W / 2 - 1.0 or abs(a[3]) + a[5] / 2 > PLATE_H / 2 - 1.0:
                 report.append("  WARNING: %s runs off the plate" % a[0])
+            if math.hypot(max(0.0, HOLE_DX / 2 - abs(a[2]) - a[4] / 2), max(0.0, HOLE_DY / 2 - abs(a[3]) - a[5] / 2)) < SCREW_HEAD / 2 + 0.5:
+                report.append("  WARNING: %s is under a screw's head" % a[0])
             for b in items[i + 1:]:
                 if abs(a[2] - b[2]) < (a[4] + b[4]) / 2 + 1.0 and abs(a[3] - b[3]) < (a[5] + b[5]) / 2 + 1.0:
                     report.append("  WARNING: %s and %s cutouts are within 1 mm of each other" % (a[0], b[0]))
@@ -155,4 +166,10 @@ def main(out=None):
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--box", "H23"]:
+        globals().update(H23)
+        main(os.path.join(HERE, "end_panels_h23"))
+    elif sys.argv[1:]:
+        sys.exit("usage: end_panels.py [--box H23]")
+    else:
+        main()

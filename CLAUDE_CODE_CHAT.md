@@ -7408,3 +7408,8 @@ I have the jumpers, M3 hardware, and Mini-HDMI somewhere in lab. Just to be clea
 1.8 mm high (our board: 119 x 1.6) and 4.75 mm under the board, where our parts take up to 4.4.  Not known: which length the $6 is for, shipping, duty, the price of cut end
 plates; no sample seen.  Its end plates are different from the Hammond's.  All of it is in `docs/DESIGN.md`, last section.  An earlier search summary had called other Yongu boxes the
 match (W09, front plate 8 mm, stock lengths 150, 180 and 200): not used.
+
+**After Response 240** (no prompt here; 11:28).  bell-kid-pcb-big-plans passed on Jason's words of about 11:26: "I'll be away for a few hours. All Claude sessions will need to use
+their best judgements to keep making progress."  Done meanwhile, of what Response 240 had asked: `mfg/end_panels.py --box H23` draws the cheaper box's end plates into
+`mfg/end_panels_h23/`; every cutout clears its neighbours and the screw heads (a planted fault is caught), and the Hammond's files come out byte for byte as in the release.  They
+rest on the maker's drawing: no box has been measured.  One H23 is in `BUY_FOR_LAB.md` as waiting for Jason's yes.

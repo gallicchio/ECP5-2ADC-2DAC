@@ -611,5 +611,5 @@ lower slot's ledge is 6.75 mm above the outside bottom and the wall 2.0 mm, so *
 on the floor there).  With the board centred the ledges reach 1.5 mm in under its edge, and no part on the back is within 3.3 mm of it; C4951 is the part nearest a screw
 channel.  Screws: 4 an end on 118.3 x 44.3 mm, M3 by the drawing, M2.5 x 6 by the parts list.  The end plates come on top of the length.
 
-**Its end plates are not the Hammond's:** other screw holes, and the board's top 8.35 mm above the plate's bottom edge, not 10.0.  `mfg/end_panels.py` draws only the
-Hammond's.  The maker cuts holes to a drawing (square holes get corners of 1 mm radius; price on request).  For a run: buy one H23 and try the board in it first.
+**Its end plates are not the Hammond's:** other screw holes, and the board's top 8.35 mm above the plate's bottom edge, not 10.0.  `python3 mfg/end_panels.py --box H23`
+draws them into `mfg/end_panels_h23/` (from the maker's drawing: measure a box before cutting); the release keeps the Hammond's.  The maker cuts holes to a drawing (square holes get corners of 1 mm radius; price on request).  For a run: buy one H23 and try the board in it first.
