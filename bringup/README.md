@@ -80,6 +80,8 @@ the simulated ADC).  A simulated run logs under `data/sim/`, never into a board'
 ```sh
 python3 bringup/bench.py --sim v1a                           # seconds: the fake supply only
 python3 bringup/bench.py --sim v1b                           # 21 minutes: the co-simulated board is slow (1 ms of its time costs 4 s)
+python3 bringup/power_cycle.py                         # board A's power off for 15 s by the mains strip's outlet 5, and whether it really went; read SHARING.md first (others hang on that hub)
+python3 bringup/sdwrite.py --serial SERIAL             # OVERWRITES that microSD card from 4 GiB up: can it keep up with a recorder? --look only reads, --sim rehearses
 python3 bringup/sdvisit.py                             # the microSD visit (CONFIGS 3), hands only; --sim all: nine simulated visits (two and a half minutes)
 python3 bringup/bench.py --sim --sim-fault crossed,no_card v1b --only sd,dc_transfer    # something cabled wrong
 python3 bringup/bench.py --sim step gain_x10 --sim-as-found  # visit 3: the jumper was NOT moved

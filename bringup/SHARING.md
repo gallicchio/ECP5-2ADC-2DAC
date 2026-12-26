@@ -12,6 +12,16 @@ The bring-up session, `bell-ECP5-2ADC-2DAC`, keeps it.
 4. When done: `openFPGALoader -c ft2232 -r` (the board restarts from its own flash: `bringup.bit`, version 20261224; the file is
    `gateware/bringup/build/bringup.bit`), close the port, release the claim, send a message.
 
+## Power off and on, with nobody in the room
+
+Since 2026-12-25 19:57 bell's big USB hub (bus 1, port 6) hangs on **outlet 5 of the networked mains strip** (`NP05B:5`, claimed by this project), and board A lives off
+that hub.  Tested 19:58: outlet 5 off, board A off USB within 1 s; on again, everything on the hub back within 11 s, and the board had booted from its flash.
+`python3 bringup/power_cycle.py` does it, 15 s off, and says whether the power really went (`--dry` switches nothing).
+
+**Ask `bell-ECP5-2ADC-2DAC` for one; do not switch the outlet yourself.**  The hub also carries ZCU102 2's JTAG (210308AC676A) and serial port (CP2108 75829DA...), the
+GPSDO's E3646A and a 33120A by their serial adapters (A9PUYBUD, A9FCPFEW), and two FT230X (DK0AB7R6, DK0AA1W0): all drop off USB together, and `/dev/ttyUSB` numbers may
+change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU102 and the two Brain-1: never those.
+
 ## The board
 
 * LFE5U-25F-6BG256C, 25 MHz oscillator.  **Pin file: `revA/ecp5_2adc_2dac.lpf`.**  The one in `gateware/` is rev B's, and other pins moved.
@@ -29,8 +39,8 @@ The bring-up session, `bell-ECP5-2ADC-2DAC`, keeps it.
 
 ## Surprises
 
-* **microSD (J504, a 127.9 GB card, nothing on it to keep but bell-panthalassa's FAT32 partition below 2.3 GiB while it uses it):** once a design has spoken SPI to it, it stays in SPI mode until the board loses power, and only a hand on
-  J501 does that.  `bringup.bit`'s own check (`bench.py v1b`) puts it there.  Give each card line its own tristate buffer (yosys once held
+* **microSD (J504, a 127.9 GB card, nothing on it to keep but bell-panthalassa's FAT32 partition below 2.3 GiB while it uses it):** once a design has spoken SPI to it, it stays in SPI mode until the board loses power (outlet 5, above, or a hand on
+  J501).  `bringup.bit`'s own check (`bench.py v1b`) puts it there.  Give each card line its own tristate buffer (yosys once held
   DAT0-DAT2 at 0).
 * A card left in the middle of a block (its design replaced while writing) often ignores 74 clocks and CMD0.  bell-panthalassa's cure, 20 of 20 right: CS low,
   600 bytes of FF, wait until it is not busy (0.6 s at most), CS high, then CMD0.
@@ -39,11 +49,11 @@ The bring-up session, `bell-ECP5-2ADC-2DAC`, keeps it.
   CLKOS2 moved both outputs one extra step down.  Step only one output, or count the extra steps.
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-25 18:32)
+## Who has it and who waits (2026-12-25 20:24)
 
 | | |
 |---|---|
-| now | bell-ECP5-2ADC-2DAC: the microSD write test for DroneChirp-ECP5, about 15 minutes once J501 has been replugged by hand.  Nobody else waits: ask, and you can have the board first |
+| now | bell-ECP5-2ADC-2DAC: the microSD card written full at 12.5 MB/s, 20:23 to about 23:15.  Nobody else waits; ask if you need the board sooner, the run can be stopped |
 | done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31 |
 
 Whoever is ready first goes first.

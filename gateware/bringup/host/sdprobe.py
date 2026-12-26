@@ -161,6 +161,11 @@ def percentile(hist, q):
             return bucket_from(k + 1) / F_CLK
 
 
+def ticks_on(turns, last, now):
+    """The 32-bit tick counter followed past its end: (times round, the count), given the count read before."""
+    return turns + (now < last), now
+
+
 def best_phase(clean, period):
     """The middle of the longest run of clean sampling points; they go round the clock's period (in cycles, 8 at most
     are tried).  None if none is clean."""
@@ -518,9 +523,11 @@ class Probe:
                 raise IOError('%s does not read back' % reg)
         self.wr('ST_CTL', 1)
         quiet, before = 0, -1
+        turns, tick = 0, 0                                   # ST_TICKS comes round to 0 every 2**32 * 128 cycles, 91.6 minutes
         while True:
             self.t.sleep(poll_s)
             ctl = self.rd('ST_CTL')
+            turns, tick = ticks_on(turns, tick, self.rd('ST_TICKS'))
             w = self.rd('ST_WRITTEN')
             if progress:
                 progress(w, self.rd('ST_MAXBLK') / F_CLK, self.rd('ST_MAXLEVEL'))
@@ -534,7 +541,8 @@ class Probe:
             if quiet * poll_s > 30:
                 raise IOError('nothing written for 30 s, and no end')
         why = ctl >> 4 & 7
-        out = dict(first=first, asked=count, chunk=chunk, period=period, written=self.rd('ST_WRITTEN'), seconds=self.rd('ST_TICKS') * 128 / F_CLK,
+        turns, tick = ticks_on(turns, tick, self.rd('ST_TICKS'))
+        out = dict(first=first, asked=count, chunk=chunk, period=period, written=self.rd('ST_WRITTEN'), seconds=(turns * 2 ** 32 + tick) * 128 / F_CLK,
                    failed=WHY.get(why, why), verdict=ctl >> 8 & 7 if why == 2 else None, status='%08x' % self.rd('ST_STATUS'), commands=self.rd('ST_NCMDS'),
                    ring_peak=self.rd('ST_MAXLEVEL'), longest_block=self.rd('ST_MAXBLK') / F_CLK, longest_block_at=self.rd('ST_MAXBLK_AT'),
                    longest_stop=self.rd('ST_MAXSTOP') / F_CLK, longest_stop_at=self.rd('ST_MAXSTOP_AT'), over=self.rd('ST_NOVER'), thresh=thresh / F_CLK)

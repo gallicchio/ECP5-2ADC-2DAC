@@ -7363,3 +7363,26 @@ run found the pause histogram wrong by 16 bits: the fault was in our own simulat
 ## Prompt 239 2026-12-25 19:40
 
 I can come to lab for a minute in about 15 minutes. Shut down the ECP5. I'll put the USB hub on the 5th outlet of the networked power strip. Maybe all of it's USB ports are powered through that
+
+> (mid-turn, 19:58) Should be done
+>
+> (mid-turn, 19:58) I am. Outler off
+>
+> (mid-turn, between 19:58:53 and 19:59:04) Outlet on
+>
+> (mid-turn, between 19:59:40 and 19:59:57) Do your high speed SD card tests and reboot when you need to. Tell the other bell agents
+>
+> (mid-turn, 20:00) Yes. That
+
+## Response 239 2026-12-25 19:40 - 20:24 Claude Opus 5.6
+
+**Outlet 5 of the networked strip cuts board A's power completely**, tested at 19:58 with Jason in the room ("Outlet off", "Outlet on" are what was seen there);
+"reboot" means that outlet, not bell (Jason: "Yes. That").  `bringup/power_cycle.py` does it and says whether the power really went.  Before the visit board A was put
+to sleep with blink.bit, and the sessions with something on that hub were asked; afterwards all 11 sessions on bell were told, and `SHARING.md` has it.
+
+**The microSD card keeps up: 12.5 MB/s for 10 minutes, longest pause 52.9 ms where DroneChirp-ECP5's 8 MB of ring allows 640 ms**, none over 100 ms, at most 0.85 MB
+waiting, 2116 blocks read back right.  Four shorter runs pass too: 20 MB/s (71.7 ms), 1 MB and 64 KB pieces, blocks written before.  The first report to the other
+sessions said the pauses were "mostly 5-8 ms"; that was not checked and wrong, they are mostly about 26 ms, and it was corrected by 20:11:48.  `sdwrite.py` prints it now.
+
+Started at 20:23: the same rate until the card is nearly full (9880 s, 123.5 GB), to see whether it slows down after more than 7.5 GB.  The design's clock counter comes
+round to 0 after 91.6 minutes: the host now follows it (checked with made-up counts; the 11 simulated ways of writing pass again).

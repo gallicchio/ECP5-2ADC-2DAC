@@ -81,6 +81,11 @@ def report(r, period):
         % (r['longest_block'] * MS, r['longest_block_at'], r['longest_stop'] * MS, (p999 or 0) * MS))
     say('      pauses of %g ms or more: %d; of 100 ms or more: %d%s.' % (r['thresh'] * MS, r['over'], r['over_100ms'],
                                                                             ' (of the first 1024 logged)' if r['over'] > 1024 else ''))
+    long = {k: n for k, n in r['hist'].items() if sdprobe.bucket_from(k) / sdprobe.F_CLK >= 1e-3}
+    if long:
+        k = max(long, key=long.get)
+        say('      the usual long pause: %.1f to %.1f ms, %d of the %d of 1 ms or more.'
+            % (sdprobe.bucket_from(k) / sdprobe.F_CLK * MS, sdprobe.bucket_from(k + 1) / sdprobe.F_CLK * MS, long[k], sum(long.values())))
     if period:
         say('      the most data that had to wait: %d blocks (%.2f MB); a ring of 8 MB holds %d.' % (r['ring_peak'], r['ring_peak'] * 512 / 1e6, RING))
     seen, sent = sum(r['hist'].values()), r['written'] + r['commands']
@@ -142,7 +147,7 @@ def run(p, a, d, out):
             % (rate, period, a.seconds, count, base, '%d to a CMD25' % a.chunk if a.chunk else 'in one CMD25'))
         t0, last = time.time(), [0]
         def progress(w, longest, peak):
-            if time.time() - last[0] > 30:
+            if time.time() - last[0] > max(30, a.seconds / 40):
                 last[0] = time.time()
                 say('      %s  %d blocks, longest pause %.1f ms, most waiting %d' % (time.strftime('%H:%M:%S'), w, longest * MS, peak))
         r = p.stream(base, count, chunk=a.chunk, period=period, thresh=round(a.log_ms * 1e-3 * sdprobe.F_CLK), poll_s=a.poll, progress=progress)
