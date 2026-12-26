@@ -7435,3 +7435,6 @@ openings 0.47) and there is no pour on the front: the nearest other copper to an
 0 faults, on the gerbers and on the zip to be uploaded.  Rev A measures the same at all 256 balls, and JLCPCB's two X-ray pictures of it show no bridge (the six dark bars across balls are
 the six capacitors on the back, the picture being turned 180 degrees).  That is evidence for 0.115 mm to a track, not for 0.025 mm to a pour.  The check is now `tools/mask_dams.py`.
 DroneChirp-ECP5's recorder uses our `gateware/bringup/rtl/sd_host.v` unchanged (sha256 2847a88c...), so far only in simulation: tell it when that file changes.
+
+**After Response 241, the same from a second session** (no prompt here; 15:56).  bell-ECP5-white-rabbit, which Jason asked to tell every session, measured our two release zips on its own and got
+the same: 0 faults, 0.115 mm and 0.150 mm.  Its advice for a later change near U1: `solder_mask_to_copper_clearance` at 0.09 in the KiCad project lets the rule check see it.  Not changed here.

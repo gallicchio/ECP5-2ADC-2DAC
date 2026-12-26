@@ -23,6 +23,7 @@ bench: "Now", first row.
 On the day, step 4 matters: X301, the 25 MHz TCXO, had 19 free on 2026-12-25 and on 2026-12-26.
 The solder mask was measured on the plotted release (2026-12-26, `tools/mask_dams.py`, planted faults 4 of 4 found): 0 faults; narrowest strip between two nets' openings
 0.150 mm (JLCPCB asks 0.10), nearest other copper to an opening 0.115 mm (0.09), a track beside the FPGA's balls.  **If the copper changes before the order, run it again.**
+KiCad's own check does not look at the second distance while `solder_mask_to_copper_clearance` is 0 in the project's rules (bell-ECP5-white-rabbit, 2026-12-26; not tried here).
 
 **The LED driver works (2026-12-25 15:20, REVB 34):** 20.0 mA out through JP2009 and J210, measured on board A with a jumper in place of the LED.
 
