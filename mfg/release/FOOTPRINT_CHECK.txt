@@ -3,8 +3,8 @@ FOOTPRINT vs ORDERED PART -- does the part fit the copper?
 
 board  ../ECP5-2ADC-2DAC.kicad_pcb
 BOM    release/ECP5-2ADC-2DAC_bom.csv
-run    2026-12-25T13:52:00-08:00
-495 footprint(s) placed, 1333 drill(s) on the board
+run    2026-12-25T16:28:40-08:00
+495 footprint(s) placed, 1334 drill(s) on the board
 
   ok C1525       C_0402_1005Metric                            C0402              30 placement(s)
   ok C1525       C_0402_1005Metric                            C0402              37 placement(s) bottom

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "ECP5-2ADC-2DAC.kicad_sch")
-		(date "2026-12-25T13:41:47")
+		(date "2026-12-25T16:01:14")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -15181,7 +15181,7 @@
 				(names "/ADC/")
 				(tstamps "/bb1310ca-094a-6be8-b2c4-0f0b481605f0/")
 			)
-			(tstamps "bf407af5-588a-2b76-6e80-3cffae84d4f5" "88fc427d-e6ca-a561-86a3-fafb81d89545"
+			(tstamps "88fc427d-e6ca-a561-86a3-fafb81d89545" "bf407af5-588a-2b76-6e80-3cffae84d4f5"
 				"130b489e-5dfc-25d6-d0df-8f132b862058"
 			)
 			(units
@@ -15263,7 +15263,7 @@
 				(names "/ADC/")
 				(tstamps "/bb1310ca-094a-6be8-b2c4-0f0b481605f0/")
 			)
-			(tstamps "36d75c93-6143-d1ca-9251-3452a40b6fe0" "b9846c6e-aa32-74e2-49f6-1d1498d8eaac"
+			(tstamps "b9846c6e-aa32-74e2-49f6-1d1498d8eaac" "36d75c93-6143-d1ca-9251-3452a40b6fe0"
 				"22061f28-9463-b351-a8b2-bd184cc07960"
 			)
 			(units
@@ -15595,7 +15595,7 @@
 				(names "/ADC/")
 				(tstamps "/bb1310ca-094a-6be8-b2c4-0f0b481605f0/")
 			)
-			(tstamps "5db9ff77-313b-ec55-3742-2e753b0c47bf" "40718ed4-35cb-535e-2cfb-ab2a139d48f7"
+			(tstamps "40718ed4-35cb-535e-2cfb-ab2a139d48f7" "5db9ff77-313b-ec55-3742-2e753b0c47bf"
 				"07af9ea8-4881-3a02-8157-33d4a4ff07cf"
 			)
 			(units
@@ -38502,12 +38502,6 @@
 			)
 			(node
 				(ref "U103")
-				(pin "62")
-				(pinfunction "SHARED_REF_62")
-				(pintype "input")
-			)
-			(node
-				(ref "U103")
 				(pin "64")
 				(pinfunction "AVDD_64")
 				(pintype "power_in")
@@ -44355,6 +44349,12 @@
 				(ref "U103")
 				(pin "59")
 				(pinfunction "OEB_A_59")
+				(pintype "input")
+			)
+			(node
+				(ref "U103")
+				(pin "62")
+				(pinfunction "SHARED_REF_62")
 				(pintype "input")
 			)
 			(node
