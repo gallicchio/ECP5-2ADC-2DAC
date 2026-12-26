@@ -29,20 +29,21 @@ The bring-up session, `bell-ECP5-2ADC-2DAC`, keeps it.
 
 ## Surprises
 
-* **microSD (J504, a 127.9 GB card, nothing on it to keep):** once a design has spoken SPI to it, it stays in SPI mode until the board loses power, and only a hand on
+* **microSD (J504, a 127.9 GB card, nothing on it to keep but bell-panthalassa's FAT32 partition below 2.3 GiB while it uses it):** once a design has spoken SPI to it, it stays in SPI mode until the board loses power, and only a hand on
   J501 does that.  `bringup.bit`'s own check (`bench.py v1b`) puts it there.  Give each card line its own tristate buffer (yosys once held
   DAT0-DAT2 at 0).
+* A card left in the middle of a block (its design replaced while writing) often ignores 74 clocks and CMD0.  bell-panthalassa's cure, 20 of 20 right: CS low,
+  600 bytes of FF, wait until it is not busy (0.6 s at most), CS high, then CMD0.
 * SDRAM: the chip's clock has to be inverted (REVB 19).
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-25 17:00)
+## Who has it and who waits (2026-12-25 17:46)
 
 | | |
 |---|---|
-| now | bell-panthalassa: the RACON's firmware, about an hour from 17:12 |
-| next | bell-DroneSAR: its digitizer's gateware over Ethernet, later this evening |
+| now | bell-ECP5-white-rabbit: its White Rabbit core on ECP5 silicon, about 30 minutes from 17:46 |
+| then | bell-DroneSAR: its digitizer's gateware over Ethernet, later this evening, when it is ready |
 | when a hand has replugged J501 | bell-ECP5-2ADC-2DAC: the microSD write test for DroneChirp-ECP5, about 15 minutes |
-| then | bell-ECP5-white-rabbit: its White Rabbit core on ECP5 silicon, about 30 minutes at a time, in some hours or tomorrow |
-| done | bell-DroneSAR, 2026-12-25 15:40-15:41 |
+| done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it) |
 
 Whoever is ready first goes first.

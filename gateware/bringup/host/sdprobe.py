@@ -508,7 +508,7 @@ class Probe:
                 'status_after': None if st['no_response'] else '%08x' % st['value'], 'read_clean': r['clean'], 'same': back == data}
 
     # -- the recorder's writing (rtl/sd_stream.v): IT OVERWRITES THE CARD -----------------------------------------------
-    def stream(self, first, count, chunk=0, period=0, thresh=1000000, progress=None, poll_s=1.0, stop_after=None):
+    def stream(self, first, count, chunk=0, period=0, thresh=1000000, progress=None, poll_s=1.0, stop_after=None, buckets=range(128)):
         """Write `count` blocks from block `first` with CMD25, `chunk` to a command (0: all in one), a block's worth of data
         arriving every `period` cycles of 10 ns (0: always there).  The card is up, on four lines (Probe.card(keep=True)).
         What came of it: the pauses in seconds, the peak of the ring in blocks."""
@@ -539,7 +539,7 @@ class Probe:
                    ring_peak=self.rd('ST_MAXLEVEL'), longest_block=self.rd('ST_MAXBLK') / F_CLK, longest_block_at=self.rd('ST_MAXBLK_AT'),
                    longest_stop=self.rd('ST_MAXSTOP') / F_CLK, longest_stop_at=self.rd('ST_MAXSTOP_AT'), over=self.rd('ST_NOVER'), thresh=thresh / F_CLK)
         hist = {}
-        for k in range(128):
+        for k in buckets:
             self.wr('ST_SEL', k)
             n = self.rd('ST_HIST')
             if n:
@@ -876,7 +876,7 @@ def verdict(r, base=None):
 # ---- the simulated board (sim/tb_sdprobe.v) ---------------------------------------------------------------------
 OSS = os.environ.get('OSS_CAD_SUITE', os.path.expanduser('~/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite'))
 KNOBS = {'card': 1, 'open': 2, 'ball': 3, 'bridge': 4, 'power': 5, 'nopull': 6, 'cb': 7, 'cc': 8, 't_out': 9, 'spi_mode': 10, 'old': 11, 'ext_bad_data_crc': 12, 'ext_bad_cmd_crc': 13,
-         'pull': 14, 'pull3': 15, 'lock': 16, 'stall_n': 17, 'stall_us': 18, 'bad_n': 19, 'hang_n': 20, 'late': 21}
+         'pull': 14, 'pull3': 15, 'lock': 16, 'stall_n': 17, 'stall_us': 18, 'bad_n': 19, 'hang_n': 20, 'late': 21, 'ready': 22}
 
 
 RTL = ['rtl/sdprobe.v', 'rtl/sd_host.v', 'rtl/sd_stream.v', 'rtl/uart.v', 'rtl/regbus.v']
@@ -1100,21 +1100,31 @@ def selftest(only=None, jobs=4, gates=False):
 
 def stream_check(gates=False, jobs=11):
     """The recorder's writing (rtl/sd_stream.v) against the simulated card: every block where it should be and read back, the pauses
-    and the ring's peak against what the card did, and each way it can go wrong."""
+    and the ring's peak against what the card did, and each way it can go wrong.
+    gates: a netlist takes some two minutes for each simulated millisecond, so there the card is up from the start, the runs are short, and what
+    it holds is read out of the simulation at the end."""
     from concurrent.futures import ThreadPoolExecutor
     SimTransport.gates = gates
     build_sim(gates)
 
     def one(name, knobs, kw, judge):
         p = Probe(SimTransport(card=1, **knobs))
-        c = p.card(blocks=1, keep=True)
-        if c['failed'] or not c['high_speed'].get('switched'):
-            return name, ['the card did not come up at 50 MHz: %s' % c['failed']], {}
+        if gates:
+            p.rca = 0xAAAA
+            p.host(en=True, wide=True, div=0, phase=0, blen=512)
+        else:
+            c = p.card(blocks=1, keep=True)
+            if c['failed'] or not c['high_speed'].get('switched'):
+                return name, ['the card did not come up at 50 MHz: %s' % c['failed']], {}
         r = p.stream(poll_s=0.1, **kw)
         n = r['written']
-        r['bad'] = p.verify(lambda b: b, range(kw["first"] + max(0, n - 24), kw['first'] + n)) if not r['failed'] or r['verdict'] else []
-        after = p.verify(lambda b: b, [kw['first'] + n]) if not r['failed'] or r['verdict'] else [1]
+        back = not gates and (not r['failed'] or r['verdict'])
+        r['bad'] = p.verify(lambda b: b, range(kw["first"] + max(0, n - 24), kw['first'] + n)) if back else []
+        after = p.verify(lambda b: b, [kw['first'] + n]) if back else [1]
         p.release(); p.close()
+        holds = {int(b): bytes.fromhex(h) for b, h in re.findall(r'holds (\d+) ([0-9a-f]{1024})', p.t.said)}
+        want = set(range(kw['first'] + max(0, n - 60), kw['first'] + n))
+        r['bad'] += [(b, 'the card holds something else') for b in sorted(want) if holds.get(b) != stream_block(b)]
         m = re.search(r'blocks (\d+), the host spoke while the card was busy (\d+) times, .* longest (\d+) ns', p.t.said)
         r['model'] = dict(blocks=int(m[1]), rude=int(m[2]), longest=int(m[3]) * 1e-9)
         f = []
@@ -1151,6 +1161,15 @@ def stream_check(gates=False, jobs=11):
          lambda r: [(r['written'] == 5 and 'DAT0' in (r['failed'] or ''), 'written %d, %s' % (r['written'], r['failed']))]),
         ('stopped early', {}, dict(first=a, count=100000, period=4096, stop_after=5), lambda r: [(5 <= r['written'] < 200 and not r['failed'], 'written %d, %s' % (r['written'], r['failed']))]),
     ]
+    if gates:
+        few = range(12, 48)
+        cases = [
+            ('12 blocks, 5 to a command, data every 26 us, a 30 us stall after every 4th', dict(ready=1, stall_n=4, stall_us=30), dict(first=a, count=12, chunk=5, period=2600, thresh=2000, buckets=few),
+             lambda r: [(r['written'] == 12 and r['commands'] == 3 and not r['failed'], 'written %d, %s' % (r['written'], r['failed'])),
+                        ([x[1] for x in r['log']] == [3, 7, 11] and all(abs(x[2] - 30e-6) < 3e-6 for x in r['log']), 'the log: %s' % r['log'])]),
+            ('the card finds the 4th block\'s CRC wrong', dict(ready=1, bad_n=4), dict(first=a + 3, count=9, buckets=few),
+             lambda r: [(r['written'] == 3 and r['verdict'] == 5, 'written %d, verdict %s, %s' % (r['written'], r['verdict'], r['failed']))]),
+        ]
     failed = 0
     with ThreadPoolExecutor(jobs) as ex:
         for name, f, r in ex.map(lambda c: one(*c), cases):

@@ -83,6 +83,10 @@ def report(r, period):
                                                                             ' (of the first 1024 logged)' if r['over'] > 1024 else ''))
     if period:
         say('      the most data that had to wait: %d blocks (%.2f MB); a ring of 8 MB holds %d.' % (r['ring_peak'], r['ring_peak'] * 512 / 1e6, RING))
+    seen, sent = sum(r['hist'].values()), r['written'] + r['commands']
+    r['counts_agree'] = bool(r['failed']) or seen == sent                   # the design's own bookkeeping, on the chip
+    if not r['counts_agree']:
+        say('FAULT the histogram holds %d pauses and there were %d (blocks and commands): do not trust the percentile.' % (seen, sent))
     if r['failed']:
         say('FAULT it stopped: %s (verdict %s, the card\'s status %s).' % (r['failed'], r['verdict'], r['status']))
 
@@ -124,7 +128,7 @@ def run(p, a, d, out):
     report(r, 0)
     bad = out['trial_bad'] = p.verify(addr, range(a.first, a.first + r['written']))
     say('FAULT %d of them read back wrong: %s' % (len(bad), bad[:5]) if bad else 'ok    all %d read back as written.' % r['written'])
-    if bad or r['failed']:
+    if bad or r['failed'] or not r['counts_agree']:
         return 1
 
     fault, base = 0, a.first + n
@@ -152,7 +156,7 @@ def run(p, a, d, out):
         bad = r['bad'] = p.verify(addr, [base + x for x in sorted(some)])
         r['checked'] = len(some)
         say('FAULT %d of %d read back wrong: %s' % (len(bad), len(some), bad[:5]) if bad else 'ok    %d blocks of it read back, all as written.' % len(some))
-        clean = not bad and not r['failed'] and r['ring_peak'] <= RING
+        clean = not bad and not r['failed'] and r['ring_peak'] <= RING and r['counts_agree']
         say('%s %.2f MB/s for %.0f s with a ring of 8 MB: %s.' % ('ok   ' if clean else 'FAULT', rate, r['seconds'], 'the card keeps up' if clean else 'the card does not keep up'))
         base += count
         fault = 0 if clean else 1

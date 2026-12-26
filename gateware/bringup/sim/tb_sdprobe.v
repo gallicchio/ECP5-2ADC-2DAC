@@ -19,6 +19,7 @@
 //  17, 18  writing many blocks: every n-th block (17; 0: none) is followed by a long busy of so many microseconds (18)
 //  19  the n-th block of a many-block write gets the verdict 101 (0: none)      20  after the n-th, DAT0 never comes back (0: none)
 //  21  the busy after a verdict starts so many clocks late (0)
+//  22  the card is up already: selected, four lines, high speed (a netlist simulation has no time for the start-up)
 //  16  the card keeps the mode it came up in (1): once ready in native mode, a CMD0 with DAT3 low gets no answer until its
 //      supply has gone (two cards of two makers, board A, 2026-12-24)
 // A released line that was low rises after 0.6 R C (the time an RC takes to reach the input's threshold, about
@@ -28,6 +29,7 @@
 // The UART runs at 100 MHz / UART_DIV (6: 16.7 Mbaud) to keep runs short.
 `timescale 1ns/1ps
 module tb_sdprobe;
+    integer wk, wj;
     parameter UART_DIV = 6;
     localparam real BIT = UART_DIV * 10.0;
     reg clk_tcxo = 0; always #20 clk_tcxo = ~clk_tcxo;
@@ -172,6 +174,7 @@ module tb_sdprobe;
 `else
                 9: ncard.t_out = val;   10: ncard.spi = (val != 0);   11: ncard.old = (val != 0);    16: ncard.lock = (val != 0);
                 17: ncard.stall_n = val;   18: ncard.stall_us = val;   19: ncard.bad_n = val;   20: ncard.hang_n = val;   21: ncard.late = val;
+                22: begin ncard.sel = (val != 0); ncard.wide = ncard.sel; ncard.hs = ncard.sel; ncard.up = ncard.sel; end
 `endif
                 default: $display("tb_sdprobe: no knob %0d", id);
                 endcase
@@ -181,6 +184,11 @@ module tb_sdprobe;
 `ifdef EXTCARD
                 $display("tb_sdprobe: ended at %t; the card was the model from elsewhere (its own log: %s)", $time, `EXT_LOG);
 `else
+                for (wk = 0; wk < 64; wk = wk + 1) if (ncard.w_lba[wk] != 32'hffffffff) begin      // what the card holds of what was written
+                    $write("tb_sdprobe: holds %0d ", ncard.w_lba[wk]);
+                    for (wj = 0; wj < 512; wj = wj + 1) $write("%02x", ncard.wmem[wk * 512 + wj]);
+                    $write("\n");
+                end
                 $display("tb_sdprobe: many-block writes: blocks %0d, the host spoke while the card was busy %0d times, pause cycles by the card's count: longest %0.0f ns",
                          ncard.m_blocks, ncard.m_rude, ncard.m_longest);
                 $display("tb_sdprobe: ended at %t; native commands %0d (CRC errors %0d, unknown %0d), blocks read %0d, written %0d (CRC wrong %0d); SPI commands %0d (CRC errors %0d, unknown %0d)",

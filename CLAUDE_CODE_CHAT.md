@@ -7352,3 +7352,10 @@ nothing drives (bell-panthalassa's tip).  The older self-tests pass: 20 worlds, 
 
 Sharing: `bringup/SHARING.md` is the page for other sessions.  Board A went to bell-panthalassa at 17:12 for about an hour (its firmware, and the card in SPI mode below
 2.3 GiB); bell-DroneSAR is next, then bell-ECP5-white-rabbit.
+
+**After Response 238** (no prompt; 17:59).  Board A: bell-panthalassa had it until 17:46 (the card takes writes: 44,498 sectors, longest pause 45 ms, single blocks in SPI
+mode; its report is in BRINGUP_LOG), then bell-ECP5-white-rabbit; bell-DroneSAR is next.
+The write logic as a synthesised netlist: all 11 cases were far too slow (about an hour each), so two short ones with a card that is up from the start.  The first
+run found the pause histogram wrong by 16 bits: the fault was in our own simulation model of the block RAM, which had no 36-bit mode and did not say so
+(`sim/ecp5_gate_models.v`; `sim/tb_bram36.v` tests it: 0 of 3000 reads wrong, 2986 with the old model).  Both cases pass now; the bit stream is unchanged.
+`sdwrite.py` also checks on the chip that the histogram's total is the number of blocks and commands.

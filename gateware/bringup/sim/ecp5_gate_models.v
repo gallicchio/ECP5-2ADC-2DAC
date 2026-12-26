@@ -9,7 +9,8 @@ module \$_TBUF_ (input A, input E, output Y);
     assign Y = E ? A : 1'bz;
 endmodule
 
-// The ECP5's 18 kbit block RAM as yosys uses it: two ports on one array of bits, each 1, 2, 4, 9 or 18 bits wide
+// The ECP5's 18 kbit block RAM as yosys uses it: two ports on one array of bits, each 1, 2, 4, 9 or 18 bits wide, or 36
+// (yosys's $__PDPW16KD_, 2026-12-25: port A only writes, {DIB, DIA} with its byte enables on ADA3-0; port B only reads, onto {DOB, DOA})
 // (the address counts bits: a port W wide ignores its low log2(W) address lines; at 18 the lowest two are the byte
 // enables of a write), no output register (REGMODE "NOREG"), the chip selects decoded as "0b000".  A write gives the
 // output the old word (READBEFOREWRITE), the new one (WRITETHROUGH) or leaves it (NORMAL).  Both ports read the
@@ -58,6 +59,12 @@ module DP16KD #(
     wire clka = (CLKAMUX == "INV") ? ~CLKA : CLKA, clkb = (CLKBMUX == "INV") ? ~CLKB : CLKB;
     initial if (REGMODE_A != "NOREG" || REGMODE_B != "NOREG" || CSDECODE_A != "0b000" || CSDECODE_B != "0b000")
         $display("DP16KD model: an output register or a chip-select decode this model does not have (%m)");
+    function known(input integer w); known = w == 1 || w == 2 || w == 4 || w == 9 || w == 18 || w == 36; endfunction
+    initial if (!known(DATA_WIDTH_A) || !known(DATA_WIDTH_B)) begin $display("DP16KD model: a width it does not have (%m)"); $finish; end
+    initial #1 if ((DATA_WIDTH_A == 36 && WEB !== 1'b0) || (DATA_WIDTH_B == 36 && WEB !== 1'b0)) begin $display("DP16KD model: at 36 bits port B only reads (%m)"); $finish; end
+    wire [35:0] di36 = {dib, dia};
+    wire [13:0] wa36 = {ada[13:5], 5'b0}, ra36 = {adb[13:5], 5'b0};
+    integer     kw, kr;
     function integer base(input integer w, input [13:0] ad); begin
         base = w == 18 ? ad[13:4] * 18 : w == 9 ? ad[13:3] * 9 : w == 4 ? ad[13:2] * 4 : w == 2 ? ad[13:1] * 2 : ad;
     end endfunction
@@ -74,6 +81,13 @@ module DP16KD #(
             end else dout = old;
         end
     end endtask
-    always @(posedge clka) port(DATA_WIDTH_A, ada, dia, CEA, WEA, !(CSA0 | CSA1 | CSA2), RSTA, WRITEMODE_A, doa);
-    always @(posedge clkb) port(DATA_WIDTH_B, adb, dib, CEB, WEB, !(CSB0 | CSB1 | CSB2), RSTB, WRITEMODE_B, dob);
+    always @(posedge clka) if (DATA_WIDTH_A == 36) begin
+        if (CEA && WEA && !(CSA0 | CSA1 | CSA2)) for (kw = 0; kw < 36; kw = kw + 1) if (ada[kw / 9]) mem[wa36[13:5] * 36 + kw] <= di36[kw];
+    end else if (DATA_WIDTH_B == 36) begin                  // its outputs are port B's; it writes
+        if (CEA && WEA && !(CSA0 | CSA1 | CSA2)) for (kw = 0; kw < DATA_WIDTH_A; kw = kw + 1) if (DATA_WIDTH_A != 18 || ada[kw / 9]) mem[base(DATA_WIDTH_A, ada) + kw] <= dia[kw];
+    end else port(DATA_WIDTH_A, ada, dia, CEA, WEA, !(CSA0 | CSA1 | CSA2), RSTA, WRITEMODE_A, doa);
+    always @(posedge clkb) if (DATA_WIDTH_B == 36) begin
+        if (RSTB) begin doa = 18'b0; dob = 18'b0; end
+        else if (CEB && !(CSB0 | CSB1 | CSB2)) for (kr = 0; kr < 18; kr = kr + 1) begin doa[kr] = mem[ra36[13:5] * 36 + kr]; dob[kr] = mem[ra36[13:5] * 36 + 18 + kr]; end
+    end else port(DATA_WIDTH_B, adb, dib, CEB, WEB, !(CSB0 | CSB1 | CSB2), RSTB, WRITEMODE_B, dob);
 endmodule

@@ -4,11 +4,11 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-25 17:16, by Claude (Prompt 238).  The project lives in its own repository,
+Updated: **2026-12-25 17:59, by Claude (Prompt 238).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Next at the bench (Jason, ten seconds; board A's J501 USB PROG):** when no other session is using the board (`SHARING.md` says; bell-panthalassa has it from 17:12 for about
-an hour, then bell-DroneSAR), unplug J501 USB PROG, count to ten, plug it in again, and say so.  Pass: this session then writes on the card for 10 minutes and reports.
+**Next at the bench (Jason, ten seconds; board A's J501 USB PROG), when this session says the board is free** (other sessions use it in turn: `SHARING.md`): unplug J501 USB PROG,
+count to ten, plug it in again, and say so.  Pass: this session then writes on the microSD card for 10 minutes (`sdwrite.py`) and reports.
 
 **Where we are (2026-12-25 16:33): REV B IS READY TO ORDER.**  `mfg/release/` (merge 480362c) has the ADC's reference wiring mended (REVB 27): DRC 0 errors, nothing
 unconnected, every release check passes.  The gerbers from before 16:28 on 2026-12-25 carry the fault: do not use an older copy.  Board A works but for
