@@ -7386,3 +7386,7 @@ sessions said the pauses were "mostly 5-8 ms"; that was not checked and wrong, t
 
 Started at 20:23: the same rate until the card is nearly full (9880 s, 123.5 GB), to see whether it slows down after more than 7.5 GB.  The design's clock counter comes
 round to 0 after 91.6 minutes: the host now follows it (checked with made-up counts; the 11 simulated ways of writing pass again).
+
+**After Response 239** (no prompt; 23:10).  **The card does not slow down: 12.50 MB/s for 9880 s, 123.50 GB, nearly the whole card, no error.**  Longest pause 63.6 ms, none
+over 100 ms, the pauses over 40 ms spread evenly over the card; at most 0.99 MB waited of the 8 MB ring; 4116 blocks read back right.  Board A runs its flash's design again and
+is free; bell-big-plans, bell-panthalassa and bell-RabbitEars told.

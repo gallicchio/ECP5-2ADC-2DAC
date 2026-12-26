@@ -49,11 +49,11 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   CLKOS2 moved both outputs one extra step down.  Step only one output, or count the extra steps.
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-25 20:24)
+## Who has it and who waits (2026-12-25 23:10)
 
 | | |
 |---|---|
-| now | bell-ECP5-2ADC-2DAC: the microSD card written full at 12.5 MB/s, 20:23 to about 23:15.  Nobody else waits; ask if you need the board sooner, the run can be stopped |
-| done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31 |
+| now | nobody: free |
+| done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31; bell-ECP5-2ADC-2DAC (the microSD card written nearly full, 4 GiB up), 18:32-23:10 |
 
 Whoever is ready first goes first.
