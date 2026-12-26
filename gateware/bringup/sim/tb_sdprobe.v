@@ -16,6 +16,9 @@
 //  12, 13  only with the card model from elsewhere (EXTCARD, below): it sends a wrong CRC-16, a wrong CRC-7
 //  14, 15  pull-ups inside the card, kilohms (0: none): on CMD, DAT0, DAT1 and DAT2; on DAT3.  Measured on board A, 2026-12-24:
 //      one card about 37 on all of them, another 50 on DAT3 alone (the specification's card-detect pull-up)
+//  17, 18  writing many blocks: every n-th block (17; 0: none) is followed by a long busy of so many microseconds (18)
+//  19  the n-th block of a many-block write gets the verdict 101 (0: none)      20  after the n-th, DAT0 never comes back (0: none)
+//  21  the busy after a verdict starts so many clocks late (0)
 //  16  the card keeps the mode it came up in (1): once ready in native mode, a CMD0 with DAT3 low gets no answer until its
 //      supply has gone (two cards of two makers, board A, 2026-12-24)
 // A released line that was low rises after 0.6 R C (the time an RC takes to reach the input's threshold, about
@@ -168,6 +171,7 @@ module tb_sdprobe;
                 12: ecard.add_wrong_data_crc = (val != 0);          13: ecard.add_wrong_cmd_crc = (val != 0);
 `else
                 9: ncard.t_out = val;   10: ncard.spi = (val != 0);   11: ncard.old = (val != 0);    16: ncard.lock = (val != 0);
+                17: ncard.stall_n = val;   18: ncard.stall_us = val;   19: ncard.bad_n = val;   20: ncard.hang_n = val;   21: ncard.late = val;
 `endif
                 default: $display("tb_sdprobe: no knob %0d", id);
                 endcase
@@ -177,6 +181,8 @@ module tb_sdprobe;
 `ifdef EXTCARD
                 $display("tb_sdprobe: ended at %t; the card was the model from elsewhere (its own log: %s)", $time, `EXT_LOG);
 `else
+                $display("tb_sdprobe: many-block writes: blocks %0d, the host spoke while the card was busy %0d times, pause cycles by the card's count: longest %0.0f ns",
+                         ncard.m_blocks, ncard.m_rude, ncard.m_longest);
                 $display("tb_sdprobe: ended at %t; native commands %0d (CRC errors %0d, unknown %0d), blocks read %0d, written %0d (CRC wrong %0d); SPI commands %0d (CRC errors %0d, unknown %0d)",
                          $time, ncard.cmds, ncard.crc_errors, ncard.bad_cmds, ncard.rd_blocks, ncard.wr_blocks, ncard.wr_crc_bad,
                          scard.cmds, scard.crc_errors, scard.bad_cmds);
@@ -197,6 +203,7 @@ endmodule
 //   group 1 is high speed: from the end of that block the card's lines change after the RISING edge),
 //   CMD17 (a block: block 0 is a partition table ending 55 aa, the others a pattern of their number; an even block
 //   starts ten clocks after the command, under its own response, an odd one two hundred clocks after),
+//   CMD25 and CMD12 (blocks written one after another; the last 64 written read back; stalls and faults by the knobs),
 //   CMD24 (a block written: its CRC-16 checked on every line used, the verdict 010 or 101 on DAT0 two clocks after
 //   the end bit, then busy for forty clocks; the last block written reads back).
 // A command with a wrong CRC-7 gets no answer, as a real card gives none.  The lines are sampled on CLK's rising
@@ -230,8 +237,14 @@ module sd_native_model (input present, input clk, inout cmd, inout [3:0] dat);
     reg [3:0] dq [0:4400];
     integer dlen = 0, dpos = 0, dgap = 0;
     reg [3:0] dmask = 4'h1;
-    reg [7:0] blk [0:511], wtmp [0:511], wmem [0:511];
-    reg [31:0] w_lba = 32'hffffffff, wr_lba = 0;
+    reg [7:0] blk [0:511], wtmp [0:511], wmem [0:64*512-1];     // the last blocks written, by their number modulo 64
+    reg [31:0] w_lba [0:63], wr_lba = 0;
+    integer    wi; initial for (wi = 0; wi < 64; wi = wi + 1) w_lba[wi] = 32'hffffffff;
+    // many blocks to a command
+    reg        multi = 0;
+    integer    stall_n = 0, bad_n = 0, hang_n = 0, late = 0, m_blocks = 0, m_rude = 0, m_this = 0;
+    real       stall_us = 0.0, m_longest = 0.0, m_t0 = 0.0;
+    reg        hold = 0;                                    // a long busy: DAT0 low until `hold` goes
     reg [15:0] qc0, qc1, qc2, qc3, wg0, wg1, wg2, wg3;
     integer wr_state = 0, wr_n = 0;
     reg [3:0] whi;
@@ -261,7 +274,7 @@ module sd_native_model (input present, input clk, inout cmd, inout [3:0] dat);
     // kind 0: a block of the card; 1: the SCR (SD 3.0, one and four data lines); 2: the switch status
     task load(input integer kind, input [31:0] a); integer k; begin
         for (k = 0; k < 512; k = k + 1) case (kind)
-            0: blk[k] = (a == w_lba) ? wmem[k] : (a == 0) ? mbr(k) : (a * 7 + k * 13 + (k >> 8) * 5);
+            0: blk[k] = (a == w_lba[a[5:0]]) ? wmem[{a[5:0], k[8:0]}] : (a == 0) ? mbr(k) : (a * 7 + k * 13 + (k >> 8) * 5);
             1: blk[k] = (k == 0) ? (old ? 8'h00 : 8'h02) : (k == 1) ? (old ? 8'ha5 : 8'h35) : (k == 2 && !old) ? 8'h80 : 8'h00;
             default: blk[k] = (k == 1) ? 8'h64 : (k == 2 || k == 4 || k == 6 || k == 8 || k == 10 || k == 12) ? 8'h80 :
                               (k == 3 || k == 5 || k == 7 || k == 9 || k == 11) ? 8'h01 : (k == 13) ? 8'h03 :
@@ -291,6 +304,7 @@ module sd_native_model (input present, input clk, inout cmd, inout [3:0] dat);
             for (k = 2; k >= 0; k = k - 1) begin dq[n] = {3'b111, token[k]}; n = n + 1; end
             dq[n] = 4'hf; n = n + 1;
         end
+        for (k = 0; k < late && first && multi; k = k + 1) begin dq[n] = 4'hf; n = n + 1; end
         for (k = 0; k < n_busy; k = k + 1) begin dq[n] = 4'he; n = n + 1; end
         dq[n] = 4'hf; n = n + 1;
         dlen = n; dpos = 0; dgap = g; dmask = 4'h1;
@@ -327,6 +341,8 @@ module sd_native_model (input present, input clk, inout cmd, inout [3:0] dat);
                         answer48({2'b00, 6'd17, 32'h00000900}, 1'b1); load(0, arg); queue(512, arg[0] ? 200 : 10);
                         rd_blocks = rd_blocks + 1;
                     end
+                25: if (sel) begin answer48({2'b00, 6'd25, 32'h00000900}, 1'b1); wr_lba = old ? arg >> 9 : arg; wr_state = 1; multi = 1; end
+                12: if (sel) begin answer48({2'b00, 6'd12, 32'h00000c00}, 1'b1); wr_state = 0; if (multi) queue_low(0, 3'b000, 300, 2); multi = 0; end
                 24: if (sel) begin answer48({2'b00, 6'd24, 32'h00000900}, 1'b1); wr_lba = old ? arg >> 9 : arg; wr_state = 1; end
                 default: bad_cmds = bad_cmds + 1;
             endcase
@@ -334,7 +350,7 @@ module sd_native_model (input present, input clk, inout cmd, inout [3:0] dat);
         end
     end endtask
     always @(negedge present) begin
-        spi = 0; wide = 0; hs = 0; hs_next = 0; sel = 0; app = 0; rx = 0; rlen = 0; dlen = 0; wr_state = 0; tries = 0; up = 0;
+        spi = 0; wide = 0; hs = 0; hs_next = 0; sel = 0; app = 0; rx = 0; rlen = 0; dlen = 0; wr_state = 0; tries = 0; up = 0; multi = 0; hold = 0;
         c_drive = 0; d_drive = 0;
     end
     always @(posedge clk) if (present && !spi && !c_drive && rlen == 0) begin
@@ -371,10 +387,27 @@ module sd_native_model (input present, input clk, inout cmd, inout [3:0] dat);
         4: begin : verdict                                  // the end bit: the verdict two clocks on, then busy
             integer k; reg ok;
             ok = wg0 == qc0 && (!wide || (wg1 == qc1 && wg2 == qc2 && wg3 == qc3));
-            if (ok) begin for (k = 0; k < 512; k = k + 1) wmem[k] = wtmp[k]; w_lba = wr_lba; wr_blocks = wr_blocks + 1; end
-            else wr_crc_bad = wr_crc_bad + 1;
-            wr_state = 0;
+            if (multi) begin m_this = m_blocks + 1; if (m_this == bad_n) ok = 0; end
+            if (ok) begin
+                for (k = 0; k < 512; k = k + 1) wmem[{wr_lba[5:0], k[8:0]}] = wtmp[k];
+                w_lba[wr_lba[5:0]] = wr_lba; wr_blocks = wr_blocks + 1;
+                if (multi) begin m_blocks = m_blocks + 1; wr_lba = wr_lba + 1; end
+            end else wr_crc_bad = wr_crc_bad + 1;
+            if (multi && ok && m_this == hang_n) hold = 1;
+            else if (multi && ok && stall_n != 0 && m_this % stall_n == 0) begin hold = 1; hold <= #(stall_us * 1000.0) 1'b0; end
+            wr_state = multi ? 5 : 0;
             queue_low(1, ok ? 3'b010 : 3'b101, 40, 2);
+        end
+        5: begin                                            // busy; then, a clock or two later, the next block may come
+            if (dat[1] === 1'b0 && wide) m_rude = m_rude + 1;
+            if (dlen == 0) begin
+                if ($realtime - m_t0 > m_longest) m_longest = $realtime - m_t0;
+                wr_state = 6; wr_n = 0;
+            end
+        end
+        6: begin
+            if (dat[0] === 1'b0) m_rude = m_rude + 1;       // Nwr: two clocks at least between busy and the next start bit
+            wr_n = wr_n + 1; if (wr_n == 2) begin wr_state = 1; wr_n = 0; end
         end
         default: wr_state = 0;
     endcase
@@ -388,7 +421,8 @@ module sd_native_model (input present, input clk, inout cmd, inout [3:0] dat);
         end
         if (dlen != 0) begin
             if (dgap > 0) dgap = dgap - 1;
-            else if (dpos < dlen) begin d_drive <= #(t_out) dmask; d_q <= #(t_hold) $random; d_q <= #(t_out) dq[dpos]; dpos = dpos + 1; end
+            else if (hold && dpos == dlen - 1) begin end    // the busy goes on
+            else if (dpos < dlen) begin if (dpos == 5 + late) m_t0 = $realtime; d_drive <= #(t_out) dmask; d_q <= #(t_hold) $random; d_q <= #(t_out) dq[dpos]; dpos = dpos + 1; end
             else begin
                 d_drive <= #(t_out) 4'h0; dlen = 0;
                 if (hs_next) begin hs = 1; hs_next = 0; end

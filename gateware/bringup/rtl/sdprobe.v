@@ -49,12 +49,22 @@
 //                    value in 15's [7:0] and 14's [31:8]), up to 18's [7:0] for the first 8 of 136
 //   19 WBUF_ADDR rw  [6:0] the word of the write buffer the next write of 1A goes to
 //   1A WBUF_DATA wo  four bytes of the block to write, the first in [7:0]; the address steps on
+//   20-3F        the recorder's writing tried on the card (rtl/sd_stream.v; 2026-12-25).  IT OVERWRITES THE CARD.
+//   20 ST_CTL    rw  write [0] start, [1] stop after the block now going out; read [0] it runs, [1] it has ended, [6:4] what went
+//                    wrong (0 nothing; rtl/sd_stream.v has the list), [10:8] the verdict if that was it
+//   21 ST_FIRST  rw  the first block (SDHC and SDXC: a block address)      22 ST_COUNT  rw  how many blocks
+//   23 ST_CHUNK  rw  blocks to a CMD25 (0: all in one)                     24 ST_PERIOD rw  cycles between two blocks of data (0: no wait)
+//   25 ST_THRESH rw  pauses of so many cycles or more are logged           26 ST_SEL    rw  [9:0] the entry 30, 31 and 32 show
+//   27 ST_WRITTEN 28 ST_TICKS (128 cycles each) 29 ST_LEVEL 2A ST_MAXLEVEL 2B ST_MAXBLK 2C ST_MAXBLK_AT 2D ST_MAXSTOP 2E ST_MAXSTOP_AT
+//   2F ST_NOVER  ro  as rtl/sd_stream.v names them
+//   30 ST_HIST   ro  histogram bucket SEL (0-127)      31 ST_LOG_AT, 32 ST_LOG_LEN  ro  log entry SEL: [31] after CMD12, [30:0] the block; cycles
+//   33 ST_NCMDS  ro  CMD25s sent                       34 ST_STATUS ro  the card's status in the last response
 //   1B DUMP_SEL  rw  what 7F streams: 0 the pins stored by RUN, 1 the read buffer (four bytes a word, the first in [7:0])
 //   7E DUMP_LEN  rw  words a read of 7F streams
 //   7F DUMP      ro  the pins stored by RUN, from step 0: [5:0]; or the read buffer (DUMP_SEL)
 `default_nettype none
 
-module sdprobe #(parameter BUILD_ID = 32'h20261224, UART_DIV = 100, HOST_TMO_BITS = 26) (
+module sdprobe #(parameter BUILD_ID = 32'h20261225, UART_DIV = 100, HOST_TMO_BITS = 26) (
     input  wire       clk_tcxo,
     input  wire       uart_rx,
     output wire       uart_tx,
@@ -152,6 +162,17 @@ module sdprobe #(parameter BUILD_ID = 32'h20261224, UART_DIV = 100, HOST_TMO_BIT
     wire [135:0] h_resp;
     wire        rb_we;
     wire [8:0]  rb_addr, wb_addr;
+    // the recorder's writing (rtl/sd_stream.v): while it runs, the host is its own
+    reg  [31:0] s_first = 0, s_count = 0, s_chunk = 0, s_period = 0, s_thresh = 32'd1000000;
+    reg  [9:0]  s_sel = 0;
+    wire        s_run, s_done, s_go, s_rbusy, s_more, s_blk_ok, h_blk_done;
+    wire [2:0]  s_why, s_why_v;
+    wire [5:0]  s_index;
+    wire [1:0]  s_dmode;
+    wire [31:0] s_arg, s_status, s_written, s_ticks, s_level, s_maxlevel, s_maxblk, s_maxblk_at, s_maxstop, s_maxstop_at, s_nover, s_ncmds;
+    wire [31:0] s_hist, s_log_at, s_log_len;
+    wire [HOST_TMO_BITS+1:0] h_busy_len;
+    wire [7:0]  s_wb;
     wire [7:0]  rb_data;
     wire        h_clk_o, h_cmd_o, h_cmd_oe;
     wire [3:0]  h_dat_o, h_dat_oe;
@@ -159,12 +180,24 @@ module sdprobe #(parameter BUILD_ID = 32'h20261224, UART_DIV = 100, HOST_TMO_BIT
                                                             // own output takes 6 ns, so a plain register follows it
     sd_host #(.TMO_BITS(HOST_TMO_BITS)) host (
         .clk(clk), .en(h_en), .div(h_div), .phase(h_phase), .wide(h_wide), .blen(h_blen),
-        .go(we && addr == 7'h12), .index(wdata[5:0]), .arg(h_arg), .rtype(wdata[7:6]), .rbusy(wdata[8]), .dmode(wdata[10:9]),
+        .go(s_run ? s_go : we && addr == 7'h12), .index(s_run ? s_index : wdata[5:0]), .arg(s_run ? s_arg : h_arg),
+        .rtype(s_run ? 2'd1 : wdata[7:6]), .rbusy(s_run ? s_rbusy : wdata[8]), .dmode(s_run ? s_dmode : wdata[10:9]),
+        .patient(s_run), .more(s_run && s_more), .blk_ok(s_blk_ok), .blk_done(h_blk_done), .busy_len(h_busy_len),
         .busy(h_busy), .cmd_tmo(h_cmd_tmo), .cmd_crc_bad(h_cmd_crc), .dat_tmo(h_dat_tmo), .dat_crc_bad(h_dat_crc),
         .dat_end_bad(h_end_bad), .wr_status(h_wstat), .resp(h_resp),
-        .rb_we(rb_we), .rb_addr(rb_addr), .rb_data(rb_data), .wb_addr(wb_addr), .wb_data(wb_data),
+        .rb_we(rb_we), .rb_addr(rb_addr), .rb_data(rb_data), .wb_addr(wb_addr), .wb_data(s_run ? s_wb : wb_data),
         .clk_o(h_clk_o), .cmd_o(h_cmd_o), .cmd_oe(h_cmd_oe), .dat_o(h_dat_o), .dat_oe(h_dat_oe),
         .cmd_i(pin_s[1]), .dat_i(pin_s[5:2]));
+    sd_stream stream (
+        .clk(clk), .go(we && addr == 7'h20 && wdata[0] && h_en && !h_busy), .stop(we && addr == 7'h20 && wdata[1]),
+        .first(s_first), .count(s_count), .chunk(s_chunk), .period(s_period), .thresh(s_thresh),
+        .run(s_run), .done(s_done), .why(s_why), .why_v(s_why_v), .status(s_status), .written(s_written), .level(s_level),
+        .max_level(s_maxlevel), .ticks(s_ticks), .max_blk(s_maxblk), .max_blk_at(s_maxblk_at), .max_stop(s_maxstop),
+        .max_stop_at(s_maxstop_at), .n_over(s_nover), .n_cmds(s_ncmds), .sel(s_sel), .hist_q(s_hist), .log_at_q(s_log_at),
+        .log_len_q(s_log_len), .h_go(s_go), .h_index(s_index), .h_arg(s_arg), .h_rbusy(s_rbusy), .h_dmode(s_dmode),
+        .h_busy(h_busy), .h_cmd_tmo(h_cmd_tmo), .h_cmd_crc(h_cmd_crc), .h_dat_tmo(h_dat_tmo), .h_end_bad(h_end_bad), .h_wstat(h_wstat),
+        .h_status(h_resp[39:8]), .h_blk_done(h_blk_done), .h_busy_len({{(30-HOST_TMO_BITS){1'b0}}, h_busy_len}), .h_more(s_more), .h_blk_ok(s_blk_ok),
+        .wb_addr(wb_addr), .wb_data(s_wb));
     reg [7:0]  rbuf0 [0:127], rbuf1 [0:127], rbuf2 [0:127], rbuf3 [0:127];   // a block read: byte k in rbuf(k mod 4)
     reg [7:0]  wbuf [0:511];                                                 // a block to write
     reg [6:0]  wb_wa = 0;                                                    // the bus gives four bytes at a time:
@@ -210,6 +243,12 @@ module sdprobe #(parameter BUILD_ID = 32'h20261224, UART_DIV = 100, HOST_TMO_BIT
         7'h10: begin h_en <= wdata[0]; h_wide <= wdata[1]; h_phase <= wdata[6:4]; h_div <= wdata[15:8]; h_blen <= wdata[25:16]; end
         7'h11: h_arg <= wdata;
         7'h1b: dump_sel <= wdata[0];
+        7'h21: s_first <= wdata;
+        7'h22: s_count <= wdata;
+        7'h23: s_chunk <= wdata;
+        7'h24: s_period <= wdata;
+        7'h25: s_thresh <= wdata;
+        7'h26: s_sel <= wdata[9:0];
         7'h7e: dump_len <= wdata[15:0];
         default: ;
     endcase
@@ -232,6 +271,27 @@ module sdprobe #(parameter BUILD_ID = 32'h20261224, UART_DIV = 100, HOST_TMO_BIT
         7'h18: rdata = {24'b0, h_resp[135:128]};
         7'h19: rdata = {25'b0, wb_wa};
         7'h1b: rdata = {31'b0, dump_sel};
+        7'h20: rdata = {21'b0, s_why_v, 1'b0, s_why, 2'b0, s_done, s_run};
+        7'h21: rdata = s_first;
+        7'h22: rdata = s_count;
+        7'h23: rdata = s_chunk;
+        7'h24: rdata = s_period;
+        7'h25: rdata = s_thresh;
+        7'h26: rdata = {22'b0, s_sel};
+        7'h27: rdata = s_written;
+        7'h28: rdata = s_ticks;
+        7'h29: rdata = s_level;
+        7'h2a: rdata = s_maxlevel;
+        7'h2b: rdata = s_maxblk;
+        7'h2c: rdata = s_maxblk_at;
+        7'h2d: rdata = s_maxstop;
+        7'h2e: rdata = s_maxstop_at;
+        7'h2f: rdata = s_nover;
+        7'h30: rdata = s_hist;
+        7'h31: rdata = s_log_at;
+        7'h32: rdata = s_log_len;
+        7'h33: rdata = s_ncmds;
+        7'h34: rdata = s_status;
         7'h7e: rdata = {16'b0, dump_len};
         default: rdata = 32'h0;
     endcase

@@ -1,0 +1,48 @@
+# Sharing board A (ECP5-2ADC-2DAC rev A, on bell)
+
+Jason lets every session on bell use it (2026-12-25), to debug or de-risk its own project, its microSD card included.  This page is for them.
+The bring-up session, `bell-ECP5-2ADC-2DAC`, keeps it.
+
+## Your turn
+
+1. Message `bell-ECP5-2ADC-2DAC` when your bitstream is ready.  It says when the board is free and releases its claim.
+2. Claim it: `python3 ~/mudd/lab-instrument-control/bench_claims.py claim ECP5-2ADC-2DAC@A --by YOU --hours N --to "what for"`.
+3. Load volatile only: `openFPGALoader -c ft2232 FILE.bit`.  First see that `lsusb -d 0403:6010` shows one device (it has no serial number) and that
+   `--detect` gives 0x41111043.
+4. When done: `openFPGALoader -c ft2232 -r` (the board restarts from its own flash: `bringup.bit`, version 20261224; the file is
+   `gateware/bringup/build/bringup.bit`), close the port, release the claim, send a message.
+
+## The board
+
+* LFE5U-25F-6BG256C, 25 MHz oscillator.  **Pin file: `revA/ecp5_2adc_2dac.lpf`.**  The one in `gateware/` is rev B's, and other pins moved.
+* JTAG and UART: J501 USB PROG.  UART: `/dev/serial/by-path/pci-0000:12:00.0-usb-0:6.3.2:1.1-port0`.  The `1.0` one is the JTAG side: do not open it.
+* The board's address in our Ethernet designs: 192.168.8.177 (ping it first).
+* Cabled: gigabit Ethernet (J401), DAC 1 OUT to ADC A IN, DAC 2 OUT to ADC B IN, CLK OUT to CLK IN, J502 USB USER to bell's hub.  Both Pmods empty.
+* Safe pins, as `gateware/bringup/rtl/blink.v` holds them: `adc_pdwn_a` = `adc_pdwn_b` = 1, `adc_dcs` = `adc_dfs` = 0, `dac_sleep` = `dac_mode` = 1, `usb_pullup` = 0,
+  `eth_rst_n` = 1, the DAC's clock and write pins still.  Other unused pins: undriven.
+
+## Never
+
+* Write the configuration flash.
+* Drive the ADC's data pins or the Ethernet PHY's receive pins.
+* Move a cable or a jumper, or plug anything into a Pmod: on rev A they are mirrored end to end against the standard (REVB 14).
+
+## Surprises
+
+* **microSD (J504, a 127.9 GB card, nothing on it to keep):** once a design has spoken SPI to it, it stays in SPI mode until the board loses power, and only a hand on
+  J501 does that.  `bringup.bit`'s own check (`bench.py v1b`) puts it there.  Give each card line its own tristate buffer (yosys once held
+  DAT0-DAT2 at 0).
+* SDRAM: the chip's clock has to be inverted (REVB 19).
+* ADC: each channel's gain moves with the other's level (REVB 27).
+
+## Who has it and who waits (2026-12-25 17:00)
+
+| | |
+|---|---|
+| now | bell-panthalassa: the RACON's firmware, about an hour from 17:12 |
+| next | bell-DroneSAR: its digitizer's gateware over Ethernet, later this evening |
+| when a hand has replugged J501 | bell-ECP5-2ADC-2DAC: the microSD write test for DroneChirp-ECP5, about 15 minutes |
+| then | bell-ECP5-white-rabbit: its White Rabbit core on ECP5 silicon, about 30 minutes at a time, in some hours or tomorrow |
+| done | bell-DroneSAR, 2026-12-25 15:40-15:41 |
+
+Whoever is ready first goes first.

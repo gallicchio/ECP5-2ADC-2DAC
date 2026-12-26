@@ -7332,3 +7332,23 @@ The card write test is put to Jason: a relayed quote is not the word this projec
 power pins, pairs and the new reference-mode check pass; preview 345 right, 0 wrong, 142 not checked; 487 parts on 96 lines, BOM and placement files
 identical to the release of 13:55; nothing to consign (X301: 19 left); $738.16 before about $258 duty and $31 shipping.  Pin 62 is GND in the board file and in the
 gerber.  Merged locally (480362c), not pushed.
+
+## Prompt 238 2026-12-25 16:51
+
+Write to the SD card if it would help, just make sure that no other sessions are using it or need to keep what's on the card.
+
+> (mid-turn, 16:53) All of the Claude sessions and agents on bell should coordinate with each other on sharing the 2 ZCU102, 2 Brain-1, and 1 ECP5 FPGA connected to bell. They should all feel free to use them for whatever would debug or de-risk their projects. They can do whatever they want to the SD cards too. I give all sessions permission for this. I'll tell the other sessions this explicitly.
+
+## Response 238 2026-12-25 16:51 - 17:16 Claude Opus 5.6
+
+**Nothing is written on the card yet: it waits for J501 USB PROG to be unplugged for ten seconds and plugged in again** (the card is in SPI mode, and the test needs
+native mode).  bell-DroneSAR and bell-big-plans both answered that they need nothing on it.
+
+Made for the test, and passing in simulation: `sd_host.v` writes many blocks to one command; `rtl/sd_stream.v` feeds it at a recorder's rate and times every
+pause; `sdprobe.py --sim --stream` tries 11 ways, a refused block and a card that hangs among them; `bringup/sdwrite.py` is the whole test, with a rehearsal
+(`--sim`), and writes only on the card whose serial number it is given.  The first bit stream reached 82 MHz of the 100 it needs (block RAM outputs used
+without a second register, then the register bus's decoder); it now reaches 103 MHz.  `build.sh` places four seeds side by side, and stops at a wire
+nothing drives (bell-panthalassa's tip).  The older self-tests pass: 20 worlds, and 24 checks against the opencores card model.
+
+Sharing: `bringup/SHARING.md` is the page for other sessions.  Board A went to bell-panthalassa at 17:12 for about an hour (its firmware, and the card in SPI mode below
+2.3 GiB); bell-DroneSAR is next, then bell-ECP5-white-rabbit.

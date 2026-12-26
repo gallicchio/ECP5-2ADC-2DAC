@@ -36,6 +36,7 @@ import argparse
 import json
 import os
 import random
+import re
 import statistics
 import struct
 import subprocess
@@ -55,6 +56,12 @@ NS_PER_PF = 0.6 * 47.0              # a 47 k pull-up to the input's threshold (a
 REGS = dict(ID=0x00, VERSION=0x01, SCRATCH=0x02, PINS=0x03, RISE=0x04, PAT_ADDR=0x05, PAT_DATA=0x06, RUN=0x07, STEP=0x08,
             HOST_CTL=0x10, HOST_ARG=0x11, HOST_CMD=0x12, HOST_STAT=0x13, HOST_RESP0=0x14, HOST_RESP1=0x15, HOST_RESP2=0x16,
             HOST_RESP3=0x17, HOST_RESP4=0x18, WBUF_ADDR=0x19, WBUF_DATA=0x1A, DUMP_SEL=0x1B, DUMP_LEN=0x7E, DUMP=0x7F)
+REGS.update((n, 0x20 + k) for k, n in enumerate(
+    'ST_CTL ST_FIRST ST_COUNT ST_CHUNK ST_PERIOD ST_THRESH ST_SEL ST_WRITTEN ST_TICKS ST_LEVEL ST_MAXLEVEL ST_MAXBLK ST_MAXBLK_AT '
+    'ST_MAXSTOP ST_MAXSTOP_AT ST_NOVER ST_HIST ST_LOG_AT ST_LOG_LEN ST_NCMDS ST_STATUS'.split()))
+STREAM_VERSION = 0x20261225         # the first with the recorder's writing (rtl/sd_stream.v)
+WHY = {0: None, 1: 'CMD25 got no good response', 2: 'the card did not take a block', 3: 'the card kept DAT0 low (or gave no verdict) for 2.7 s',
+       4: 'CMD12 got no good response', 5: 'an error bit in the card\'s status after CMD12'}
 HOST_VERSION = 0x20261224           # the first bit stream with the host (rtl/sd_host.v)
 R1_ERRORS = 0xFDF98008              # the bits of a card's status that are errors
 LINES = ['clk', 'cmd', 'dat0', 'dat1', 'dat2', 'dat3']
@@ -121,6 +128,37 @@ class Pattern:
     def listen(self, n, **kw):
         """n clocks with CMD released: the steps at which to read the answer."""
         return [self.clock(cmd=1, cmd_drive=False, **kw) for _ in range(n)]
+
+
+def stream_block(b):
+    """What rtl/sd_stream.v writes into block b."""
+    out = bytearray()
+    for w in range(128):
+        x = (b ^ w << 25 ^ 0x9E3779B9) & 0xFFFFFFFF
+        x ^= x << 13 & 0xFFFFFFFF
+        x ^= x >> 17
+        x ^= x << 5 & 0xFFFFFFFF
+        out += x.to_bytes(4, 'little')
+    return bytes(out)
+
+
+def bucket(cycles):
+    """The histogram bucket of a pause (rtl/sd_stream.v), and a bucket's shortest pause in cycles."""
+    top = max(0, cycles.bit_length() - 1)
+    return top * 4 + ((cycles << 31 - top) >> 29 & 3)
+
+
+def bucket_from(k):
+    return (4 + k % 4) * 2.0 ** (k // 4 - 2)
+
+
+def percentile(hist, q):
+    """The pause (in seconds, the upper end of its bucket) that a fraction q of all pauses do not exceed."""
+    total, n = sum(hist.values()), 0
+    for k in sorted(hist):
+        n += hist[k]
+        if n >= q * total:
+            return bucket_from(k + 1) / F_CLK
 
 
 def best_phase(clean, period):
@@ -469,10 +507,66 @@ class Probe:
         return {'block': lba, 'taken': w['taken'], 'wr_status': w['wr_status'], 'timeout': w['dat_timeout'], 'no_response': w['no_response'],
                 'status_after': None if st['no_response'] else '%08x' % st['value'], 'read_clean': r['clean'], 'same': back == data}
 
-    def card(self, write_back=False, exercise=False, blocks=8):
+    # -- the recorder's writing (rtl/sd_stream.v): IT OVERWRITES THE CARD -----------------------------------------------
+    def stream(self, first, count, chunk=0, period=0, thresh=1000000, progress=None, poll_s=1.0, stop_after=None):
+        """Write `count` blocks from block `first` with CMD25, `chunk` to a command (0: all in one), a block's worth of data
+        arriving every `period` cycles of 10 ns (0: always there).  The card is up, on four lines (Probe.card(keep=True)).
+        What came of it: the pauses in seconds, the peak of the ring in blocks."""
+        for reg, v in (('ST_FIRST', first), ('ST_COUNT', count), ('ST_CHUNK', chunk), ('ST_PERIOD', period), ('ST_THRESH', thresh)):
+            self.wr(reg, v)
+            if self.rd(reg) != v & 0xFFFFFFFF:
+                raise IOError('%s does not read back' % reg)
+        self.wr('ST_CTL', 1)
+        quiet, before = 0, -1
+        while True:
+            self.t.sleep(poll_s)
+            ctl = self.rd('ST_CTL')
+            w = self.rd('ST_WRITTEN')
+            if progress:
+                progress(w, self.rd('ST_MAXBLK') / F_CLK, self.rd('ST_MAXLEVEL'))
+            if ctl & 2:
+                break
+            if not ctl & 1:
+                raise IOError('the writing never started')
+            if stop_after is not None and w >= stop_after:
+                self.wr('ST_CTL', 2)
+            quiet, before = (quiet + 1 if w == before else 0), w
+            if quiet * poll_s > 30:
+                raise IOError('nothing written for 30 s, and no end')
+        why = ctl >> 4 & 7
+        out = dict(first=first, asked=count, chunk=chunk, period=period, written=self.rd('ST_WRITTEN'), seconds=self.rd('ST_TICKS') * 128 / F_CLK,
+                   failed=WHY.get(why, why), verdict=ctl >> 8 & 7 if why == 2 else None, status='%08x' % self.rd('ST_STATUS'), commands=self.rd('ST_NCMDS'),
+                   ring_peak=self.rd('ST_MAXLEVEL'), longest_block=self.rd('ST_MAXBLK') / F_CLK, longest_block_at=self.rd('ST_MAXBLK_AT'),
+                   longest_stop=self.rd('ST_MAXSTOP') / F_CLK, longest_stop_at=self.rd('ST_MAXSTOP_AT'), over=self.rd('ST_NOVER'), thresh=thresh / F_CLK)
+        hist = {}
+        for k in range(128):
+            self.wr('ST_SEL', k)
+            n = self.rd('ST_HIST')
+            if n:
+                hist[k] = n
+        out['hist'] = hist                                   # bucket k: pauses of (4 + k % 4) * 2 ** (k // 4 - 2) cycles up to the next bucket's
+        log = []
+        for k in range(min(out['over'], 1024)):
+            self.wr('ST_SEL', k)
+            a, n = self.rd('ST_LOG_AT'), self.rd('ST_LOG_LEN')
+            log.append(('stop' if a >> 31 else 'block', a & 0x7FFFFFFF, n / F_CLK))
+        out['log'] = log
+        return out
+
+    def verify(self, addr, blocks):
+        """Blocks read back one by one: those that do not hold what rtl/sd_stream.v writes there."""
+        bad = []
+        for b in blocks:
+            r, d = self.data_in(17, addr(b), 512)
+            if not r['clean'] or d != stream_block(b):
+                bad.append((b, 'read wrong' if not r['clean'] else 'holds something else'))
+        return bad
+
+    def card(self, write_back=False, exercise=False, blocks=8, keep=False):
         """The card brought up and its data lines tried: DAT0 alone, then all four at 25 MHz at every sampling point,
         then at 50 MHz if the card has high speed.  write_back: the card's last block written with its own bytes.
-        exercise (the simulation's self-test): blocks 5 and 6 written with a pattern, on four lines and on one."""
+        exercise (the simulation's self-test): blocks 5 and 6 written with a pattern, on four lines and on one.
+        keep: leave the card up and the host on, at the speed reached."""
         out = {'up': self.card_up(), 'failed': None}
         try:
             if out['up']['failed']:
@@ -540,8 +634,12 @@ class Probe:
                 out['high_speed'] = hs
             return out
         finally:
-            self.host(en=False, wide=False, phase=1, div=self.div_slow, blen=512)
-            self.pins(0x3F & ~CLK, CLK)
+            if not keep:
+                self.release()
+
+    def release(self):
+        self.host(en=False, wide=False, phase=1, div=self.div_slow, blen=512)
+        self.pins(0x3F & ~CLK, CLK)
 
     def check(self, card=True, write_back=False, exercise=False):
         out = {'ident': self.ident(), 'lines': self.lines(), 'rise_ns': self.rises()}
@@ -778,10 +876,10 @@ def verdict(r, base=None):
 # ---- the simulated board (sim/tb_sdprobe.v) ---------------------------------------------------------------------
 OSS = os.environ.get('OSS_CAD_SUITE', os.path.expanduser('~/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite'))
 KNOBS = {'card': 1, 'open': 2, 'ball': 3, 'bridge': 4, 'power': 5, 'nopull': 6, 'cb': 7, 'cc': 8, 't_out': 9, 'spi_mode': 10, 'old': 11, 'ext_bad_data_crc': 12, 'ext_bad_cmd_crc': 13,
-         'pull': 14, 'pull3': 15, 'lock': 16}
+         'pull': 14, 'pull3': 15, 'lock': 16, 'stall_n': 17, 'stall_us': 18, 'bad_n': 19, 'hang_n': 20, 'late': 21}
 
 
-RTL = ['rtl/sdprobe.v', 'rtl/sd_host.v', 'rtl/uart.v', 'rtl/regbus.v']
+RTL = ['rtl/sdprobe.v', 'rtl/sd_host.v', 'rtl/sd_stream.v', 'rtl/uart.v', 'rtl/regbus.v']
 
 
 EXT_FILES = ('sdModel.v', 'sd_crc_7.v', 'sd_crc_16.v')       # the card model from elsewhere (README: where it is)
@@ -898,6 +996,8 @@ class SimTransport(ecp5bu.Transport):
         for f in (self.cmd, self.resp, self.log):
             try: f.close()
             except Exception: pass
+        with open(self.log.name) as f:
+            self.said = f.read()
         if self.proc.returncode == 0:
             import shutil
             shutil.rmtree(self.dir, ignore_errors=True)
@@ -995,6 +1095,71 @@ def selftest(only=None, jobs=4, gates=False):
             print('  FAIL: the verdict should not say %r' % m)
         failed += bool(missing or extra)
     print('\n%d worlds, %d failed' % (len(worlds) + 1, failed))
+    return 1 if failed else 0
+
+
+def stream_check(gates=False, jobs=11):
+    """The recorder's writing (rtl/sd_stream.v) against the simulated card: every block where it should be and read back, the pauses
+    and the ring's peak against what the card did, and each way it can go wrong."""
+    from concurrent.futures import ThreadPoolExecutor
+    SimTransport.gates = gates
+    build_sim(gates)
+
+    def one(name, knobs, kw, judge):
+        p = Probe(SimTransport(card=1, **knobs))
+        c = p.card(blocks=1, keep=True)
+        if c['failed'] or not c['high_speed'].get('switched'):
+            return name, ['the card did not come up at 50 MHz: %s' % c['failed']], {}
+        r = p.stream(poll_s=0.1, **kw)
+        n = r['written']
+        r['bad'] = p.verify(lambda b: b, range(kw["first"] + max(0, n - 24), kw['first'] + n)) if not r['failed'] or r['verdict'] else []
+        after = p.verify(lambda b: b, [kw['first'] + n]) if not r['failed'] or r['verdict'] else [1]
+        p.release(); p.close()
+        m = re.search(r'blocks (\d+), the host spoke while the card was busy (\d+) times, .* longest (\d+) ns', p.t.said)
+        r['model'] = dict(blocks=int(m[1]), rude=int(m[2]), longest=int(m[3]) * 1e-9)
+        f = []
+        if r['bad']: f.append('blocks read back wrong: %s' % r['bad'][:3])
+        if not after: f.append('the block after the last was written too')
+        if r['model']['rude']: f.append('the host spoke while the card was busy %d times' % r['model']['rude'])
+        if r['model']['blocks'] - n != ('DAT0' in (r['failed'] or '')):      # (a block the card took and then hung on is not counted here)
+            f.append('the card counts %d blocks, the design %d' % (r['model']['blocks'], n))
+        if not r['failed']:
+            if sum(r['hist'].values()) != n + r['commands']: f.append('the histogram holds %d pauses, not %d' % (sum(r['hist'].values()), n + r['commands']))
+            if abs(r['longest_block'] - r['model']['longest']) > 0.2e-6: f.append('longest pause %.2f us, the card says %.2f' % (r['longest_block'] * 1e6, r['model']['longest'] * 1e6))
+            if bucket(round(r['longest_block'] * F_CLK)) not in r['hist']: f.append('the longest pause is in no bucket')
+        return name, f + [s for ok, s in judge(r) if not ok], r
+    a = 8388608
+    cases = [
+        ('40 blocks in one command, as fast as it goes', {}, dict(first=a, count=40),
+         lambda r: [(r['written'] == 40 and r['commands'] == 1, '40 blocks, one command'), (r['seconds'] < 40 * 24e-6 + 60e-6, 'no faster than %.0f us' % (r['seconds'] * 1e6))]),
+        ('30 blocks, 8 to a command', {}, dict(first=a + 7, count=30, chunk=8),
+         lambda r: [(r['written'] == 30 and r['commands'] == 4, '30 blocks, 4 commands'), (r['longest_stop'] > 5e-6, 'the stop\'s busy is not seen')]),
+        ('one block', {}, dict(first=a + 1, count=1), lambda r: [(r['written'] == 1, 'one block')]),
+        ('paced at 12.5 MB/s, no stalls: the ring stays empty', {}, dict(first=a, count=30, period=4096),
+         lambda r: [(r['written'] == 30, 'written'), (r['ring_peak'] <= 2, 'ring peak %d' % r['ring_peak']), (abs(r['seconds'] - 30 * 40.96e-6) < 60e-6, 'took %.0f us' % (r['seconds'] * 1e6))]),
+        ('paced at 12.5 MB/s, a 400 us stall after every 20th block', dict(stall_n=20, stall_us=400), dict(first=a, count=70, period=4096, thresh=20000),
+         lambda r: [(r['written'] == 70, 'written'), (9 <= r['ring_peak'] <= 12, 'ring peak %d, 400 us is 9.8 blocks' % r['ring_peak']),
+                    (r['over'] == 3 and [x[1] for x in r['log']] == [19, 39, 59], 'the log: %s' % r['log']), (all(abs(x[2] - 400e-6) < 3e-6 for x in r['log']), 'the log: %s' % r['log'])]),
+        ('the same, 10 blocks to a command', dict(stall_n=20, stall_us=400), dict(first=a, count=70, chunk=10, period=4096, thresh=20000),
+         lambda r: [(r['written'] == 70 and r['commands'] == 7, 'written'), (15 <= r['ring_peak'] <= 23, 'ring peak %d' % r['ring_peak']), (r['over'] == 3, 'the log: %s' % r['log'])]),
+        ('the card is slow to say it is busy (three clocks)', dict(late=3), dict(first=a, count=30), lambda r: [(r['written'] == 30, 'written')]),
+        ('a 1.5 ms stall: longer than one block\'s patience, shorter than a stream\'s', dict(stall_n=5, stall_us=1500), dict(first=a, count=8, period=4096),
+         lambda r: [(r['written'] == 8 and not r['failed'], 'ended with %s' % r['failed'])]),
+        ('the card finds the 10th block\'s CRC wrong', dict(bad_n=10), dict(first=a, count=30),
+         lambda r: [(r['written'] == 9 and r['verdict'] == 5 and bool(r['failed']), 'written %d, verdict %s, %s' % (r['written'], r['verdict'], r['failed']))]),
+        ('the card never comes back after the 6th', dict(hang_n=6), dict(first=a, count=30),
+         lambda r: [(r['written'] == 5 and 'DAT0' in (r['failed'] or ''), 'written %d, %s' % (r['written'], r['failed']))]),
+        ('stopped early', {}, dict(first=a, count=100000, period=4096, stop_after=5), lambda r: [(5 <= r['written'] < 200 and not r['failed'], 'written %d, %s' % (r['written'], r['failed']))]),
+    ]
+    failed = 0
+    with ThreadPoolExecutor(jobs) as ex:
+        for name, f, r in ex.map(lambda c: one(*c), cases):
+            failed += bool(f)
+            print('%s  %s%s' % ('FAIL' if f else 'ok  ', name, '' if not r else ': %d blocks, %d commands, %.0f us, longest pause %.2f us (stop %.2f), ring peak %d%s' % (
+                r['written'], r['commands'], r['seconds'] * 1e6, r['longest_block'] * 1e6, r['longest_stop'] * 1e6, r['ring_peak'], '; ' + r['failed'] if r['failed'] else '')))
+            for s in f:
+                print('      ' + s)
+    print('\n%d ways of writing, %d failed' % (len(cases), failed))
     return 1 if failed else 0
 
 
@@ -1103,12 +1268,15 @@ def main():
     ap.add_argument('--save', help='write the result to this JSON file')
     ap.add_argument('--against', help='the JSON of an `out` run: the rise times are compared with it')
     ap.add_argument('--sim', action='store_true', help='run the procedure against rtl/sdprobe.v in iverilog, through its worlds; no board')
+    ap.add_argument('--stream', action='store_true', help='with --sim: the recorder\'s writing against the simulated card')
     ap.add_argument('--only', help='with --sim: only the worlds whose name holds this')
     a = ap.parse_args()
     if a.ext and not a.sim:
         ap.error('--ext goes with --sim')
     if a.sim and a.ext:
         return ext_check(os.path.abspath(a.ext), a.gates)
+    if a.sim and a.stream:
+        return stream_check(a.gates)
     if a.sim:
         return selftest(a.only, a.jobs, a.gates)
     if not a.what:

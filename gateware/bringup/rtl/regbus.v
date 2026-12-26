@@ -52,12 +52,13 @@ module regbus (
             tmo <= tmo + 1'b1;
             if (&tmo) state <= IDLE;
         end else tmo <= 0;
+        if (state == IDLE) begin dump_addr <= 0; dcount <= 0; end      // (whatever comes next: decoding the command first was the slowest path)
         case (state)
         IDLE: if (f_take) begin
             addr <= f_data[6:0];
             byten <= 0;
             if (f_data[7]) state <= WDATA;
-            else if (f_data[6:0] == 7'h7f) begin dump_addr <= 0; dcount <= 0; state <= dump_len == 0 ? IDLE : DUMP_ADDR; end
+            else if (f_data[6:0] == 7'h7f) state <= dump_len == 0 ? IDLE : DUMP_ADDR;
             else state <= RD_WAIT;
         end
         WDATA: if (f_take) begin

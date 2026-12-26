@@ -4,8 +4,11 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-25 16:33, by Claude (after Prompt 237).  The project lives in its own repository,
+Updated: **2026-12-25 17:16, by Claude (Prompt 238).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
+
+**Next at the bench (Jason, ten seconds; board A's J501 USB PROG):** when no other session is using the board (`SHARING.md` says; bell-panthalassa has it from 17:12 for about
+an hour, then bell-DroneSAR), unplug J501 USB PROG, count to ten, plug it in again, and say so.  Pass: this session then writes on the card for 10 minutes and reports.
 
 **Where we are (2026-12-25 16:33): REV B IS READY TO ORDER.**  `mfg/release/` (merge 480362c) has the ADC's reference wiring mended (REVB 27): DRC 0 errors, nothing
 unconnected, every release check passes.  The gerbers from before 16:28 on 2026-12-25 carry the fault: do not use an older copy.  Board A works but for
@@ -61,8 +64,8 @@ three-cornered hat are in the log (15:17-15:24).
 |---|---|
 | **Board A is free** (2026-12-25 15:42) | DroneSAR used it 15:40:05-15:41:39 (volatile loads only; its controller test passed) and is done.  Checked after: it answers, boots from its flash (20261224), both DACs at 8192.  **Leave it as cabled for two weeks.**  J303 and J304 are empty (Jason, 15:37); J502 USB USER goes to bell's hub, port 1-6.4.4.3. |
 | **The next two weeks** (Jason, 2026-12-25 15:35) | No soldering today; board A stays as it is cabled for this session and DroneSAR.  The J108 TAP B pigtail stays on the scope's CH4 with the scope off (claim SDS2104X:4 kept).  Waiting for a day with an iron: REVB 27's two wires. |
-| **Sharing board A** (terms, 2026-12-25 16:10) | Open to every session on bell (Jason's wish, relayed by bell-big-plans).  **Message bell-ECP5-2ADC-2DAC first; hold the claim `ECP5-2ADC-2DAC@A` in `bench_claims.py` while using it.**  Volatile loads only, no flash write; rev A's pin file (`revA/ecp5_2adc_2dac.lpf`); drive only the pins you use, never those the ADC or the PHY drives; no cable or jumper moved; the microSD card in J504 not used for now; at the end `gateware/bringup/build/bringup.bit` loaded, the port closed, the claim released, a message. |
-| **microSD write test for DroneChirp-ECP5** | Wanted: the longest pause at 6.25 MB/s.  Waits for (1) Jason's own yes to writing on the 128 GB card in J504, (2) J501 USB PROG unplugged for ten seconds and plugged in again (the card is in SPI mode; J502 does not power the board), (3) multi-block writes in `sd_host.v`, simulated.  After rev B. |
+| **Sharing board A** | Open to every session on bell, its microSD card included (Jason, 2026-12-25, in this session).  How, what never to do, and who waits: [`SHARING.md`](SHARING.md). |
+| **microSD write test for DroneChirp-ECP5** | Jason said yes to writing on the 128 GB card in J504; DroneSAR and bell-big-plans need nothing on it.  The gateware (`rtl/sd_stream.v`) passes in simulation.  **Waits for a hand: J501 USB PROG unplugged for ten seconds and plugged in again** (the card is in SPI mode).  Then: `python3 bringup/sdwrite.py --serial d40e8414` (the card of 2026-12-24, maker 0x03 'SD128'), about 15 minutes; `--look` first reads only. |
 | **2026-12-25 14:37 on** | **J401 ETHERNET is on the local network, for any test of the next few weeks** (Jason): 1000 Mb/s full duplex.  **JP202 is on SMA and J205 DAC 2 OUT -> J102 ADC B IN is fitted** (15:02, checked), beside J204 DAC 1 OUT -> J101 ADC A IN and CLK OUT -> CLK IN.  The bring-up design, version 20261224, runs; **DAC 1 is held at code 6827 for the REVB 34 probe (set 15:06; a reload or a power cycle loses it: set it again first).**  JP2009 is on EXT; a jumper is across J210 (Jason, 15:20), to come off. |
 | **2026-12-24 20:44 on** | board A on bell, J501 USB PROG, D+/D- swapped cable; the new 128 GB card in J504 microSD.  By the board's own look at 20:53: J204 DAC 1 OUT -> J101 ADC A IN still on (TERM in, x1), CLK OUT -> CLK IN still on; nothing on ADC B IN, USB USER, Ethernet or mini-HDMI.  No instrument was touched.  This project's Fluke45 claim of 2026-11-17 is still listed. |
 | **What the session left running** (2026-12-24 20:56) | nothing on bell.  Board A runs the flash's bring-up design, version 20261224.  The card is in SPI mode until its power goes: `sdprobe.py card` (native mode) wants it out and in, or the board unplugged, first. |

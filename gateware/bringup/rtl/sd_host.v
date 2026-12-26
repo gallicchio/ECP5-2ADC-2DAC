@@ -10,6 +10,11 @@
 //     written, on DAT0 alone or on all four lines (`wide`), with a CRC-16 on every line: a read reports the lines
 //     whose CRC is wrong one by one, which is how a data line that does not reach the card shows; a write sends
 //     the block two clocks after the response, then takes the card's three-bit verdict and waits while DAT0 is low;
+//   * many blocks written by one command (`dmode` 3, for CMD25; 2026-12-25): after each block's verdict and busy
+//     `blk_done` pulses and `busy_len` holds how long the card held DAT0 low, in cycles; then, if `more` is high, the next
+//     block goes out as soon as `blk_ok` allows it (the data may not be there yet; CLK keeps running).  A verdict that is
+//     not 010 ends it.  The caller sends CMD12 afterwards.  A card may be slow to pull DAT0 low, so at least eight
+//     clocks pass after the verdict before a high DAT0 counts: that is the shortest `busy_len`;
 //   * `rbusy`: after the response, wait while the card holds DAT0 low (R1b: CMD7, CMD12);
 //   * `phase`: when the lines are read, in cycles after the one in which CLK rises at the pin.  A card in default
 //     speed changes its lines up to 14 ns after CLK falls, one in high speed up to 14 ns after it rises; the
@@ -20,8 +25,8 @@
 // rising edge leaves the last register (less the pads' own delays).  What this module itself drives is masked
 // out of what it reads cycle by cycle, so the sampling point may lie later than a whole clock.
 // After everything a command asked for is done, `busy` stays high for eight more clocks (the gap a card wants
-// before the next command).  A wait for the card ends after 2^TMO_BITS cycles (`dat_tmo`); no response within
-// 255 clocks sets `cmd_tmo`.
+// before the next command).  A wait for the card ends after 2^TMO_BITS cycles (`dat_tmo`), four times that if
+// `patient` was high at `go` (2.7 s at 100 MHz); no response within 255 clocks sets `cmd_tmo`.
 `default_nettype none
 
 module sd_host #(parameter TMO_BITS = 26) (
@@ -36,7 +41,12 @@ module sd_host #(parameter TMO_BITS = 26) (
     input  wire [31:0]  arg,
     input  wire [1:0]   rtype,           // 0 no response, 1 48 bits, 2 136 bits
     input  wire         rbusy,           // wait while DAT0 is low after the response
-    input  wire [1:0]   dmode,           // 0 no data, 1 read a block, 2 write a block
+    input  wire [1:0]   dmode,           // 0 no data, 1 read a block, 2 write a block, 3 write blocks while `more`
+    input  wire         patient,         // wait four times as long for the card
+    input  wire         more,            // dmode 3: another block follows the one now ending (looked at as its busy ends)
+    input  wire         blk_ok,          // dmode 3: the next block may go out
+    output reg          blk_done = 0,    // dmode 3: one cycle, a block's busy has ended (wr_status and busy_len are its own)
+    output reg [TMO_BITS+1:0] busy_len = 0,   // cycles the card was last busy
     output wire         busy,
     output reg          cmd_tmo = 0,     // no response
     output reg          cmd_crc_bad = 0, // the response's CRC-7 is wrong
@@ -71,7 +81,8 @@ module sd_host #(parameter TMO_BITS = 26) (
 
     // ---- the card's clock, and the two moments everything else moves at ---------------------------------------
     reg  [7:0] cnt = 0;
-    wire       tick = cnt >= div;
+    reg        tick = 0;                                    // cnt >= div, worked out a cycle ahead
+    always @(posedge clk) tick <= (!en || tick) ? div == 0 : {1'b0, cnt} + 9'd1 >= {1'b0, div};
     wire       rise = en && tick && !clk_o;                 // CLK goes high after this cycle
     wire       fall = en && tick &&  clk_o;                 // CLK goes low after this cycle: the host's lines change with it
     always @(posedge clk) begin
@@ -93,7 +104,8 @@ module sd_host #(parameter TMO_BITS = 26) (
     // ---- one command ------------------------------------------------------------------------------------------
     reg        run = 0, pend = 0;
     reg  [1:0] q_rtype = 0, q_dmode = 0;
-    reg        q_rbusy = 0;
+    reg        q_rbusy = 0, q_patient = 0;
+    wire       multi = q_dmode == 2'd3;
     reg  [5:0] tj = 0;                                      // the bit of the command that goes out next
     reg [38:0] tsh = 0;
     reg  [6:0] tcrc = 0, rcrc = 0;
@@ -105,7 +117,7 @@ module sd_host #(parameter TMO_BITS = 26) (
 
     localparam D_IDLE = 4'd0, D_RWAIT = 4'd1, D_RDATA = 4'd2, D_RCRC = 4'd3, D_REND = 4'd4,
                D_WGAP = 4'd5, D_WDATA = 4'd6, D_WCRC = 4'd7, D_WEND = 4'd8, D_WREL = 4'd9,
-               D_SWAIT = 4'd10, D_STAT = 4'd11, D_BUSY = 4'd12, D_DONE = 4'd13;
+               D_SWAIT = 4'd10, D_STAT = 4'd11, D_BUSY = 4'd12, D_DONE = 4'd13, D_HOLD = 4'd14;
     reg  [3:0] ds = D_IDLE;
     reg  [9:0] bcnt = 0;                                    // bytes of the block done (a write: begun)
     reg  [2:0] bitn = 0;                                    // the bit within the byte (four lines: bit 0 is the nibble)
@@ -113,7 +125,7 @@ module sd_host #(parameter TMO_BITS = 26) (
     reg  [4:0] dn = 0;
     reg  [3:0] stsh = 0;
     reg [15:0] c0 = 0, c1 = 0, c2 = 0, c3 = 0;
-    reg [TMO_BITS-1:0] tmo = 0;
+    reg [TMO_BITS+1:0] tmo = 0;
     reg  [3:0] tail = 0;
     assign busy = run;
     assign wb_addr = bcnt[8:0];
@@ -123,14 +135,14 @@ module sd_host #(parameter TMO_BITS = 26) (
     wire [9:0] bnext = bcnt + 1'b1;
 
     always @(posedge clk) begin
-        rb_we <= 1'b0;
+        rb_we <= 1'b0; blk_done <= 1'b0;
         if (!en) begin
             run <= 1'b0; pend <= 1'b0; cs <= C_IDLE; ds <= D_IDLE; tail <= 0;
             cmd_oe <= 1'b0; cmd_o <= 1'b1; dat_oe <= 4'h0; dat_o <= 4'hf;
         end else begin
             if (go && !run) begin
                 run <= 1'b1; pend <= 1'b1;
-                q_rtype <= rtype; q_rbusy <= rbusy; q_dmode <= dmode;
+                q_rtype <= rtype; q_rbusy <= rbusy; q_dmode <= dmode; q_patient <= patient;
                 tsh <= {1'b1, index, arg};
                 cmd_tmo <= 1'b0; cmd_crc_bad <= 1'b0; dat_tmo <= 1'b0; dat_crc_bad <= 4'h0; dat_end_bad <= 1'b0;
                 wr_status <= 3'b000; resp <= 136'b0; bcnt <= 0;
@@ -153,6 +165,7 @@ module sd_host #(parameter TMO_BITS = 26) (
                     end
                 end
                 case (ds)                                   // a write's block
+                D_HOLD: if (blk_ok) begin ds <= D_WGAP; dn <= 0; end
                 D_WGAP: begin
                     dn <= dn + 1'b1;
                     if (dn == 5'd3) begin                   // the start bit
@@ -199,7 +212,7 @@ module sd_host #(parameter TMO_BITS = 26) (
                     resp <= {resp[134:0], cmd_i};
                     if (cn == rlast) begin                  // the end bit
                         cmd_crc_bad <= rcrc != 7'h00; cs <= C_DONE;
-                        if (q_dmode == 2'd2) begin ds <= D_WGAP; dn <= 0; end
+                        if (q_dmode[1]) begin ds <= multi ? D_HOLD : D_WGAP; dn <= 0; end
                         else if (q_rbusy && q_dmode == 2'd0) begin ds <= D_BUSY; tmo <= 0; end
                     end else begin
                         cn <= cn + 1'b1;
@@ -242,9 +255,16 @@ module sd_host #(parameter TMO_BITS = 26) (
                 D_STAT: begin                               // three bits and an end bit
                     stsh <= {stsh[2:0], dat_i[0]};
                     dn <= dn + 1'b1;
-                    if (dn == 5'd3) begin wr_status <= stsh[2:0]; dat_end_bad <= !dat_i[0]; ds <= D_BUSY; tmo <= 0; end
+                    if (dn == 5'd3) begin wr_status <= stsh[2:0]; dat_end_bad <= !dat_i[0]; ds <= D_BUSY; tmo <= 0; dn <= 0; end
                 end
-                D_BUSY: if (dat_i[0]) ds <= D_DONE;
+                D_BUSY: if (dat_i[0] && (!multi || dn == 5'd8)) begin
+                    busy_len <= tmo;
+                    ds <= D_DONE;
+                    if (multi) begin
+                        blk_done <= 1'b1; bcnt <= 0;
+                        if (more && wr_status == 3'b010 && !dat_end_bad) ds <= D_HOLD;
+                    end
+                end else if (dn != 5'd8) dn <= dn + 1'b1;
                 default: ;
                 endcase
             end
@@ -252,7 +272,7 @@ module sd_host #(parameter TMO_BITS = 26) (
             // ---- a wait for the card that never ends --------------------------------------------------------------
             if (dwait) begin
                 tmo <= tmo + 1'b1;
-                if (&tmo) begin dat_tmo <= 1'b1; ds <= D_DONE; end
+                if (&tmo[TMO_BITS-1:0] && (!q_patient || &tmo[TMO_BITS+1:TMO_BITS])) begin dat_tmo <= 1'b1; ds <= D_DONE; end
             end
 
             // ---- all done: eight more clocks ----------------------------------------------------------------------

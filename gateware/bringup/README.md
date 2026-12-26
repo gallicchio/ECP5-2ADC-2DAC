@@ -62,9 +62,14 @@ python3 host/sdprobe.py out --save ../../bringup/data/sdprobe_out.json      # th
 python3 host/sdprobe.py in --against ../../bringup/data/sdprobe_out.json    # the card IN
 python3 host/sdprobe.py card                                                # a card that answers, taken out and pushed back in: only the host (its data lines at 25 and 50 MHz)
 python3 host/sdprobe.py --sim                                               # no board: the RTL with a socket and a card, 17 worlds (2 minutes)
+python3 host/sdprobe.py --sim --stream                                      # the recorder's writing against the simulated card, 11 ways (a minute)
 python3 host/sdprobe.py --sim --ext DIR                                     # the host against a card model by other people, in DIR (below; 15 seconds)
 python3 host/sdprobe.py --sim --gates                                       # the same against the netlist yosys makes of the RTL (slower)
-```
+
+`rtl/sd_stream.v` (2026-12-25) writes as a recorder would: many blocks to one CMD25, the data arriving at a steady rate, every pause of the card timed
+(a histogram, the longest, a log of 1024).  `../../bringup/sdwrite.py` runs it on the card in J504 and **overwrites part of that card**: it asks for the card's
+serial number and refuses any other.
+
 
 | check | what it does | what it can find |
 |---|---|---|
