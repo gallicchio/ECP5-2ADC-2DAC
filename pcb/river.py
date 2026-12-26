@@ -584,8 +584,8 @@ def plan_chip(b, chip, bus_nets, F, pads, loc, interim=0.45, bends=None, side_vi
             # the lanes' vias); build_pcb.ground_vias finds them already done
             for k in row_order:
                 p = b.pads[k]
-                if p["net"] != "GND":
-                    continue
+                if p["net"] != "GND" or k in getattr(b, "hand_done", {}).get("GND", ()):
+                    continue                        # not ground, or its stub and via are laid by hand (floorplan.HAND: U103.62)
                 i = row_order.index(k)
                 depth = FINE_DEPTHS[i % 2] if pitch < 0.45 else FINE_DEPTHS[0]
                 st = Lane("GND", k, r["kind"], loc[k][1], 0)

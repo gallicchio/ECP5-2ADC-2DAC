@@ -107,7 +107,7 @@ COST ESTIMATE: 5 PCBs, 2 assembled, itemised as JLCPCB's cart is (fees calibrate
   PCB    4-wire Kelvin test (5 PCBs)                                    $   17.89
   PCBA   setup fee                                                      $   51.50
   PCBA   stencil                                                        $   16.54
-  PCBA   components (96 lines, with JLCPCB's attrition, x 1.0066)       $  337.89
+  PCBA   components (96 lines, with JLCPCB's attrition, x 1.0066)       $  339.02
   PCBA   feeders loading fee (49 Extended codes x $2.7006)              $  132.33
   PCBA   SMT assembly (1657 pads x $0.0017 + $1.4873, x 2)              $    8.61
   PCBA   hand-soldering labour fee                                      $    3.61
@@ -117,6 +117,6 @@ COST ESTIMATE: 5 PCBs, 2 assembled, itemised as JLCPCB's cart is (fees calibrate
   PCBA   packaging fee                                                  $    0.51
   PCBA   special components fee                                         $    0.12
   option depanel boards and edge rail                                   $    2.32
-  TOTAL  before shipping and duty                                       $  737.03  ($369 per assembled board)
+  TOTAL  before shipping and duty                                       $  738.16  ($369 per assembled board)
   US duty, DDP, about 35% of that: ~$258 more.  Shipping: $31.23, DHL Express (DDP), 2-4 business days, 0.47 kg: JLCPCB's estimate, 2026-10-09.
   (Rev A's cart of 2026-10-09, 5 PCBs and 2 assembled with the same options, came to $727.90: PCB $159.17, PCBA $566.41, depanel $2.32.  This model gave $727.89 for it.  JLCPCB's fees since then have not been seen.)

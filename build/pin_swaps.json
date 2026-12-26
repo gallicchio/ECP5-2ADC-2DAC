@@ -64,7 +64,7 @@
    "U103": {
     "adapter_height": 8.175000000000004,
     "chip": "U103",
-    "clearance_problems": 0,
+    "clearance_problems": 2,
     "corridors": {
      "F.Cu": [
       [
@@ -90,7 +90,7 @@
      "In2.Cu": [],
      "In3.Cu": []
     },
-    "ground_stubs": 4,
+    "ground_stubs": 5,
     "lanes": 26,
     "layout": "chip",
     "max_adapter_shift": 2.769999999999996,

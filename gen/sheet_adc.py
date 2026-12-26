@@ -263,14 +263,17 @@ def draw(sch, ids, fpga):
     cv1 = C(ctx, 330, "1uF", xr + 20.32, vref[1] + 5.08, side="right"); s.wire(xr + 20.32, vref[1], *cv1.pin(1)); gnd(ctx, *cv1.pin(2), stub=0)
     cv2 = C(ctx, 330, "100nF", xr + 30.48, vref[1] + 5.08, side="right"); s.wire(xr + 30.48, vref[1], *cv2.pin(1)); gnd(ctx, *cv2.pin(2), stub=0)
     label_node(ctx, xr + 50.0, vref[1] + 0.5, "1.0 V internal reference -> 2 Vpp span", side="right", size=0.85)      # (right of C1324's fields)
-    # the mode pins, on the left: SENSE to ground, SHARED_REF and MUX_SELECT high, DCS/DFS from the FPGA
+    # the mode pins, on the left: SENSE and SHARED_REF to ground, MUX_SELECT high, DCS/DFS from the FPGA.
+    # SHARED_REF was high on rev A with REFT_A/REFB_A not joined to REFT_B/REFB_B, which the data sheet requires of that mode
+    # (page 19): each channel's gain then moved with the other's level, up to 88 codes (REVB 27).  Low: two independent references.
     sense, shared, mux, dcs, dfs = (cu.pin(n) for n in ("9", "62", "61", "19", "20"))
-    s.wire(*sense, sense[0] - 6.35, sense[1]); gnd(ctx, sense[0] - 6.35, sense[1], stub=2.54)
+    xg = sense[0] - 6.35                                                 # SENSE and SHARED_REF share one ground symbol
+    s.wire(*sense, xg, sense[1]); s.wire(xg, sense[1], xg, shared[1]); s.wire(*shared, xg, shared[1]); s.junction(xg, shared[1])
+    s.wire(xg, shared[1], xg - 3.81, shared[1]); gnd(ctx, xg - 3.81, shared[1], stub=0, up=True)
     s.text(sense[0] - 12.0, sense[1] - 6.5, "SENSE = GND selects the internal 1.0 V reference", size=0.85, justify="right bottom")      # (above SHARED_REF's +3V3_ADC flag)
     xs2 = shared[0] - 2.54
-    s.wire(*shared, xs2, shared[1]); s.wire(xs2, shared[1], xs2, mux[1]); s.wire(*mux, xs2, mux[1]); s.junction(xs2, shared[1])
-    s.wire(xs2, shared[1], xs2 - 12.7, shared[1]); rail(ctx, xs2 - 12.7, shared[1], "+3V3_ADC", stub=3.81)
-    s.text(xs2 - 16.0, mux[1] + 0.5, "both high: one reference for both channels,\ntwo separate output ports", size=0.85, justify="right bottom")
+    s.wire(*mux, xs2 - 17.78, mux[1]); rail(ctx, xs2 - 17.78, mux[1], "+3V3_ADC", stub=3.81)
+    s.text(xs2 - 23.0, mux[1] + 0.5, "SHARED_REF low: each channel its own reference\nMUX_SELECT high: two separate output ports", size=0.85, justify="right bottom")
     for p, nm in ((dcs, "ADC_DCS"), (dfs, "ADC_DFS")):
         s.wire(*p, p[0] - 7.62, p[1]); s.hlabel(p[0] - 7.62, p[1], nm, shape="input", rot=180)
     s.text(dfs[0] - 30.0, dfs[1] + 4.0, "from the FPGA: DCS = duty-cycle stabiliser (only above 20 MSPS),\nDFS = 0 offset binary / 1 two's complement", size=0.85, justify="right bottom")

@@ -132,7 +132,9 @@ PARTS = {
         **_pins('8', ('VREF (output)', 0.95, 1.05, 'ad9238.txt:1525 "If SENSE is grounded ... 1.0 V" (an output; checked only for its rail)')),
         **_pins('9', ('SENSE (grounded: 1 V internal reference)', 0, 0, 'ad9238.txt:580 "SENSE Reference Mode Selection"; :1525')),
         **_pins('22 59', ('OEB (low = outputs on)', -0.3, 0.8, 'ad9238.txt:279 "Low Level Input Voltage 0.8 V"')),
-        **_pins('61 62', ('MUX_SELECT / SHARED_REF (high)', 2.0, 3.6, 'ad9238.txt:278 "High Level Input Voltage 2.0 V"; :359 abs max AVDD + 0.3')),
+        **_pins('61', ('MUX_SELECT (high)', 2.0, 3.6, 'ad9238.txt:278 "High Level Input Voltage 2.0 V"; :359 abs max AVDD + 0.3')),
+        # low: this row wanted 62 high until 2026-12-25, and so passed REVB 27.  High also needs REFT/REFB joined outside (check_pairs.py checks the two agree)
+        **_pins('62', ('SHARED_REF (low: independent)', -0.3, 0.8, 'ad9238.txt:279 "Low Level Input Voltage 0.8 V"; :1517 high only with REFT_A-REFT_B and REFB_A-REFB_B joined')),
     },
     'AD9767': {
         **_pins('47', ('AVDD', 3.0, 5.5, 'AD9763_9765_9767.txt:254 "AVDD 3 5 5.5 V"')),
