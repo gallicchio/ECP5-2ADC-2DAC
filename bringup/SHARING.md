@@ -39,12 +39,11 @@ The bring-up session, `bell-ECP5-2ADC-2DAC`, keeps it.
   CLKOS2 moved both outputs one extra step down.  Step only one output, or count the extra steps.
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-25 18:14)
+## Who has it and who waits (2026-12-25 18:32)
 
 | | |
 |---|---|
-| now | bell-DroneSAR: its digitizer's gateware over Ethernet, about 30 minutes from 18:14 |
-| when a hand has replugged J501 | bell-ECP5-2ADC-2DAC: the microSD write test for DroneChirp-ECP5, about 15 minutes |
-| done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14 |
+| now | bell-ECP5-2ADC-2DAC: the microSD write test for DroneChirp-ECP5, about 15 minutes once J501 has been replugged by hand.  Nobody else waits: ask, and you can have the board first |
+| done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31 |
 
 Whoever is ready first goes first.
