@@ -7390,3 +7390,8 @@ round to 0 after 91.6 minutes: the host now follows it (checked with made-up cou
 **After Response 239** (no prompt; 23:10).  **The card does not slow down: 12.50 MB/s for 9880 s, 123.50 GB, nearly the whole card, no error.**  Longest pause 63.6 ms, none
 over 100 ms, the pauses over 40 ms spread evenly over the card; at most 0.99 MB waited of the 8 MB ring; 4116 blocks read back right.  Board A runs its flash's design again and
 is free; bell-big-plans, bell-panthalassa and bell-RabbitEars told.
+
+**After Response 239, 2026-12-26** (no prompt; a message from bell-BenchRF; 00:23).  Jason asked that session for a list of parts to buy and have sent to the lab, kept like the
+consignment list: `~/pcbs/BUY_FOR_LAB.md`.  Our section is in it: **nothing to buy now**.  Rev B leaves nothing for hand soldering (`hand_solder_bom.csv` is its header alone; the
+netlist's 495 parts less the 487 placed are 4 holes and 4 test points), and the rework of the rev A boards takes only wire.  To look for in the lab when rev B arrives: 22
+jumper shunts, 8 standoffs, a mini-HDMI cable.  Waiting for Jason's decision: a Hammond 1455Q1601 box.  STATUS, "Ordering rev B", points to it.
