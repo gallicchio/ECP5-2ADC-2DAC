@@ -37,12 +37,12 @@ The bring-up session, `bell-ECP5-2ADC-2DAC`, keeps it.
 * SDRAM: the chip's clock has to be inverted (REVB 19).
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-25 17:46)
+## Who has it and who waits (2026-12-25 18:04)
 
 | | |
 |---|---|
 | now | bell-ECP5-white-rabbit: its White Rabbit core on ECP5 silicon, about 30 minutes from 17:46 |
-| then | bell-DroneSAR: its digitizer's gateware over Ethernet, later this evening, when it is ready |
+| next | bell-DroneSAR: its digitizer's gateware over Ethernet, about 30 minutes; ready, takes the board when the claim is released |
 | when a hand has replugged J501 | bell-ECP5-2ADC-2DAC: the microSD write test for DroneChirp-ECP5, about 15 minutes |
 | done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it) |
 
