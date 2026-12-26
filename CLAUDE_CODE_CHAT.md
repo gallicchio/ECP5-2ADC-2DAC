@@ -7395,3 +7395,16 @@ is free; bell-big-plans, bell-panthalassa and bell-RabbitEars told.
 consignment list: `~/pcbs/BUY_FOR_LAB.md`.  Our section is in it: **nothing to buy now**.  Rev B leaves nothing for hand soldering (`hand_solder_bom.csv` is its header alone; the
 netlist's 495 parts less the 487 placed are 4 holes and 4 test points), and the rework of the rev A boards takes only wire.  To look for in the lab when rev B arrives: 22
 jumper shunts, 8 standoffs, a mini-HDMI cable.  Waiting for Jason's decision: a Hammond 1455Q1601 box.  STATUS, "Ordering rev B", points to it.
+
+## Prompt 240 2026-12-26 07:50
+
+I have the jumpers, M3 hardware, and Mini-HDMI somewhere in lab. Just to be clear, you put the Hammond 1455Q1601 aluminium box on the BUY_FOR_LAB.md list? That's good. Are there cheaper compatible ones if I make a lof of these?
+
+## Response 240 2026-12-26 07:50 - 07:56 Claude Opus 5.6
+
+(07:50 is when the session's first command ran.)  The box was on the list as waiting for Jason's word; now it is "buy now", one, with today's prices.  The other three rows say that the lab has them.
+
+**A cheaper box that fits on paper: Yongu H23**, 125 x 51 x 160 mm, listed at $6.00 where the Hammond costs $23-24 each at 100.  Its profile drawing has slots 121 mm apart and
+1.8 mm high (our board: 119 x 1.6) and 4.75 mm under the board, where our parts take up to 4.4.  Not known: which length the $6 is for, shipping, duty, the price of cut end
+plates; no sample seen.  Its end plates are different from the Hammond's.  All of it is in `docs/DESIGN.md`, last section.  An earlier search summary had called other Yongu boxes the
+match (W09, front plate 8 mm, stock lengths 150, 180 and 200): not used.

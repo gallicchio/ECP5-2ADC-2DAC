@@ -597,3 +597,19 @@ added for it, 133 with no room -- `build/route_report.json`, "return_vias").
 
 Open `kicad-gui.sh` (not `kicad`) to look at the files: KiCad's OpenGL canvas under native Wayland
 does not repaint after zoom and scroll; the script runs it through XWayland.
+
+## A cheaper box, for many boards (looked up 2026-12-26; no sample seen)
+
+| box | outside, mm | price each | fit |
+|---|---|---|---|
+| Hammond 1455Q1601, metal ends | 160 x 125 x 51.5 | $28-37 for 1, $24-26 at 25, $23-24 at 100 | the board was sized for it |
+| Hammond 1455Q1602, the same with plastic ends | the same | $32.70 for 1, $23.26 at 25, $20.62 at 100 | the same |
+| **Yongu H23** (yongucase.com, "PCB Casing 125W51H"; Foshan, China), two half shells | 160 x 125 x 51 (also 110, 150, 180, 200 long) | listed at $6.00; the page does not say for which length; no quantity prices; shipping and duty not asked | on paper, below |
+
+From the maker's drawing of the H23's profile (`datasheets/Yongu_H23_profile.jpg`, not in git): slots 121 mm apart and 1.8 mm high, for our 119 x 1.6 mm; the
+lower slot's ledge is 6.75 mm above the outside bottom and the wall 2.0 mm, so **4.75 mm is free under the board, where the magnetics on the back take up to 4.4** (tape
+on the floor there).  With the board centred the ledges reach 1.5 mm in under its edge, and no part on the back is within 3.3 mm of it; C4951 is the part nearest a screw
+channel.  Screws: 4 an end on 118.3 x 44.3 mm, M3 by the drawing, M2.5 x 6 by the parts list.  The end plates come on top of the length.
+
+**Its end plates are not the Hammond's:** other screw holes, and the board's top 8.35 mm above the plate's bottom edge, not 10.0.  `mfg/end_panels.py` draws only the
+Hammond's.  The maker cuts holes to a drawing (square holes get corners of 1 mm radius; price on request).  For a run: buy one H23 and try the board in it first.
