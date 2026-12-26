@@ -21,6 +21,8 @@ bench: "Now", first row.
 
 **Not yet: "probably not going to order rev B at least for a week or two" (Jason, 2026-12-26), so not before about 2027-01-02 to 01-09.**  Until then the design may still change.
 On the day, step 4 matters: X301, the 25 MHz TCXO, had 19 free on 2026-12-25 and on 2026-12-26.
+The solder mask was measured on the plotted release (2026-12-26, `tools/mask_dams.py`, planted faults 4 of 4 found): 0 faults; narrowest strip between two nets' openings
+0.150 mm (JLCPCB asks 0.10), nearest other copper to an opening 0.115 mm (0.09), a track beside the FPGA's balls.  **If the copper changes before the order, run it again.**
 
 **The LED driver works (2026-12-25 15:20, REVB 34):** 20.0 mA out through JP2009 and J210, measured on board A with a jumper in place of the LED.
 

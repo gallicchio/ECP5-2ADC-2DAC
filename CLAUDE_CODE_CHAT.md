@@ -7428,3 +7428,10 @@ microSD card for DroneChirp-ECP5. Put the Yongu H23 box on the "to buy" lost wit
 **The Yongu H23 is "buy now", one,** in our section of `BUY_FOR_LAB.md`, with what it is for and five steps for when it comes; the picture is `bringup/figs/h23_box_trial.png`
 (`make_figs.py`): board B, bare, in the lower slots, and six things to measure.  The shop's page has no choice of length: 160 mm is to be asked for before paying.
 **Rev B waits a week or two:** in STATUS and in `CONSIGNMENT.md`.  JLCPCB's stock asked again: nothing to send in, the 25 MHz TCXO still 19 free.
+
+**After Response 241, the solder mask at the FPGA** (no prompt from Jason; 13:45 - 13:46).  bell-kid-pcb-big-plans reported that DroneChirp-ECP5's 0.8 mm ball grid opens the mask to within
+0.025 mm of its ground pour (JLCPCB asks 0.09) and asked whether rev B does the same.  It does not.  Our FPGA footprint has the same mask margin, 0.075 mm, but smaller lands (0.32 mm,
+openings 0.47) and there is no pour on the front: the nearest other copper to an opening is a track at 0.115 mm, and the narrowest strip between two nets' openings on the board is 0.150 mm.
+0 faults, on the gerbers and on the zip to be uploaded.  Rev A measures the same at all 256 balls, and JLCPCB's two X-ray pictures of it show no bridge (the six dark bars across balls are
+the six capacitors on the back, the picture being turned 180 degrees).  That is evidence for 0.115 mm to a track, not for 0.025 mm to a pour.  The check is now `tools/mask_dams.py`.
+DroneChirp-ECP5's recorder uses our `gateware/bringup/rtl/sd_host.v` unchanged (sha256 2847a88c...), so far only in simulation: tell it when that file changes.
