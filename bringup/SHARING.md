@@ -33,7 +33,9 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
 
 ## Never
 
-* Write the configuration flash.
+* Write the configuration flash without asking `bell-ECP5-2ADC-2DAC` first.  With a yes: read all 16 MB twice and compare, keep that file, write, put it back, read again and
+  compare.  Never its status registers (`--protect-flash`, `--enable-quad`, `--disable-quad`), never `--bulk-erase`.  First yes: bell-panthalassa, 2026-12-26.
+* Expect a user pin to reach PROGRAMN (R9): only SW303, its pull-up and its capacitor are on it.  A reload is `openFPGALoader -c ft2232 -r`.
 * Drive the ADC's data pins or the Ethernet PHY's receive pins.
 * Move a cable or a jumper, or plug anything into a Pmod: on rev A they are mirrored end to end against the standard (REVB 14).
 
@@ -49,11 +51,11 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   CLKOS2 moved both outputs one extra step down.  Step only one output, or count the extra steps.
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-25 23:10)
+## Who has it and who waits (2026-12-26 11:31)
 
 | | |
 |---|---|
-| now | nobody: free |
+| now | bell-panthalassa, 2026-12-26, about an hour: writes the flash (a sector at 0xFFF000 and an image at 0), then restores it |
 | done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31; bell-ECP5-2ADC-2DAC (the microSD card written nearly full, 4 GiB up), 18:32-23:10 |
 
 Whoever is ready first goes first.
