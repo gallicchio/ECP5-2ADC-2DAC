@@ -7324,3 +7324,6 @@ the board went to DroneSAR, which had Jason's yes in its own session.
 busy) and stopped at DRC with 3 errors: the bus router (`pcb/river.py`) gave the newly grounded pin U103.62 a second stub and via, 0.026 mm from R1301's pad.
 It now skips a ground pad finished by hand; the early stages alone show one via and no near miss; full build restarted.  `mfg/release/` is still the
 old, faulty one: do not order.
+
+**16:10**, from bell-big-plans: Jason asks all sessions on bell to share the FPGA boards, "They can do whatever they want to the SD cards too."  Board A's terms are in STATUS.
+The card write test is put to Jason: a relayed quote is not the word this project waits for.
