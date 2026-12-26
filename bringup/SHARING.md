@@ -35,15 +35,16 @@ The bring-up session, `bell-ECP5-2ADC-2DAC`, keeps it.
 * A card left in the middle of a block (its design replaced while writing) often ignores 74 clocks and CMD0.  bell-panthalassa's cure, 20 of 20 right: CS low,
   600 bytes of FF, wait until it is not busy (0.6 s at most), CS high, then CMD0.
 * SDRAM: the chip's clock has to be inverted (REVB 19).
+* One EHXPLLL stepping the phase of two outputs (bell-ECP5-white-rabbit, seen from outside with counters, cause unknown): each change of PHASESEL between CLKOS and
+  CLKOS2 moved both outputs one extra step down.  Step only one output, or count the extra steps.
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-25 18:04)
+## Who has it and who waits (2026-12-25 18:14)
 
 | | |
 |---|---|
-| now | bell-ECP5-white-rabbit: its White Rabbit core on ECP5 silicon, about 30 minutes from 17:46 |
-| next | bell-DroneSAR: its digitizer's gateware over Ethernet, about 30 minutes; ready, takes the board when the claim is released |
+| now | bell-DroneSAR: its digitizer's gateware over Ethernet, about 30 minutes from 18:14 |
 | when a hand has replugged J501 | bell-ECP5-2ADC-2DAC: the microSD write test for DroneChirp-ECP5, about 15 minutes |
-| done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it) |
+| done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14 |
 
 Whoever is ready first goes first.
