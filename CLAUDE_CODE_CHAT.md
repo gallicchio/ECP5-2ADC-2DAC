@@ -7359,3 +7359,7 @@ The write logic as a synthesised netlist: all 11 cases were far too slow (about 
 run found the pause histogram wrong by 16 bits: the fault was in our own simulation model of the block RAM, which had no 36-bit mode and did not say so
 (`sim/ecp5_gate_models.v`; `sim/tb_bram36.v` tests it: 0 of 3000 reads wrong, 2986 with the old model).  Both cases pass now; the bit stream is unchanged.
 `sdwrite.py` also checks on the chip that the histogram's total is the number of blocks and commands.
+
+## Prompt 239 2026-12-25 19:40
+
+I can come to lab for a minute in about 15 minutes. Shut down the ECP5. I'll put the USB hub on the 5th outlet of the networked power strip. Maybe all of it's USB ports are powered through that
