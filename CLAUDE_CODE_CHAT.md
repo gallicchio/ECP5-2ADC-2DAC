@@ -7327,3 +7327,8 @@ old, faulty one: do not order.
 
 **16:10**, from bell-big-plans: Jason asks all sessions on bell to share the FPGA boards, "They can do whatever they want to the SD cards too."  Board A's terms are in STATUS.
 The card write test is put to Jason: a relayed quote is not the word this project waits for.
+
+**16:33: rev B is ready to order.**  The build started 16:00:55 passed (1885 s): DRC 0 errors, 0 unconnected, 4 standing warnings; ERC 0; connectors (and their self-test),
+power pins, pairs and the new reference-mode check pass; preview 345 right, 0 wrong, 142 not checked; 487 parts on 96 lines, BOM and placement files
+identical to the release of 13:55; nothing to consign (X301: 19 left); $738.16 before about $258 duty and $31 shipping.  Pin 62 is GND in the board file and in the
+gerber.  Merged locally (480362c), not pushed.

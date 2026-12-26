@@ -4,12 +4,12 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-25 15:29, by Claude (Prompt 235).  The project lives in its own repository,
+Updated: **2026-12-25 16:33, by Claude (after Prompt 237).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Where we are (2026-12-25 15:29): DO NOT ORDER REV B YET.  A design fault in the ADC's reference wiring (REVB 27) is mended in the design, and the board
-is being built again (branch `revB-ref`); `mfg/release/` still holds the faulty version.**  Board A on bell passes with both analog channels and Ethernet
-cabled, but for that fault.  The LED driver works.  Rev B's part swaps and scope are settled (Jason).
+**Where we are (2026-12-25 16:33): REV B IS READY TO ORDER.**  `mfg/release/` (merge 480362c) has the ADC's reference wiring mended (REVB 27): DRC 0 errors, nothing
+unconnected, every release check passes.  The gerbers from before 16:28 on 2026-12-25 carry the fault: do not use an older copy.  Board A works but for
+that fault, stays cabled on bell for two weeks, and is shared ("Now").
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
 rev B changes: `REVB.md`'s first lines and `docs/DESIGN.md`, "Rev B".  What Jason does to order it: "Ordering rev B", next.  On the
 bench: "Now", first row.
@@ -18,8 +18,8 @@ bench: "Now", first row.
 
 **The LED driver works (2026-12-25 15:20, REVB 34):** 20.0 mA out through JP2009 and J210, measured on board A with a jumper in place of the LED.
 
-**Wait for the new release (REVB 27).**  Best proof before ordering: the two wires on board A's back (`figs/revb27_ref_wires.jpg`), then
-`bench.py v1b --only dc_transfer`: under 8 codes on both channels if the fault is understood (12.96 and 14.23 on 2026-12-25 15:30, without the wires).
+**The mend of REVB 27 rests on the data sheet and on the pattern measured, not on a repaired board.**  Optional proof: the two wires on board A's back
+(`figs/revb27_ref_wires.jpg`), then `bench.py v1b --only dc_transfer`: under 8 codes on both channels (12.96 and 14.23 without the wires).  Ordering need not wait.
 
 1. **Upload** `mfg/release/ECP5-2ADC-2DAC_gerbers.zip`, then for the assembly `ECP5-2ADC-2DAC_bom.csv` and `ECP5-2ADC-2DAC_cpl_jlcpcb_upload.csv` (not the
    `_kicad_native` one).
