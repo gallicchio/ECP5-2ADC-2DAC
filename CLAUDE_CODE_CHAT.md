@@ -7319,3 +7319,8 @@ Both Pmod sockets are empty, yes. I have plugged a USB-C cable into the USB hub 
 
 USB USER with its cable: bell now logs the board as a full-speed device, which it never did in November; D+ is now and then slow to rise (REVB 20).  Then
 the board went to DroneSAR, which had Jason's yes in its own session.
+
+**After Response 237** (no prompt; 16:00).  Board A came back from DroneSAR at 15:41:39, checked and unchanged.  Rev B's build of 15:30 took until about 15:59 (bell was
+busy) and stopped at DRC with 3 errors: the bus router (`pcb/river.py`) gave the newly grounded pin U103.62 a second stub and via, 0.026 mm from R1301's pad.
+It now skips a ground pad finished by hand; the early stages alone show one via and no near miss; full build restarted.  `mfg/release/` is still the
+old, faulty one: do not order.
