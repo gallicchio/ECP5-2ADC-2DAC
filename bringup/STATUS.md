@@ -64,7 +64,7 @@ three-cornered hat are in the log (15:17-15:24).
 
 | | |
 |---|---|
-| **Board A is free** (2026-12-25 23:10) | It runs its flash's bring-up design (20261224).  **Leave it as cabled for two weeks.**  J303 and J304 are empty (Jason, 15:37); J502 USB USER goes to bell's hub, port 1-6.4.4.3. |
+| **Board A is free** (2026-12-26 11:42) | It runs its flash's bring-up design (20261224).  **Leave it as cabled for two weeks.**  J303 and J304 are empty (Jason, 15:37); J502 USB USER goes to bell's hub, port 1-6.4.4.3. |
 | **The next two weeks** (Jason, 2026-12-25 15:35) | No soldering today; board A stays as it is cabled for this session and DroneSAR.  The J108 TAP B pigtail stays on the scope's CH4 with the scope off (claim SDS2104X:4 kept).  Waiting for a day with an iron: REVB 27's two wires. |
 | **Sharing board A** | Open to every session on bell, its microSD card included (Jason, 2026-12-25, in this session).  How, what never to do, and who waits: [`SHARING.md`](SHARING.md). |
 | **microSD write test for DroneChirp-ECP5** | **Done, passed (2026-12-25): the card in J504 takes 12.5 MB/s for 2 h 45 min, 123.5 GB, without slowing down; longest pause 63.6 ms (limit 640).**  Also 20 MB/s for 90 s, 1 MB and 64 KB pieces, blocks written before.  One card of one kind.  Numbers: BRINGUP_LOG, `scratch_2026-12-25/sdwrite.json`.  DroneChirp-ECP5's eMMC is Jason's decision. |
@@ -75,7 +75,7 @@ three-cornered hat are in the log (15:17-15:24).
 | **Powered?** | **yes, from USB PROG** (+1V1 1.1041 V at 2026-11-19 08:43:10).  The E3646A is **not connected** to the board. |
 | **Cabled to the board** | J204 (DAC 1 OUT) -> SMA -> J101 (ADC A IN) (the gain check, 2026-11-18 16:00); the AMOD-P boards are off both boards (paused, Prompt 174).  JP101 TERM in.  An LED on J210 LED EXT (anode pin 1 +5V, cathode pin 2), JP2009 on EXT.  J401 (ETHERNET); both USB-C; the Fluke on J602 (RAILS) +1V1, black on GND.  The scope's CH4 went to another project (2026-11-18 16:1x); whether a U.FL pigtail is still on J108 TAP B is not known to the session. |
 | **Instruments claimed for this board** | the Fluke45 only (reading).  The E3646A released (2026-11-17 22:56:51, the claims log). |
-| **What is in the board's flash** | `bringup.bit` of 2026-12-24 (version 20261224, written 20:54): the board boots it by itself. |
+| **What is in the board's flash** | `bringup.bit` of 2026-12-24 (version 20261224, written 20:54): the board boots it by itself.  bell-panthalassa wrote over it and put it back on 2026-12-26: all 16 MB read at 11:41 and the same as before; the rest of the flash is blank. |
 | **Left on 2026-11-19** | the Icepi DK0GFLAW held the Icepi tutorial's `ledramp.bit` in SRAM (14:11:31; its flash still the 5.08 XY show); not looked at since. |
 
 ## The next three tests on board A (Prompt 174), what Jason moves

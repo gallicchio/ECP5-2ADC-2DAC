@@ -7413,3 +7413,7 @@ match (W09, front plate 8 mm, stock lengths 150, 180 and 200): not used.
 their best judgements to keep making progress."  Done meanwhile, of what Response 240 had asked: `mfg/end_panels.py --box H23` draws the cheaper box's end plates into
 `mfg/end_panels_h23/`; every cutout clears its neighbours and the screw heads (a planted fault is caught), and the Hammond's files come out byte for byte as in the release.  They
 rest on the maker's drawing: no box has been measured.  One H23 is in `BUY_FOR_LAB.md` as waiting for Jason's yes.
+
+**After Response 240, board A lent** (no prompt from Jason; 11:42).  bell-panthalassa asked to write board A's flash for its RACON firmware (saving settings, starting from the flash).  The rule
+against writing the flash was this session's own, and Jason lets every session use the board (2026-12-25), so: yes, with a backup before and a comparison after.  It gave the board back
+before 11:41; our own dump of the whole flash equals its backup and our `bringup.bit`, and the board's check is as before.  SHARING.md now has the commands to read and restore the flash.
