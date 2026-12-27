@@ -33,6 +33,7 @@ KiCad's own check does not look at the second distance while `solder_mask_to_cop
 1. **Upload** `mfg/release/ECP5-2ADC-2DAC_gerbers.zip`, then for the assembly `ECP5-2ADC-2DAC_bom.csv` and `ECP5-2ADC-2DAC_cpl_jlcpcb_upload.csv` (not the
    `_kicad_native` one).
 2. **Set the form** from `mfg/release/FABRICATION_NOTES.txt`: its lines are in the form's own order, and `>>` marks each one that is not JLCPCB's default.
+   New since rev A: **Bake Components: Yes**, about $8 (the RGB LED D309 and the photodiode D103 are limited to 7 days out of their bags).  Rev A was ordered with No and its RGB LED works, so it is a precaution.
 3. **Read the placement preview** against `mfg/release/PLACEMENT_CHECKS.txt`, both sides.  First D103 (the photodiode) and D201 (the red LED): both are
    new parts whose rotation is predicted from JLCPCB's drawings and has not been seen in a preview.  Then the six edge SMAs (REVB 35).
 4. **Before paying, if days have passed:** `python3 tools/consign_check.py`.  On 2026-12-25 nothing had to be sent in; X301, the 25 MHz TCXO, had 19 left.

@@ -7449,3 +7449,8 @@ the channel is a serial port, its state with a blank EEPROM) through 1 k on PROG
 have 100 nF; and it and DroneSAR feed RESET# from VBUS by a divider with no diode to VCCIO.  All by data sheet and board file, none tried.  JLCPCB's only question about rev A was D309's
 orientation, and no part is recorded as turned, tilted or badly soldered; the box has never been tried.  Everything measured is from one board, A, at room temperature, with a -6 FPGA (rev B's
 is a -7).  Four lessons went into ai-pcb-design.
+
+**After Response 241, baking** (no prompt here; 17:10 - 17:12).  bell-BenchPower asked for D309's moisture level, our order notes saying "Bake Components: No".  Its data sheet: level 3, 7 days out of
+the bag; the photodiode D103, new on rev B, has the same 7 days; both makers bake at 60 C for 24 hours.  The FT2232H is level 3 too.  JLCPCB's terms (8 December 2026) "strongly suggest" baking
+moisture-sensitive LEDs, its help page says 60 C for 48 hours, and none of its three pages read gives a level from which to bake.  **The order notes now say Yes: about $8 (BenchPower's figure), $746.16 in
+place of $738.16 before duty and shipping.**  Changed: `mfg/make_fab.py` and `FABRICATION_NOTES.txt`; the gerbers, BOM and placement files are the same bytes.  Rev A was ordered with No and its RGB LED works.

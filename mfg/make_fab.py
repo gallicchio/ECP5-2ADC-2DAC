@@ -49,6 +49,7 @@ FEES = {
     "xray_per_board":       (1.65,  "per_board", "X-ray inspection for the BGA ($3.30 for 2)"),
     "packaging":            (0.51,  "order",  "packaging"),
     "special_components":   (0.12,  "order",  "special components fee"),
+    "bake":                 (8.00,  "order",  "bake components (advanced option): $8 by BenchPower's notes, 2026-12-26; not on this board's carts, which had it at No"),
     "depanel":              (2.32,  "order",  "depanel boards and edge rail before delivery (advanced option)"),
 }
 # The components line of both carts is 0.66-0.68 % above what the API's price breaks give for the same quantities
@@ -112,7 +113,7 @@ JLC_PCBA_FORM = [
     ("PCB Assembly", "Stencil Storage", "No", ""),
     ("PCB Assembly", "Fixture Storage", "No", ""),
     ("PCB Assembly", "Parts Selection", "By Customer (Self-Service)", "the BOM carries every LCSC code"),
-    ("Advanced Options", "Bake Components", "No", ""),
+    ("Advanced Options", "Bake Components", "Yes", "about $8, and JLCPCB may take two days over it: the RGB LED D309 and the photodiode D103 may stand 7 days out of their bags (moisture level 3), and their makers and JLCPCB all bake at 60 C"),
     ("Advanced Options", "Photo Confirmation", "No", ""),
     ("Advanced Options", "Board Cleaning", "No", ""),
     ("Advanced Options", "Conformal Coating", "No", ""),
@@ -650,6 +651,7 @@ def main(argv):
             ("PCBA", "X-ray inspection (%d x $%.2f)" % (boards, f["xray_per_board"]), f["xray_per_board"] * boards),
             ("PCBA", "packaging fee", f["packaging"]),
             ("PCBA", "special components fee", f["special_components"]),
+            ("option", "bake components", f["bake"]),
             ("option", "depanel boards and edge rail", f["depanel"])]
     est_total = sum(c[2] for c in cart)
     with open(os.path.join(OUT, "cost_estimate.csv"), "w", newline="") as f:
@@ -697,8 +699,8 @@ def main(argv):
         notes.append("  %-6s %-62s $%8.2f" % (group, what, usd))
     notes.append("  %-6s %-62s $%8.2f  ($%.0f per assembled board)" % ("TOTAL", "before shipping and duty", est_total, est_total / boards))
     notes.append("  US duty, DDP, about %.0f%% of that: ~$%.0f more.  Shipping: $%.2f, %s." % (100 * DUTY, DUTY * est_total, SHIPPING[0], SHIPPING[1]))
-    notes.append("  (Rev A's cart of 2026-10-09, 5 PCBs and 2 assembled with the same options, came to $727.90: PCB $159.17, PCBA $566.41,"
-                 " depanel $2.32.  This model gave $727.89 for it.  JLCPCB's fees since then have not been seen.)")
+    notes.append("  (Rev A's cart of 2026-10-09, 5 PCBs and 2 assembled with the same options but for the baking, came to $727.90: PCB $159.17, PCBA $566.41,"
+                 " depanel $2.32.  This model gave $727.89 for it, without the baking.  JLCPCB's fees since then have not been seen.)")
     if thin:
         notes.append("")
         notes.append("THIN STOCK (fewer than 10x what %d boards need): %s" % (boards, "; ".join("%s %s stock %d need %d" % t for t in thin)))
