@@ -11,7 +11,8 @@ Updated: **2026-12-25 23:10, by Claude (Prompt 239).  The project lives in its o
 **Board A's power is switched from bell since 19:57: its USB hub is on outlet 5 of the networked mains strip** (`power_cycle.py`; `SHARING.md` says what else hangs on that hub).
 
 **Where we are (2026-12-25 16:33): REV B IS READY TO ORDER.**  `mfg/release/` (merge 480362c) has the ADC's reference wiring mended (REVB 27): DRC 0 errors, nothing
-unconnected, every release check passes.  The gerbers from before 16:28 on 2026-12-25 carry the fault: do not use an older copy.  Board A works but for
+unconnected, every release check passes.  **The release was made again on 2026-12-26 at 17:22 with nine patches of ink on the front (REVB 38); nothing else on the board changed.**
+Use only that zip: the gerbers from before 16:28 on 2026-12-25 carry the REVB 27 fault.  Board A works but for
 that fault, stays cabled on bell for two weeks, and is shared ("Now").
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
 rev B changes: `REVB.md`'s first lines and `docs/DESIGN.md`, "Rev B".  What Jason does to order it: "Ordering rev B", next.  On the
@@ -24,6 +25,7 @@ On the day, step 4 matters: X301, the 25 MHz TCXO, had 19 free on 2026-12-25 and
 The solder mask was measured on the plotted release (2026-12-26, `tools/mask_dams.py`, planted faults 4 of 4 found): 0 faults; narrowest strip between two nets' openings
 0.150 mm (JLCPCB asks 0.10), nearest other copper to an opening 0.115 mm (0.09), a track beside the FPGA's balls.  **If the copper changes before the order, run it again.**
 KiCad's own check does not look at the second distance while `solder_mask_to_copper_clearance` is 0 in the project's rules (bell-ECP5-white-rabbit, 2026-12-26; not tried here).
+The same goes for the ink under the jacks' metal (REVB 38): `python3 pcb/shell_ink.py --check`.  `build.py` now runs both.
 
 **The LED driver works (2026-12-25 15:20, REVB 34):** 20.0 mA out through JP2009 and J210, measured on board A with a jumper in place of the LED.
 

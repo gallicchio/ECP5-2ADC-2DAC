@@ -110,7 +110,8 @@ With the supply still on:
 1. Type **"usb out"** after pulling **both USB-C cables** from the board (the supply stays).  The session power-cycles
    the board ten times and reads the supply current each time: the board must boot from its flash by itself.  A minute.
    Watch the white LEDs restart their chase each time.  When it says so, plug both USB-C cables back.
-2. Take the three SMA cables off.  Then, with BNC cables that end in SMA plugs (not the 10x probes):
+2. Take the three SMA cables off.  (If an SMA nut needs a wrench, hold the jack's body with a second one: five solder joints
+   take the twist otherwise.)  Then, with BNC cables that end in SMA plugs (not the 10x probes):
 
    | instrument | channel | to the board's SMA |
    |---|---|---|

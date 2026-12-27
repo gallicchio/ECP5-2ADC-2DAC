@@ -186,6 +186,8 @@ def main():
     out = run([sys.executable, "pcb/build_pcb.py"] + (["--place"] if a.no_route else []), env=env)
     s.done("; ".join(l.strip() for l in out.splitlines() if l.strip())[:400])
     run(cli() + ["pcb", "upgrade", "--force", NAME + ".kicad_pcb"])
+    # ink between the SMA, USB-C and HDMI jacks' grounded metal and the tracks under it (solder mask alone is paint)
+    print("    " + run([sys.executable, "pcb/shell_ink.py"]).strip().splitlines()[-1])
     # KiCad's own pcbnew must agree with our placer about where every pad is (rotations, back side)
     out = run([sys.executable, "tools/check_pads_kicad.py"])
     print("    " + out.strip().splitlines()[0]); print("    " + out.strip().splitlines()[-1])
@@ -213,6 +215,9 @@ def main():
     s = Step("9/9  release  <- mfg/make_fab.py")
     out = run([sys.executable, "mfg/make_fab.py", "--boards", str(a.boards)])
     s.done("\n    ".join(out.strip().splitlines()[-8:]))
+    # the plotted files: mask webs and copper beside an opening, then the ink under the jacks' metal
+    for tool in ("tools/mask_dams.py", "pcb/shell_ink.py"):
+        print("    " + run([sys.executable, tool] + (["--check"] if "ink" in tool else [])).strip().splitlines()[-1])
     # build 34 (JLCPCB's preview of build 33 showed 40-pin strips and turned SMAs): JLCPCB's own drawings placed where the
     # upload CPL says, against the board -- the preview, computed.  A placement that would look wrong stops the build.
     s = Step("9b   preview check  <- mfg/preview_check.py  (JLCPCB's drawings at the CPL's positions and angles)")

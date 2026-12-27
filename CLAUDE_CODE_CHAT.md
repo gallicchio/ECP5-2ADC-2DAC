@@ -7454,3 +7454,12 @@ is a -7).  Four lessons went into ai-pcb-design.
 the bag; the photodiode D103, new on rev B, has the same 7 days; both makers bake at 60 C for 24 hours.  The FT2232H is level 3 too.  JLCPCB's terms (8 December 2026) "strongly suggest" baking
 moisture-sensitive LEDs, its help page says 60 C for 48 hours, and none of its three pages read gives a level from which to bake.  **The order notes now say Yes: about $8 (BenchPower's figure), $746.16 in
 place of $738.16 before duty and shipping.**  Changed: `mfg/make_fab.py` and `FABRICATION_NOTES.txt`; the gerbers, BOM and placement files are the same bytes.  Rev A was ordered with No and its RGB LED works.
+
+**After Response 241, ink under nine jacks' metal** (no prompt here; 17:16 - 17:28).  bell-BenchRF sent six points from its own last review to check on rev B's plotted files.
+(1) Baking: done above.  (2) The four screw holes: pass; the nearest other net is 1.80 mm from a hole's wall (0.5 asked).  (3) Copper of other nets under a connector's grounded metal: **found at nine
+jacks**, the six SMAs' own signal tracks, CC1 at J501 USB PROG, VBUS at J502 USB USER and a +5V via at J503 mini-HDMI, with solder mask alone between.  (4) Paste over the USB-C shells' legs: there.
+(5) Loose pieces of ground pour: none, the outer faces have no pour.  (6) Two wrenches on an SMA nut: our papers did not say it; `BRINGUP.md` now does.
+For (3) the front silkscreen now has a patch of ink over each place (`pcb/shell_ink.py`, a step of `build.py`; REVB 38), and the release was made again at 17:22.  Compared with the release of 2026-12-25, the
+front silkscreen is the only plot that differs: copper, mask, paste, drill, BOM and placement files are the same.  DRC 0 errors, 0 unconnected; the new check finds every fault planted at the nine jacks;
+the mask, order-form, pad, connector and placement checks pass.  The first patch at J501 touched the printed outline (one DRC error): the shell's outline had been taken too wide there, over its round
+corners.  Parts at today's prices bring the estimate to $746.40 (it was $746.16).  No fault from this was ever seen on rev A; it is a precaution, made while the order waits.
