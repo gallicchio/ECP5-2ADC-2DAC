@@ -7468,3 +7468,12 @@ corners.  Parts at today's prices bring the estimate to $746.40 (it was $746.16)
 device, and with the board off about 1 mA goes into the pin (its reasoning, not a measurement).  It took "one channel at a time" into its digitizer's bring-up.  It asked us to look at the inner
 planes near the screw holes (its own 3.3 V plane had stood 0.21 mm from the wall): already measured today on rev B's plots, 1.80 mm at the nearest, H4 to +3V3 on In4.  It also warns that KiCad can
 write an unchanged board's items in another order, so a board file's hash can change with nothing else changed; its `tools/same_board.py` handles that.  Nothing changed here.
+
+**After Response 241, two boards' reviews checked against ours** (no prompt here; after 17:35, to 17:54).  bell-panthalassa (raconDigitalPCB) and bell-ECP5-white-rabbit each sent seven faults from their own reviews, both boards having copied
+circuits from this one.  Checked on rev B's netlist, plots and data sheets.  **Changed in rev B:** C5811 is 4.7 uF for 10, as the LP5907 allows 10 uF in all and had 11.2 (REVB 39); the inner planes are 0.3 mm from the
+USB-C sockets' and SMAs' holes, where they were 0.15 and 0.20 (REVB 40: our own rule for the pegs had held on the inner layers too).  **Open:** both TLV62569 bucks have more output capacitance than TI has proven (REVB 41);
+board A runs with the same, so nothing was changed, and a scope shot is asked for.  **Nothing to do:** clocks (101 of our and the tutorial's build logs: none promotes eight, all promoted are routed); the RTL8211F's pin 29 (10 uF
+at 4.9 mm, 100 nF at 1.4 mm, 5 allowed; but on the back, through vias, where Realtek wants the same layer: known, R2-12); its bead 1.3 A; its crystal (12 pF type, 18 pF capacitors); the core's supply (a plane 6 mm wide; only
+the webs between the vias under the FPGA are narrow, several in parallel); no LM5013, no FV1206 part, no plated hole under 0.6 mm in any footprint, no pour on the outer faces; the LM27761's 5.8 V (the bench input is specified to
+5.25 V, there is no trip).  The Pmods have 33 ohm, not 1 k: a powered neighbour can feed an unpowered board through them, so power this board first.  Release made again at 17:53: against the one of 17:22 only In1, In4 and the BOM line
+of C5811 differ; DRC 0 errors, 0 unconnected; every release check passes; $746.36.

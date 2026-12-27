@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "ECP5-2ADC-2DAC.kicad_sch")
-		(date "2026-12-25T16:01:14")
+		(date "2026-12-26T17:50:10")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -1784,11 +1784,11 @@
 		)
 		(comp
 			(ref "C5811")
-			(value "10uF")
+			(value "4.7uF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C96446")
+					(name "LCSC") "C19666")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -1805,7 +1805,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C96446")
+				(value "C19666")
 			)
 			(property
 				(name "Sheetname")

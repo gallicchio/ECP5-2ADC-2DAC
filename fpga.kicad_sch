@@ -10235,17 +10235,6 @@
 		)
 		(uuid "0d48fa0f-b570-5208-20b0-8ef8d57102d5")
 	)
-	(text "VCCAUX: ferrite + 10 µF + 100 nF per pin"
-		(exclude_from_sim no)
-		(at 237.49 515.62 0)
-		(effects
-			(font
-				(size 1 1)
-			)
-			(justify left bottom)
-		)
-		(uuid "14754c0b-d8b8-6466-656c-6ac99ba26ba5")
-	)
 	(text "FPGA: Lattice ECP5 LFE5U-25F-7BG256I, 32 MB SDRAM, 16 MB flash, clocks, configuration"
 		(exclude_from_sim no)
 		(at 20.32 21.59 0)
@@ -10304,6 +10293,17 @@
 			(justify left bottom)
 		)
 		(uuid "39c95d18-6672-c151-8a46-6967f4d33c89")
+	)
+	(text "VCCAUX: ferrite + 4.7 µF + 100 nF per pin (U603: 10 µF at most in all)"
+		(exclude_from_sim no)
+		(at 237.49 515.62 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "41290a4b-232a-d201-864a-b85d7e070ba8")
 	)
 	(text "FPGA power: 6 x VCC (1.1 V core), 2 x VCCAUX (2.5 V through a ferrite), 13 x VCCIO (3.3 V, all banks), 27 x GND"
 		(exclude_from_sim no)
@@ -42365,7 +42365,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "10uF"
+		(property "Value" "4.7uF"
 			(at 237.49 521.97 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42412,7 +42412,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C96446"
+		(property "LCSC" "C19666"
 			(at 234.95 521.97 0)
 			(hide yes)
 			(show_name no)

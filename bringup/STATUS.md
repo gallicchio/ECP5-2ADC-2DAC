@@ -11,7 +11,7 @@ Updated: **2026-12-25 23:10, by Claude (Prompt 239).  The project lives in its o
 **Board A's power is switched from bell since 19:57: its USB hub is on outlet 5 of the networked mains strip** (`power_cycle.py`; `SHARING.md` says what else hangs on that hub).
 
 **Where we are (2026-12-25 16:33): REV B IS READY TO ORDER.**  `mfg/release/` (merge 480362c) has the ADC's reference wiring mended (REVB 27): DRC 0 errors, nothing
-unconnected, every release check passes.  **The release was made again on 2026-12-26 at 17:22 with nine patches of ink on the front (REVB 38); nothing else on the board changed.**
+unconnected, every release check passes.  **The release was made again on 2026-12-26, last at 17:53: ink under nine jacks' metal (REVB 38), C5811 4.7 uF for 10 (REVB 39), the planes 0.3 mm from the jacks' holes (REVB 40).  No track moved.**
 Use only that zip: the gerbers from before 16:28 on 2026-12-25 carry the REVB 27 fault.  Board A works but for
 that fault, stays cabled on bell for two weeks, and is shared ("Now").
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
@@ -26,6 +26,9 @@ The solder mask was measured on the plotted release (2026-12-26, `tools/mask_dam
 0.150 mm (JLCPCB asks 0.10), nearest other copper to an opening 0.115 mm (0.09), a track beside the FPGA's balls.  **If the copper changes before the order, run it again.**
 KiCad's own check does not look at the second distance while `solder_mask_to_copper_clearance` is 0 in the project's rules (bell-ECP5-white-rabbit, 2026-12-26; not tried here).
 The same goes for the ink under the jacks' metal (REVB 38): `python3 pcb/shell_ink.py --check`.  `build.py` now runs both.
+
+**Worth two minutes with a scope probe before ordering, not required (REVB 41):** J602 RAILS +1V1, then +3V3, on board A while the session switches the FPGA's load.  Both buck converters
+drive more capacitance than TI has proven; board A runs with the same parts.
 
 **The LED driver works (2026-12-25 15:20, REVB 34):** 20.0 mA out through JP2009 and J210, measured on board A with a jumper in place of the LED.
 

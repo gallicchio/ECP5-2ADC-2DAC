@@ -598,7 +598,7 @@ def draw(sch, ids, fpga):
     decouple(ctx, 2800, 215.0, 490.0, "+1V1", ["22uF", "10uF", "10uF", "10uF", "100nF", "100nF", "100nF", "100nF", "100nF", "100nF"], label="VCC: 3 x 10 µF + 100 nF per pin (Lattice checklist)", small="C0402B")
     fb = FB(ctx, 2810, 215.0, 517.0, horiz=True); s.wire(*fb.pin(1), 215.0 - 7.62, 517.0); rail(ctx, 215.0 - 7.62, 517.0, "+2V5", stub=5.08)
     s.wire(*fb.pin(2), 235.0, 517.0); pwr_flag(ctx, 227.0, 517.0)
-    decouple(ctx, 2810, 235.0, 517.0, "+2V5_AUX", ["10uF", "100nF", "100nF"], label="VCCAUX: ferrite + 10 µF + 100 nF per pin", small="C0402B")
+    decouple(ctx, 2810, 235.0, 517.0, "+2V5_AUX", ["4.7uF", "100nF", "100nF"], label="VCCAUX: ferrite + 4.7 µF + 100 nF per pin (U603: 10 µF at most in all)", small="C0402B")
     decouple(ctx, 2820, 320.0, 517.0, "+3V3", ["10uF", "10uF", "10uF", "10uF", "10uF", "10uF", "10uF"], label="VCCIO: 10 µF per bank")
     decouple(ctx, 2830, 215.0, 543.0, "+3V3", ["100nF"] * 13, label="VCCIO: 100 nF per pin", small="C0402B")
     decouple(ctx, 2850, 365.0, 543.0, "+3V3", ["22nF"] * 7, label="VCCIO: 22 nF per bank (as the Icepi Zero)", small="C0402B")

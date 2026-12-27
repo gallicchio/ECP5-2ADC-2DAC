@@ -78,6 +78,12 @@ DRU = '''(version 1)
 (rule "a USB-C receptacle's locating pegs sit 0.19 mm from its own pads (GCT's land pattern)"
     (constraint hole_clearance (min 0.15mm))
     (condition "A.memberOfFootprint('J501') || A.memberOfFootprint('J502') || B.memberOfFootprint('J501') || B.memberOfFootprint('J502')"))
+# the rule above is for the socket's own pads on the front; without this one it let the planes come within 0.15 mm of the pegs' holes (JLCPCB: 0.2), and the
+# ground plane stood 0.20 mm from the SMAs' centre pins (found 2026-12-26 on the plots, REVB 40).  A later rule wins.
+(rule "inside the board, 0.3 mm from the USB-C sockets' and the SMA jacks' holes"
+    (layer inner)
+    (constraint hole_clearance (min 0.3mm))
+    (condition "A.memberOfFootprint('J501') || A.memberOfFootprint('J502') || A.memberOfFootprint('J10?') || A.memberOfFootprint('J20?') || A.memberOfFootprint('J30?') || B.memberOfFootprint('J501') || B.memberOfFootprint('J502') || B.memberOfFootprint('J10?') || B.memberOfFootprint('J20?') || B.memberOfFootprint('J30?')"))
 '''
 
 
