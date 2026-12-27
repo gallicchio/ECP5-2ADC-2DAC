@@ -7463,3 +7463,8 @@ For (3) the front silkscreen now has a patch of ink over each place (`pcb/shell_
 front silkscreen is the only plot that differs: copper, mask, paste, drill, BOM and placement files are the same.  DRC 0 errors, 0 unconnected; the new check finds every fault planted at the nine jacks;
 the mask, order-form, pad, connector and placement checks pass.  The first patch at J501 touched the printed outline (one DRC error): the shell's outline had been taken too wide there, over its round
 corners.  Parts at today's prices bring the estimate to $746.40 (it was $746.16).  No fault from this was ever seen on rev A; it is a precaution, made while the order waits.
+
+**After Response 241, DroneSAR's answer** (no prompt here; 17:35).  bell-DroneSAR keeps its divider from VBUS (4.7 k and 10 k) on the FT2232H's RESET#: it is FTDI's own circuit for a self-powered
+device, and with the board off about 1 mA goes into the pin (its reasoning, not a measurement).  It took "one channel at a time" into its digitizer's bring-up.  It asked us to look at the inner
+planes near the screw holes (its own 3.3 V plane had stood 0.21 mm from the wall): already measured today on rev B's plots, 1.80 mm at the nearest, H4 to +3V3 on In4.  It also warns that KiCad can
+write an unchanged board's items in another order, so a board file's hash can change with nothing else changed; its `tools/same_board.py` handles that.  Nothing changed here.
