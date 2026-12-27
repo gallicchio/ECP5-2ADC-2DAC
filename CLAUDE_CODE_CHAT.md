@@ -7442,3 +7442,10 @@ the same: 0 faults, 0.115 mm and 0.150 mm.  Its advice for a later change near U
 **After Response 241, side branches** (no prompt typed here; 15:58).  bell-kid-pcb-big-plans passed on Jason's words of about 15:57 to all sessions: "Merge into main. Tell the other bell agents
 that they should merge into main. Any other branch will almost certainly go unnoticed and ignored and will diverge from main, which is the only branch I look at."  Checked here: no side
 branch, no other worktree and no stash in this repository, the tutorial's or ai-pcb-design; all of this project's work is in `main`.
+
+**After Response 241, three boards' last reviews** (no prompt here; 16:44 - 16:48).  Jason asked the sessions of ECP5-white-rabbit, DroneSAR and raconDigitalPCB for a last review each before their
+orders, and each asked what this board has taught.  Answered from the records, with their files read and not changed.  Found in theirs: ECP5-white-rabbit has the FT2232H's ADBUS4 (DTR# while
+the channel is a serial port, its state with a blank EEPROM) through 1 k on PROGRAMN, so an open port would hold the FPGA unconfigured at about 0.6 V; it has no capacitor on PROGRAMN, where we
+have 100 nF; and it and DroneSAR feed RESET# from VBUS by a divider with no diode to VCCIO.  All by data sheet and board file, none tried.  JLCPCB's only question about rev A was D309's
+orientation, and no part is recorded as turned, tilted or badly soldered; the box has never been tried.  Everything measured is from one board, A, at room temperature, with a -6 FPGA (rev B's
+is a -7).  Four lessons went into ai-pcb-design.
