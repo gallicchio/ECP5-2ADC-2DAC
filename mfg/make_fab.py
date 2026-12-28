@@ -423,7 +423,11 @@ def cost(rows, boards, refresh=False):
             lines.append((code, n, "?", 0, 0.0, "not found")); continue
         need = n * boards
         lt = jlc_api.library_type(p)
+        # free stock: some of the shelf is promised to other orders (a 12 MHz crystal, C20625731, on 2026-12-28: 1,105 on the
+        # shelf, -223 free).  An answer without canPresaleNumber counts as the shelf's number.
         stock = int(p.get("stockCount") or 0)
+        if p.get("canPresaleNumber") is not None:
+            stock = min(stock, int(p["canPresaleNumber"]))
         # what JLCPCB buys and charges (the ECP5 carts: $326.72 against their $328.93 on 2026-10-08, $326.69 against $328.85 on
         # 2026-10-09, the difference PARTS_MARKUP, applied at the return): the parts
         # needed plus the attrition they add per line (lossNumber: 10 extra 0402s), and at least a feeder's minimum

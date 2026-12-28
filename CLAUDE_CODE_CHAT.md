@@ -7477,3 +7477,8 @@ at 4.9 mm, 100 nF at 1.4 mm, 5 allowed; but on the back, through vias, where Rea
 the webs between the vias under the FPGA are narrow, several in parallel); no LM5013, no FV1206 part, no plated hole under 0.6 mm in any footprint, no pour on the outer faces; the LM27761's 5.8 V (the bench input is specified to
 5.25 V, there is no trip).  The Pmods have 33 ohm, not 1 k: a powered neighbour can feed an unpowered board through them, so power this board first.  Release made again at 17:53: against the one of 17:22 only In1, In4 and the BOM line
 of C5811 differ; DRC 0 errors, 0 unconnected; every release check passes; $746.36.
+
+**After Response 241, JLCPCB's free stock** (no prompt here; 2026-12-28, 01:18 - 01:20).  bell-BenchPower sent all sessions JLCPCB's stock of two parts: the 12 MHz crystal C20625731 is oversold (1,105 on the shelf, -223 free) and
+the INA226 C49851 is back.  Neither is on this board (Y501, our 12 MHz crystal, is C9002).  An order can have only the smaller of `stockCount` and `canPresaleNumber`: `tools/consign_check.py` already counted so, and run
+now it finds nothing short among rev B's 96 codes for 2 boards.  `mfg/make_fab.py`'s warning of thin stock counted the shelf alone; it now takes the smaller number.  Tried with the script's own cost function, no
+release written: nothing thin for 2 boards; for 3 boards X301, the 25 MHz TCXO, is named (20 free, 35 on the shelf), which the old count would have passed.  The release of 2026-12-26 17:53 is unchanged.

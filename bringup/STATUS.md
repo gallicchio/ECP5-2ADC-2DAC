@@ -41,7 +41,7 @@ drive more capacitance than TI has proven; board A runs with the same parts.
    New since rev A: **Bake Components: Yes**, about $8 (the RGB LED D309 and the photodiode D103 are limited to 7 days out of their bags).  Rev A was ordered with No and its RGB LED works, so it is a precaution.
 3. **Read the placement preview** against `mfg/release/PLACEMENT_CHECKS.txt`, both sides.  First D103 (the photodiode) and D201 (the red LED): both are
    new parts whose rotation is predicted from JLCPCB's drawings and has not been seen in a preview.  Then the six edge SMAs (REVB 35).
-4. **Before paying, if days have passed:** `python3 tools/consign_check.py`.  On 2026-12-25 nothing had to be sent in; X301, the 25 MHz TCXO, had 19 left.
+4. **Before paying, if days have passed:** `python3 tools/consign_check.py`.  On 2026-12-28 (01:18) nothing had to be sent in; X301, the 25 MHz TCXO, had 20 free (19 on 2026-12-25).
 5. **For the lab, when the boards arrive:** jumper shunts (11 a board), M3 standoffs and a mini-HDMI cable are somewhere in the lab (Jason, 2026-12-26).  To buy: one
    Hammond 1455Q1601 box, and one Yongu H23 as a sample of a cheaper box, in our section of `~/pcbs/BUY_FOR_LAB.md` (the list shared by all projects).  **When the H23 comes:
    `figs/h23_box_trial.png` and that section say what to do with it (board B, bare).**  Nothing on rev B is soldered by hand.  Once rev B is ordered, bring that section and `CONSIGNMENT.md`'s up to date.
