@@ -7507,3 +7507,6 @@ connectors, pads, mask, ink and placement checks pass.  The board was not routed
 parts list has one more line, 97.**  $748.36 (was $746.36).  Stock at 13:34: nothing to send in; X301, the 25 MHz TCXO, 18 free (20 the day before).
 Shared guide: the rule on holding every comment against the netlist now also says to work out the times and currents a note gives.  DroneChirp-ECP5, DroneSAR's digitizer and ECP5-white-rabbit have the same 1 uF: their sessions were told.
 Commits 47ad2ed and the one with this entry; ai-pcb-design 03c62b7.  Not pushed.
+
+**After Response 242, ECP5-white-rabbit's answer** (no prompt here; 2026-12-29, 13:37).  bell-ECP5-white-rabbit confirms the short Ethernet reset on its own board (4.3 ms) and takes 4.7 uF for C600.  Its gateware starts with the reset
+line at 0, so only the time before the FPGA loads had the short reset.  Nothing changed here.
