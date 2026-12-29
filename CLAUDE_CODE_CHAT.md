@@ -7489,3 +7489,21 @@ cable moved, no outlet switched; and whether CLK OUT -> CLK IN is still on.  Nob
 
 **After Response 241, board A back from DroneSAR** (no prompt here; 2026-12-29, 06:48).  bell-DroneSAR's test passed; it loaded two designs into the FPGA's memory, restarted the board from its flash and released the claim.  Checked:
 all 16 MB of the flash equal to the good image; `v1b --only clkloop` as before the loan, 11 pass and the known USB USER fault.  Board A is free.
+
+## Prompt 242 2026-12-29 13:18
+
+Go through all of the comments in the schematics. Fix any problems with the schematic or PCB and fix any inconsistencies between the schematic, PCB, and comments and README.md.
+
+## Response 242 13:18 - 13:36 Opus 5.6
+
+Every note on the seven sheets was read against the netlist, the board file, the data sheets and six simulations run again; then README.md against the log.  No wrong pin or net.  **Two part values changed in rev B, and a name:**
+C4901 1 uF -> 4.7 uF (C6119770): the Ethernet chip's power-up reset lasted about 4.4 ms, where Realtek asks for at least 10; now 20.6 ms nominal, about 12 at worst (REVB 42; no fault was ever seen on rev A).
+R7722 2.2 k -> 4.7 k: the +1V1 rail's LED ran at 0.65 mA, the note and the other rails say 0.3 (REVB 43).  J105 is EXT R on the sheet too, as printed on the board.
+**Notes corrected (REVB 44):** the ADC inputs' and CLK IN's limit with the 50 ohm in, 2.2 V rms; which FPGA bank carries what; the TX series resistors (said to move in rev B; they did not); the power-up order; J106's pins; the red LED's 623 nm;
+DCS; the core's 22 uF; the user LEDs' 0.6 mA; the SDRAM clock's inversion; the board's 0.6 to 0.7 A; J601 as the other 5 V; the FPGA power heading moved off its wires.
+**README.md:** the second USB-C, the LED driver, the red LED, the photodiode receiver, the dates and days, the number of test pads, a row for the reset.  DESIGN.md, BRINGUP.md and code comments likewise.
+**Checks:** ERC 0; power pins 214 of 214; pairs 0 failures; no overlapping text; DRC 0 errors, the 4 known warnings, 0 unconnected; schematic against board as before (the same 55 items: 49 unused FPGA balls, 6 description fields);
+connectors, pads, mask, ink and placement checks pass.  The board was not routed again: five lines of its file changed.  **Release made again (zip 13:30): all 16 files in the gerber zip equal those of 2026-12-26 but for their dates; the
+parts list has one more line, 97.**  $748.36 (was $746.36).  Stock at 13:34: nothing to send in; X301, the 25 MHz TCXO, 18 free (20 the day before).
+Shared guide: the rule on holding every comment against the netlist now also says to work out the times and currents a note gives.  DroneChirp-ECP5, DroneSAR's digitizer and ECP5-white-rabbit have the same 1 uF: their sessions were told.
+Commits 47ad2ed and the one with this entry; ai-pcb-design 03c62b7.  Not pushed.
