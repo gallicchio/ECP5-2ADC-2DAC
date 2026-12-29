@@ -7482,3 +7482,7 @@ of C5811 differ; DRC 0 errors, 0 unconnected; every release check passes; $746.3
 the INA226 C49851 is back.  Neither is on this board (Y501, our 12 MHz crystal, is C9002).  An order can have only the smaller of `stockCount` and `canPresaleNumber`: `tools/consign_check.py` already counted so, and run
 now it finds nothing short among rev B's 96 codes for 2 boards.  `mfg/make_fab.py`'s warning of thin stock counted the shelf alone; it now takes the smaller number.  Tried with the script's own cost function, no
 release written: nothing thin for 2 boards; for 3 boards X301, the 25 MHz TCXO, is named (20 free, 35 on the shelf), which the old count would have passed.  The release of 2026-12-26 17:53 is unchanged.
+
+**After Response 241, board A lent to DroneSAR again** (no prompt here; 2026-12-29, 06:45 - 06:46).  bell-DroneSAR asked for board A for about ten minutes: its serial-port-only design in the FPGA's own memory, the flash untouched, no
+cable moved, no outlet switched; and whether CLK OUT -> CLK IN is still on.  Nobody had the board.  `v1b --only clkloop` (06:45:58 - 06:46:24): the cable is on and carries 12.5, 25 and 50 MHz exactly, 0 Hz with CLK OUT held low;
+11 pass and the known USB USER fault (REVB 20).  Told yes; it restarts the board from its flash when done, and we check it afterwards.
