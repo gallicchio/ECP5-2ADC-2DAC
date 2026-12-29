@@ -52,9 +52,9 @@ def draw(sch, ids, fpga):
         bus_out(ctx, members[0][0] - 10.16, 0, bus, members, x_end=members[0][0] - 25.4, shape=shape)
         hp.append((bus, shape))
     s.text(xp - 70.0, ph.pin("15")[1] - 6.0, "RGMII, 3.3 V, 125 MHz DDR", size=1.0, bold=True)
-    s.text(xp - 70.0, ph.pin("15")[1] - 21.0, "22 Ω series resistors: source termination belongs at the driver, so\n"
-                                              "TX (FPGA -> PHY) wants its resistors at the FPGA end and RX (PHY -> FPGA) at the PHY end.\n"
-                                              "This board stands both columns beside the PHY (the TX ones move to the FPGA in rev B).", size=0.85, justify="left top")
+    s.text(xp - 70.0, ph.pin("15")[1] - 21.0, "22 Ω series resistors: source termination belongs at the driver.\n"
+                                              "RX (PHY -> FPGA) has it there, on the PHY's side. TX (FPGA -> PHY) stands on the PHY's side\n"
+                                              "too, its far end: left so in rev B, as rev A runs gigabit both ways without an error.", size=0.85, justify="left top")
     # management: hierarchical labels at one x, pull-ups above each wire
     mdc, mdio, intb, rst = ph.pin("13"), ph.pin("14"), ph.pin("31"), ph.pin("12")
     xh = mdc[0] - 27.94
@@ -66,9 +66,9 @@ def draw(sch, ids, fpga):
     rr = R(ctx, 900, "330R", rst[0] - 19.05, rst[1], horiz=True, ref_at=(rst[0] - 21.6, rst[1] - 1.6), val_at=(rst[0] - 21.6, rst[1] + 1.3))
     s.wire(*rr.pin(2), *rst); s.wire(*rr.pin(1), xh, rst[1]); s.hlabel(xh, rst[1], "ETH_RST_N", shape="input", rot=180)
     pullup(ctx, 900, rst[0] - 10.16, rst[1], "4.7k", "+3V3_ETH")
-    cr = C(ctx, 900, "1uF", rst[0] - 3.81, rst[1] + 6.35, side="right"); s.junction(rst[0] - 3.81, rst[1])
+    cr = C(ctx, 900, "4.7uF", rst[0] - 3.81, rst[1] + 6.35, side="right"); s.junction(rst[0] - 3.81, rst[1])
     s.wire(rst[0] - 3.81, rst[1], *cr.pin(1)); gnd(ctx, *cr.pin(2), stub=1.27)
-    label_node(ctx, 62.0, mdc[1] + 9.0, "MDIO, INTB, RST: 4.7 k up\n(MDIO's 1.5 k is for a long bus)\nRST: 330 Ω + 1 µF, ~10 ms after power", side="right", size=0.85)
+    label_node(ctx, 62.0, mdc[1] + 9.0, "MDIO, INTB, RST: 4.7 k up\n(MDIO's 1.5 k is for a long bus)\nRST: 330 Ω + 4.7 µF: low for ~20 ms after\npower (the PHY asks for 10 ms or more)", side="right", size=0.85)
     hp += [("ETH_MDC", "input"), ("ETH_MDIO", "bidirectional"), ("ETH_RST_N", "input"), ("ETH_INT_N", "output")]
 
     # ---- unit B: line side; LEDs and crystal on its left --------------------------------

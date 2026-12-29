@@ -4,7 +4,7 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-25 23:10, by Claude (Prompt 239).  The project lives in its own repository,
+Updated: **2026-12-29 13:34, by Claude (Prompt 242).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
 **Next at the bench: nothing for Jason.**  Board A is free since 23:10 on 2026-12-25 (`SHARING.md`); the microSD tests are over.
@@ -12,6 +12,8 @@ Updated: **2026-12-25 23:10, by Claude (Prompt 239).  The project lives in its o
 
 **Where we are (2026-12-25 16:33): REV B IS READY TO ORDER.**  `mfg/release/` (merge 480362c) has the ADC's reference wiring mended (REVB 27): DRC 0 errors, nothing
 unconnected, every release check passes.  **The release was made again on 2026-12-26, last at 17:53: ink under nine jacks' metal (REVB 38), C5811 4.7 uF for 10 (REVB 39), the planes 0.3 mm from the jacks' holes (REVB 40).  No track moved.**
+**Made again on 2026-12-29 at 13:30, after every note on the sheets was checked against the board (Prompt 242): C4901 4.7 uF for 1, the Ethernet chip's reset (REVB 42); R7722 4.7 k for 2.2 k,
+one LED (REVB 43); the notes corrected (REVB 44).  Every gerber and drill file is the same as on 2026-12-26; only the parts list differs: use this one.**  $748.36 before shipping and duty.
 Use only that zip: the gerbers from before 16:28 on 2026-12-25 carry the REVB 27 fault.  Board A works but for
 that fault, stays cabled on bell for two weeks, and is shared ("Now").
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
@@ -41,7 +43,7 @@ drive more capacitance than TI has proven; board A runs with the same parts.
    New since rev A: **Bake Components: Yes**, about $8 (the RGB LED D309 and the photodiode D103 are limited to 7 days out of their bags).  Rev A was ordered with No and its RGB LED works, so it is a precaution.
 3. **Read the placement preview** against `mfg/release/PLACEMENT_CHECKS.txt`, both sides.  First D103 (the photodiode) and D201 (the red LED): both are
    new parts whose rotation is predicted from JLCPCB's drawings and has not been seen in a preview.  Then the six edge SMAs (REVB 35).
-4. **Before paying, if days have passed:** `python3 tools/consign_check.py`.  On 2026-12-28 (01:18) nothing had to be sent in; X301, the 25 MHz TCXO, had 20 free (19 on 2026-12-25).
+4. **Before paying, if days have passed:** `python3 tools/consign_check.py`.  On 2026-12-28 (01:18) nothing had to be sent in; X301, the 25 MHz TCXO, had 20 free (19 on 2026-12-25); on 2026-12-29 at 13:34 still nothing, X301 18 free.
 5. **For the lab, when the boards arrive:** jumper shunts (11 a board), M3 standoffs and a mini-HDMI cable are somewhere in the lab (Jason, 2026-12-26).  To buy: one
    Hammond 1455Q1601 box, and one Yongu H23 as a sample of a cheaper box, in our section of `~/pcbs/BUY_FOR_LAB.md` (the list shared by all projects).  **When the H23 comes:
    `figs/h23_box_trial.png` and that section say what to do with it (board B, bare).**  Nothing on rev B is soldered by hand.  Once rev B is ordered, bring that section and `CONSIGNMENT.md`'s up to date.

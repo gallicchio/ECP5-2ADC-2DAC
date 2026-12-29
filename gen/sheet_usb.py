@@ -60,13 +60,14 @@ def draw(sch, ids, fpga):
                       "loads and the whole boot can be captured. Its USB-C also powers the board (VBUS to the power sheet).\n"
                       "USB USER: the second USB-C goes straight to FPGA pins (ULX3S style) for a soft USB device\n"
                       "(full speed: 27 Ω series, a 1.5 kΩ pull-up on D+ driven by an FPGA pin, 100 kΩ to hold an empty port low).\n"
-                      "GPDI is the ULX3S / Icepi 22 nF-coupled HDMI; its DDC I2C is level shifted to 5 V. The microSD is wired 4-bit with pull-ups.", w=230, size=1.1)
+                      "GPDI is the ULX3S / Icepi 22 nF-coupled HDMI; its DDC I2C is level shifted to 5 V. The microSD is wired 4-bit,\n"
+                      "with pull-ups, 22 Ω in its clock and a card-detect switch.", w=230, size=1.1)
     hp = []
     # --- FTDI USB-C -----------------------------------------------------------------
     dp, dm, vb = usbc(ctx, "J501", 50.0, 110.0, ids, "USB-C: PROGRAM / SERIAL / POWER", 1200)
     s.wire(*vb, vb[0] + 7.62, vb[1]); s.hlabel(vb[0] + 7.62, vb[1], "VBUS", shape="output")
     hp.append(("VBUS", "output"))
-    label_node(ctx, vb[0] - 48.0, vb[1] - 1.0, "5 V in: the board's only supply", side="right", size=0.85)
+    label_node(ctx, vb[0] - 48.0, vb[1] - 1.0, "5 V in: the board's supply (or 5 V on J601)", side="right", size=0.85)
     e6, e4 = esd(ctx, "U501", dp, dm, vb)
     # FT2232H
     xf = 170.0

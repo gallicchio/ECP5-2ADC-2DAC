@@ -10282,7 +10282,7 @@
 		)
 		(uuid "2f3c3e66-fffa-bc89-b835-02df62fb93e8")
 	)
-	(text "bank 8: sysCONFIG, flash, JTAG, slow controls"
+	(text "bank 8: sysCONFIG, flash, JTAG, ADC and DAC controls"
 		(exclude_from_sim no)
 		(at 394.97 257.81 0)
 		(effects
@@ -10305,18 +10305,6 @@
 		)
 		(uuid "41290a4b-232a-d201-864a-b85d7e070ba8")
 	)
-	(text "FPGA power: 6 x VCC (1.1 V core), 2 x VCCAUX (2.5 V through a ferrite), 13 x VCCIO (3.3 V, all banks), 27 x GND"
-		(exclude_from_sim no)
-		(at 30.48 480.06 0)
-		(effects
-			(font
-				(size 1 1)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-		(uuid "4cd26098-dac7-81e6-2b54-296ada0a1870")
-	)
 	(text "RGB LED (common anode): drive a cathode low to light it"
 		(exclude_from_sim no)
 		(at 737.87 549.91 0)
@@ -10328,7 +10316,7 @@
 		)
 		(uuid "56acfc1f-9338-0955-b7f3-767f51ab20c1")
 	)
-	(text "user LEDs 0-7, white, active high, ~1 mA; on the board LED7 is the left end"
+	(text "user LEDs 0-7, white, active high, ~0.6 mA; on the board LED7 is the left end"
 		(exclude_from_sim no)
 		(at 262.89 207.01 0)
 		(effects
@@ -10349,18 +10337,6 @@
 			(justify left bottom)
 		)
 		(uuid "59e5c230-d038-73ba-e6c5-7bfb652bc36a")
-	)
-	(text "bank 1: SDRAM"
-		(exclude_from_sim no)
-		(at 394.97 72.39 0)
-		(effects
-			(font
-				(size 1.4 1.4)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-		(uuid "5bc725d3-e17c-f221-1c8a-b0ab26b7d016")
 	)
 	(text "WP, HOLD, CS: 10 k up"
 		(exclude_from_sim no)
@@ -10385,17 +10361,28 @@
 		)
 		(uuid "682de3c5-8948-b9ad-51a1-218fe78f2cd4")
 	)
-	(text "bank 0"
+	(text "FPGA power: 6 x VCC (1.1 V core), 2 x VCCAUX (2.5 V through a ferrite), 13 x VCCIO (3.3 V, all banks), 27 x GND"
 		(exclude_from_sim no)
-		(at 255.27 82.55 0)
+		(at 30.48 462.28 0)
 		(effects
 			(font
-				(size 1.4 1.4)
+				(size 1 1)
 				(bold yes)
 			)
 			(justify left bottom)
 		)
-		(uuid "6d9db4f7-7f76-e879-5883-e26b0f52284e")
+		(uuid "695584cd-03ae-000f-e654-cb726739c820")
+	)
+	(text "VCC: 22 µF + 3 x 10 µF + 100 nF per pin (Lattice checklist)"
+		(exclude_from_sim no)
+		(at 218.44 488.95 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "6e3c0f52-af31-39be-f3ba-f183e7d25f81")
 	)
 	(text "VCCIO: 22 nF per bank (as the Icepi Zero)"
 		(exclude_from_sim no)
@@ -10407,17 +10394,6 @@
 			(justify left bottom)
 		)
 		(uuid "7ab6a163-ce65-d27e-62a1-11b86d7065cb")
-	)
-	(text "VCC: 3 x 10 µF + 100 nF per pin (Lattice checklist)"
-		(exclude_from_sim no)
-		(at 218.44 488.95 0)
-		(effects
-			(font
-				(size 1 1)
-			)
-			(justify left bottom)
-		)
-		(uuid "7b67f3fe-568d-905a-112d-0b3896ed04b1")
 	)
 	(text "CLK OUT: sync a second board"
 		(exclude_from_sim no)
@@ -10464,6 +10440,30 @@
 		)
 		(uuid "91df3cb0-d527-2bf0-2f59-27fa24635340")
 	)
+	(text "bank 3: SD card, Pmods, RGB LED"
+		(exclude_from_sim no)
+		(at 614.68 356.87 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "94f87d8f-ee33-ad49-6f3c-21bfca3fd970")
+	)
+	(text "bank 0: SDRAM, clocks, LEDs, buttons"
+		(exclude_from_sim no)
+		(at 255.27 82.55 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "97160116-b201-b59c-ae0a-00efac6ebf8b")
+	)
 	(text "10 pF crystal, load capacitors inside; this I2C bus is the Si5351's alone (the HDMI DDC is a second bus)"
 		(exclude_from_sim no)
 		(at 109.22 121.92 0)
@@ -10474,18 +10474,6 @@
 			(justify left bottom)
 		)
 		(uuid "a0011a7e-2e11-6bde-1945-aec16c66f3cc")
-	)
-	(text "bank 2: Ethernet, HDMI"
-		(exclude_from_sim no)
-		(at 614.68 218.44 0)
-		(effects
-			(font
-				(size 1.4 1.4)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-		(uuid "a0789837-f3c7-ded6-b9a3-69195ce70daf")
 	)
 	(text "15 of the 39 SDRAM lines live on bank 0"
 		(exclude_from_sim no)
@@ -10520,9 +10508,9 @@
 		)
 		(uuid "b5e9202d-3e6d-61c0-2613-8b68fb00db95")
 	)
-	(text "bank 3: SD card, USB, serial, Pmods"
+	(text "bank 2: Ethernet, HDMI, USB USER, serial"
 		(exclude_from_sim no)
-		(at 614.68 356.87 0)
+		(at 614.68 218.44 0)
 		(effects
 			(font
 				(size 1.4 1.4)
@@ -10530,7 +10518,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c1a5ad31-c5ea-0ce0-1ab2-ac1e1dc99bf8")
+		(uuid "caeb678b-ee45-4fe9-6057-ed150cfacfd1")
 	)
 	(text "CLK IN: an external reference or sample clock"
 		(exclude_from_sim no)
@@ -10554,6 +10542,18 @@
 			(justify left bottom)
 		)
 		(uuid "cffc2e62-facc-4328-3d30-1753e439fce6")
+	)
+	(text "bank 1: SDRAM, LEDs, I2C"
+		(exclude_from_sim no)
+		(at 394.97 72.39 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "dc50e4fb-6b56-01e0-fd5b-e40be53e64bb")
 	)
 	(text "bank 7: ADC"
 		(exclude_from_sim no)
@@ -10621,7 +10621,7 @@
 		)
 		(uuid "48fdd590-d8a7-f061-1c9f-c13064a9b96f")
 	)
-	(text_box "10 MHz sine from a GPSDO (0.3 V peak or more), or any 0.5 to 3.3 V square wave to 80 MHz. 50 Ω if the shunt is in.\nAC coupled into a TLV3501 comparator on the ADC's low-noise 3.3 V through 1 kΩ, which holds its input clamps under 10 mA for a ±10 V generator: +IN biased to mid-rail through 10 kΩ, -IN at mid-rail, 15 mV of hysteresis at each edge, 4.5 ns.\nThe FPGA's PLL locks to it: 10 MHz or more for its jitter specification."
+	(text_box "10 MHz sine from a GPSDO (0.3 V peak or more), or any 0.5 to 3.3 V square wave to 80 MHz. 50 Ω if the shunt is in (then 2.2 V rms at most: R5421, 0.1 W).\nAC coupled into a TLV3501 comparator on the ADC's low-noise 3.3 V through 1 kΩ, which holds its input clamps under 10 mA for a ±10 V generator: +IN biased to mid-rail through 10 kΩ, -IN at mid-rail, 15 mV of hysteresis at each edge, 4.5 ns.\nThe FPGA's PLL locks to it: 10 MHz or more for its jitter specification."
 		(exclude_from_sim no)
 		(at 25.4 198.12 0)
 		(size 199.39 7.62)
@@ -10642,10 +10642,10 @@
 		)
 		(uuid "574cbb68-724b-6453-9bb1-b430f52cca79")
 	)
-	(text_box "Any address or data bit can be swapped for routing: the SDRAM controller does not care which ball is A5. Clocked by an FPGA ODDR at up to 100 MHz, no termination, 3.3 V LVCMOS."
+	(text_box "Any address or data bit can be swapped for routing: the SDRAM controller does not care which ball is A5.\nClocked by an FPGA ODDR at up to 100 MHz, inverted (rev A: in phase it failed, inverted no error at 62.5 MHz); no termination, 3.3 V LVCMOS."
 		(exclude_from_sim no)
 		(at 560.07 180.34 0)
-		(size 147.32 5.08)
+		(size 115.57 6.35)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
 			(width 0)
@@ -10684,10 +10684,10 @@
 		)
 		(uuid "6f02c397-a319-0398-df52-19a59288d55f")
 	)
-	(text_box "JTAG header: the same four signals the FT2232H drives (USB sheet).\nTCK pulled down, TMS/TDI/TDO pulled up (Lattice checklist).\nTo use an external programmer here, fit JP501 FTDI OFF (USB sheet) first:\nit holds the FT2232H in reset, so its TXD / TCK output cannot fight.\nThese four local labels and the SDRAM bus members\nare the only labels on this sheet."
+	(text_box "JTAG header: the same four signals the FT2232H drives (USB sheet).\nTCK pulled down, TMS/TDI/TDO pulled up (Lattice checklist).\nTo use an external programmer here, fit JP501 FTDI OFF (USB sheet) first:\nit holds the FT2232H in reset, so its outputs cannot fight.\nThe four labels are the same four at bank 8's JTAG pins."
 		(exclude_from_sim no)
 		(at 539.75 351.79 0)
-		(size 60.96 12.7)
+		(size 60.96 10.16)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
 			(width 0)
@@ -10705,10 +10705,10 @@
 		)
 		(uuid "88e4856a-41d1-2101-2a6c-0b6ea2f21ffa")
 	)
-	(text_box "One box per I/O bank, in the position the bank has on the package:\n7 and 6 on the west (ADC above, DAC below); 0 and 1 on the north (clocks, I2C, LEDs, buttons; the SDRAM);\n2 and 3 on the east (Ethernet and HDMI; SD card, USB, serial, Pmods); 8 on the south (sysCONFIG: SPI flash, JTAG, slow controls).\nEvery ball is named by its ball number; a PCLK is a primary clock input.\nThe pin plan is generated (gen/fpga.py) and the same table writes the .lpf and the LiteX platform file."
+	(text_box "One box per I/O bank, in the position the bank has on the package:\n7 and 6 on the west (ADC above, DAC below); 0 and 1 on the north (the SDRAM; clocks, I2C, LEDs, buttons);\n2 and 3 on the east (Ethernet, HDMI, USB USER, serial; SD card, Pmods, RGB LED); 8 on the south (sysCONFIG: SPI flash; JTAG; ADC and DAC controls).\nEvery ball is named by its ball number; a PCLK is a primary clock input.\nThe pin plan is generated (gen/fpga.py) and the same table writes the .lpf and the LiteX platform file."
 		(exclude_from_sim no)
 		(at 20.32 25.4 0)
-		(size 129.54 12.7)
+		(size 148.59 12.7)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
 			(width 0)

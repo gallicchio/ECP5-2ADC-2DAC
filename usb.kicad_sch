@@ -5653,6 +5653,17 @@
 		)
 		(uuid "bf7c3940-a567-10eb-759a-05779fe9f811")
 	)
+	(text "5 V in: the board's supply (or 5 V on J601)"
+		(exclude_from_sim no)
+		(at 68.58 93.98 0)
+		(effects
+			(font
+				(size 0.85 0.85)
+			)
+			(justify left bottom)
+		)
+		(uuid "c084c825-1216-dd49-18d6-0d6abc70fb44")
+	)
 	(text "1.8 V: 100 nF per VCORE pin"
 		(exclude_from_sim no)
 		(at 232.41 58.42 0)
@@ -5674,17 +5685,6 @@
 			(justify left bottom)
 		)
 		(uuid "c7255030-4c04-bc82-d33c-633e288e3952")
-	)
-	(text "5 V in: the board's only supply"
-		(exclude_from_sim no)
-		(at 68.58 93.98 0)
-		(effects
-			(font
-				(size 0.85 0.85)
-			)
-			(justify left bottom)
-		)
-		(uuid "c8d9cb05-c63e-acc7-e1a2-db63848c3eed")
 	)
 	(text "VPHY, VPLL: 3.3 V"
 		(exclude_from_sim no)
@@ -5753,10 +5753,10 @@
 		)
 		(uuid "f96ad8cd-25ce-882e-2a51-42e45f21a46a")
 	)
-	(text_box "USB PROG: the FT2232H gives two USB channels through one cable. Channel A is the JTAG programmer\n(openFPGALoader -c ft2232), channel B the serial console, so the console stays open while a bitstream\nloads and the whole boot can be captured. Its USB-C also powers the board (VBUS to the power sheet).\nUSB USER: the second USB-C goes straight to FPGA pins (ULX3S style) for a soft USB device\n(full speed: 27 Ω series, a 1.5 kΩ pull-up on D+ driven by an FPGA pin, 100 kΩ to hold an empty port low).\nGPDI is the ULX3S / Icepi 22 nF-coupled HDMI; its DDC I2C is level shifted to 5 V. The microSD is wired 4-bit with pull-ups."
+	(text_box "USB PROG: the FT2232H gives two USB channels through one cable. Channel A is the JTAG programmer\n(openFPGALoader -c ft2232), channel B the serial console, so the console stays open while a bitstream\nloads and the whole boot can be captured. Its USB-C also powers the board (VBUS to the power sheet).\nUSB USER: the second USB-C goes straight to FPGA pins (ULX3S style) for a soft USB device\n(full speed: 27 Ω series, a 1.5 kΩ pull-up on D+ driven by an FPGA pin, 100 kΩ to hold an empty port low).\nGPDI is the ULX3S / Icepi 22 nF-coupled HDMI; its DDC I2C is level shifted to 5 V. The microSD is wired 4-bit,\nwith pull-ups, 22 Ω in its clock and a card-detect switch."
 		(exclude_from_sim no)
 		(at 20.32 25.4 0)
-		(size 124.46 13.97)
+		(size 110.49 16.51)
 		(margins 0.9525 0.9525 0.9525 0.9525)
 		(stroke
 			(width 0)

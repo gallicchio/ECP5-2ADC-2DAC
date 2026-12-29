@@ -354,6 +354,8 @@ its layers, the connectors' places, the converters and the clocks are as they we
 | RAILS J602 | rails on the even pins, the row beside the names; the odd row all GND | rows 10, 25 |
 | Clamps D101, D102 | the symbol now names the BAV99's own pins; no copper change | row 15 |
 | LEDs D301-D308 | LED7 at the left | row 28 |
+| PHY reset, C4901 | 4.7 uF for 1 uF: PHYRSTB low for about 20 ms after power, where it was 4.4 ms and Realtek asks 10 | row 42 |
+| POWER GOOD LED of +1V1, R7722 | 4.7 k for 2.2 k: 0.3 mA as the others, not 0.65 | row 43 |
 | Pin constraints | drive and edge for the pins that need them (HDMI, RGMII, the DAC clocks, the microSD clock); no pull on USB USER | rows 7, 8 |
 
 **Parts changed because JLCPCB cannot supply rev A's** (2026-12-25, `tools/consign_check.py`): U1 LFE5U-25F-**7**BG256**I** (a faster, industrial
@@ -536,7 +538,8 @@ microSD) is drawn 8 mm east of its 150 mm coordinates (`floorplan.E`):
 
 * **left end**, 17 mm apart down the edge: CLK IN, CLK OUT, ADC A IN, ADC B IN, DAC 1 OUT, DAC 2 OUT, each
   name and its limit printed under its SMA, and each one's circuit in its own silkscreen box beside it (the
-  termination jumper, series resistor (a 1206: ±8 V continuous, ±10 V briefly -- a stiff -10 V puts 0.26 W in it) and
+  termination jumper, series resistor (a 1206: with the 50 Ω out, ±8 V continuous, ±10 V briefly -- a stiff -10 V puts 0.26 W in it; with the
+  50 Ω in, 2.2 V rms, the 0.1 W of R1101 and R1201) and
   clamp first, then the op amps with their passives in a straight run to the converter, a U.FL monitor tap on
   the second preamp's output, and a BAV99 on the back under the THS4521's input pins, anti-parallel across
   them, so that a saturated preamp cannot put more than a diode drop between them (the reviews disagreed on

@@ -77,7 +77,7 @@ def draw(sch, ids, fpga):
                       "The converters' digital supplies and the PHY take +3V3 through beads, so their noise stays off the common rail.\n"
                       "Ferrite beads, simulated (sim/pdn_bead.cir): each bead's ~1 µH resonates with its 10 µF at ~50 kHz, a 0.7 Ω\n"
                       "peak seen by the load -- far below the 1.5 and 2 MHz switchers (5 mΩ there), and no regulator loop sits behind a bead.\n"
-                      "Budget: FPGA ~0.6 W, ADC 0.6 W, DAC 0.4 W, PHY 0.4 W, FTDI 0.3 W, amplifiers 0.4 W, SDRAM 0.2 W: about 3 W, 0.6 A at 5 V.",
+                      "Budget: FPGA ~0.6 W, ADC 0.6 W, DAC 0.4 W, PHY 0.4 W, FTDI 0.3 W, amplifiers 0.4 W, SDRAM 0.2 W: about 3 W, 0.6 to 0.7 A at 5 V.",
          w=250, size=1.1)
     hp = [("VBUS", "input")]
     # --- input ----------------------------------------------------------------------
@@ -218,7 +218,7 @@ def draw(sch, ids, fpga):
     ka, aa = dq.pin(1), dq.pin(2)
     kk, an = (ka, aa) if ka[1] > aa[1] else (aa, ka)
     s.wire(*kk, *cq)
-    rq = R(ctx, 1720, "2.2k", cq[0], cq[1] - 17.78, side="right")
+    rq = R(ctx, 1720, "4.7k", cq[0], cq[1] - 17.78, side="right")
     s.wire(*an, *rq.pin(2)); rail(ctx, *rq.pin(1), "+3V3", stub=2.54)
     s.text(xp0 - 8.0, yp0 - 10.0, "POWER GOOD: a dim red LED on every rail (0.3 mA); the 1.1 V core rail switches an NPN", size=1.2, bold=True)
     # --- mounting holes: M3 in the four corners, pads tied to ground --------------------------
@@ -230,10 +230,10 @@ def draw(sch, ids, fpga):
     # power flags for ERC: the rails are driven here
     for i, nm in enumerate(("+5V", "+3V3", "+1V1", "+2V5", "+3V3_ADC", "+3V3_DAC", "+3V3_DRV", "+3V3_DAC_D", "+3V3_ETH", "+5VA", "-4V2", "+1V0_PHY", "+1V8_FTDI", "GND")):
         pass
-    note(ctx, 20.0, 318.0, "Sequencing (FPGA-DS-02012 §3.5, Master SPI): VCCIO8 must be above the flash's VIH before the FIRST of VCC\n"
-                           "and VCCAUX reaches its POR threshold, or PROGRAMN/INITN must be held low until it is.\n"
-                           "Here VCCAUX is an LDO off +3V3 (= VCCIO8), so it cannot lead it; VCC is the other buck, enabled by the same\n"
+    note(ctx, 20.0, 318.0, "Sequencing (FPGA-DS-02012 §3.5, Master SPI): VCCIO8 must be above the flash's VIH before at least\n"
+                           "one of VCC and VCCAUX reaches its POR threshold, or PROGRAMN/INITN must be held low until it is.\n"
+                           "Here VCCAUX is that one: an LDO off +3V3 (= VCCIO8), it cannot lead it. VCC is the other buck, enabled by the same\n"
                            "5 V with the same soft-start; and the 100 nF on PROGRAMN (FPGA sheet) holds configuration off for ~0.5 ms\n"
-                           "after +3V3 is up in any case. Scope +3V3 against +1V1 on the first board.\n"
+                           "after +3V3 is up in any case. Rev A boots from its flash at power-up.\n"
                            "The PHY, converters and amplifiers tolerate any order.", w=190, size=0.95)
     return hp

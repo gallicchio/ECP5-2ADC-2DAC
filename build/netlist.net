@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "ECP5-2ADC-2DAC.kicad_sch")
-		(date "2026-12-26T17:50:10")
+		(date "2026-12-29T13:30:22")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -7981,9 +7981,9 @@
 				(names "/FPGA, memory, clocks, configuration/")
 				(tstamps "/d6015b03-393a-002a-1e4b-a7b0e700df03/")
 			)
-			(tstamps "c6e87bf8-3e88-37cf-b96c-2782cd9a7ccf" "b811bea7-29d3-5968-d02d-739ef2b9f516"
-				"cfb12166-35b6-b0dc-85d6-24f052b67ee5" "c696a5c6-6b73-f870-d01e-021d4282df49"
-				"6ca67949-d14d-9fec-cb39-c934595dde24" "748efba1-1b54-8f09-119b-c4c43b510a0a"
+			(tstamps "cfb12166-35b6-b0dc-85d6-24f052b67ee5" "b811bea7-29d3-5968-d02d-739ef2b9f516"
+				"c6e87bf8-3e88-37cf-b96c-2782cd9a7ccf" "748efba1-1b54-8f09-119b-c4c43b510a0a"
+				"6ca67949-d14d-9fec-cb39-c934595dde24" "c696a5c6-6b73-f870-d01e-021d4282df49"
 				"b9ff17d7-0178-9473-c256-ab4681667bbc" "32f34add-ad27-e29f-c32d-1a99f25e6e46"
 			)
 			(units
@@ -12023,7 +12023,7 @@
 		)
 		(comp
 			(ref "J105")
-			(value "NOISE")
+			(value "EXT R")
 			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
 			(fields
 				(field
@@ -15181,7 +15181,7 @@
 				(names "/ADC/")
 				(tstamps "/bb1310ca-094a-6be8-b2c4-0f0b481605f0/")
 			)
-			(tstamps "88fc427d-e6ca-a561-86a3-fafb81d89545" "bf407af5-588a-2b76-6e80-3cffae84d4f5"
+			(tstamps "bf407af5-588a-2b76-6e80-3cffae84d4f5" "88fc427d-e6ca-a561-86a3-fafb81d89545"
 				"130b489e-5dfc-25d6-d0df-8f132b862058"
 			)
 			(units
@@ -15345,7 +15345,7 @@
 				(names "/ADC/")
 				(tstamps "/bb1310ca-094a-6be8-b2c4-0f0b481605f0/")
 			)
-			(tstamps "c62807e6-30f3-0d50-70ec-24f6adacee6c" "aa91cd36-3176-2aeb-2659-4f0344553f4b"
+			(tstamps "aa91cd36-3176-2aeb-2659-4f0344553f4b" "c62807e6-30f3-0d50-70ec-24f6adacee6c"
 				"5fa9dbd3-158a-2c8c-3064-493ebdc4b2bd"
 			)
 			(units
@@ -15595,7 +15595,7 @@
 				(names "/ADC/")
 				(tstamps "/bb1310ca-094a-6be8-b2c4-0f0b481605f0/")
 			)
-			(tstamps "40718ed4-35cb-535e-2cfb-ab2a139d48f7" "5db9ff77-313b-ec55-3742-2e753b0c47bf"
+			(tstamps "5db9ff77-313b-ec55-3742-2e753b0c47bf" "40718ed4-35cb-535e-2cfb-ab2a139d48f7"
 				"07af9ea8-4881-3a02-8157-33d4a4ff07cf"
 			)
 			(units
@@ -18898,11 +18898,11 @@
 		)
 		(comp
 			(ref "C4901")
-			(value "1uF")
+			(value "4.7uF")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C52923")
+					(name "LCSC") "C6119770")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -18919,7 +18919,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C52923")
+				(value "C6119770")
 			)
 			(property
 				(name "Sheetname")
@@ -31261,11 +31261,11 @@
 		)
 		(comp
 			(ref "R7722")
-			(value "2.2k")
+			(value "4.7k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "C4190")
+					(name "LCSC") "C23162")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -31282,7 +31282,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C4190")
+				(value "C23162")
 			)
 			(property
 				(name "Sheetname")

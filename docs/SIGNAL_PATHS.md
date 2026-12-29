@@ -199,7 +199,7 @@ J102(SMA).1  [net Net-(J102-Pad1)]
 ## NOISE header J105 (R, pin 2)
 
 ```
-J105(NOISE).2  [net Net-(J105-Pin_2)]
+J105(EXT R).2  [net Net-(J105-Pin_2)]
   via JP102(SRC) pin 1 -> pin 2
     JP102(SRC).2  [net Net-(JP102-C)]
       via U101(OPA1612) pin 3 -> pin 1

@@ -23,7 +23,7 @@ def channel(ctx, tag, cl, base, alt_name, ids):
     gnd(ctx, *j.pin(2), stub=2.54)
     s.text(21.0, cl - 10.0, "ADC %s IN" % tag, size=1.8, bold=True)
     s.text(21.0, cl - 14.5, "±1 V MAX IN", size=2.2, bold=True)
-    s.text(21.0, cl + 15.5, "±1 V full scale at x1\n(±0.1 V at x10)\n50 Ω or high-Z: JP%d\nDC coupled; clamps at\nthe rails (+5, -4.2 V)\n±8 V continuous, ±10 V brief\n(100 Ω 1206: 0.26 W at -10 V)" % (base + 1), size=0.9, justify="left top")      # (six short lines since 2026-10-07: the long ones ran under the TERM jumper)
+    s.text(21.0, cl + 15.5, "±1 V full scale at x1\n(±0.1 V at x10)\n50 Ω or high-Z: JP%d\nDC coupled; clamps at\nthe rails (+5, -4.2 V)\nhigh-Z: ±8 V continuous,\n±10 V brief (100 Ω: 0.26 W)\n50 Ω in: 2.2 V rms (0.1 W)" % (base + 1), size=0.9, justify="left top")      # (six short lines since 2026-10-07: the long ones ran under the TERM jumper)
     xt = 45.72
     s.wire(n0[0], cl, xt, cl)
     rt = R(ctx, base, "49.9R", xt, cl + 6.35)
@@ -276,7 +276,7 @@ def draw(sch, ids, fpga):
     s.text(xs2 - 23.0, mux[1] + 0.5, "SHARED_REF low: each channel its own reference\nMUX_SELECT high: two separate output ports", size=0.85, justify="right bottom")
     for p, nm in ((dcs, "ADC_DCS"), (dfs, "ADC_DFS")):
         s.wire(*p, p[0] - 7.62, p[1]); s.hlabel(p[0] - 7.62, p[1], nm, shape="input", rot=180)
-    s.text(dfs[0] - 30.0, dfs[1] + 4.0, "from the FPGA: DCS = duty-cycle stabiliser (only above 20 MSPS),\nDFS = 0 offset binary / 1 two's complement", size=0.85, justify="right bottom")
+    s.text(dfs[0] - 30.0, dfs[1] + 4.0, "from the FPGA: DCS = 1 duty-cycle stabiliser on,\nDFS = 0 offset binary / 1 two's complement", size=0.85, justify="right bottom")
     for nn in ("23", "24", "42", "43"):
         s.nc(*cu.pin(nn))
     # supplies on top, grounds underneath
@@ -303,7 +303,7 @@ def draw(sch, ids, fpga):
     s.rect(gx0, gy0, gx1 - gx0, gy1 - gy0, style="dash", width=0.25)
     s.text(gx0 + 2.0, gy0 - 1.0, "U103 AD9238: one chip, drawn as its two channels (trapezoids) and the pins they share (box)", size=1.0, bold=True)
 
-    decouple(ctx, 340, 400.0, 272.0, "+3V3_ADC", ["10uF", "100nF", "100nF", "100nF", "100nF"], label="AVDD: one 100 nF per pin, at the pin")
+    decouple(ctx, 340, 400.0, 272.0, "+3V3_ADC", ["10uF", "100nF", "100nF", "100nF", "100nF"], label="AVDD: 4 x 100 nF behind the chip")
     decouple(ctx, 350, 400.0, 298.0, "+3V3_DRV", ["10uF", "100nF", "100nF", "100nF"], label="DRVDD: +3V3 through a ferrite (power sheet)")
     note(ctx, 400.0, 318.0, "Grounds: AGND and DRGND are one plane on this board. The converter sits on the "
                             "analog side of the floorplan with the FPGA's bus the only digital thing near it.", w=110, size=0.95)
@@ -315,7 +315,7 @@ def draw(sch, ids, fpga):
                       "A resistor at room temperature makes √(4kTR) of noise:\n"
                       "1.3 nV/√Hz at 100 Ω, 12.9 nV/√Hz at 10 kΩ.\n"
                       "Switch one in (the DIP switch) or plug your own\n"
-                      "into J105. With both channels on the same resistor,\n"
+                      "into J105 (EXT R). With both on the same resistor,\n"
                       "the cross-spectrum averages away each amplifier's\n"
                       "own noise and leaves the resistor's. Switch 0 Ω in\n"
                       "to measure the amplifiers alone.", w=100, size=0.95)
@@ -334,7 +334,7 @@ def draw(sch, ids, fpga):
     xn = min(rxs) - 6.35
     s.wire(xn, ybar, max(rxs), ybar)
     s.wire(sw.pin("8")[0] + 2.54, sw.pin("8")[1], sw.pin("8")[0] + 2.54, sw.pin("5")[1]); gnd(ctx, sw.pin("8")[0] + 2.54, sw.pin("5")[1], stub=2.54)
-    jn = part(ctx, "Connector_Generic:Conn_01x02", "J105", "NOISE", "H1x2", xn - 10.16, y0 + 58.42, rot=180,
+    jn = part(ctx, "Connector_Generic:Conn_01x02", "J105", "EXT R", "H1x2", xn - 10.16, y0 + 58.42, rot=180,
               ref_at=(xn - 20.0, y0 + 55.0), val_at=(xn - 20.0, y0 + 59.5))
     n1, n2 = jn.pin(1), jn.pin(2)
     hi, lo = (n1, n2) if n1[1] < n2[1] else (n2, n1)
@@ -367,13 +367,13 @@ def draw(sch, ids, fpga):
     xp = 150.0
     s.text(xp, yp - 4, "Photodiode receiver (channel B, jumper PHOTODIODE)", size=1.6, bold=True)
     note(ctx, xp, yp, "PD70-01C PIN photodiode: 400-1100 nm, about 60 % of its peak at\n"       # (lines under 57 characters: the run to JP1203 passes at x = 221)
-                      "the red LED's 625 nm. Reverse biased 4.2 V into a\n"
+                      "the red LED's 623 nm. Reverse biased 4.2 V into a\n"
                       "transimpedance amplifier, 10 kΩ: 10 mV per µA.\n"
                       "2.2 pF across it: 9 MHz with the diode at 25 pF (4.2 V),\n"
                       "0.5 dB of peaking (sim/tia.cir). An external diode or a\n"
                       "cable adds capacitance and peaking: 3.3 pF flattens it.\n"
-                      "An external photodiode plugs into J106 (cathode to the\n"
-                      "top pin). Light makes the output go positive.\n"
+                      "An external photodiode plugs into J106: anode on pin 1 (A),\n"
+                      "cathode on pin 2 (K). Light makes the output go positive.\n"
                       "Aim it at the LED on another board's DAC 1 for the\n"
                       "lock-in-across-the-room experiment.",
          w=100, size=0.95)
@@ -396,7 +396,7 @@ def draw(sch, ids, fpga):
     s.junction(aa[0], aa[1] + 5.08)
     cbi = C(ctx, 400, "100nF", aa[0] - 10.16, aa[1] + 8.89, side="left", ref="C1404"); s.wire(aa[0], aa[1] + 5.08, aa[0] - 10.16, aa[1] + 5.08)
     s.wire(aa[0] - 10.16, aa[1] + 5.08, *cbi.pin(1)); gnd(ctx, *cbi.pin(2), stub=0)
-    # external photodiode header, pins pointing at the diode: top pin to the cathode node, bottom to -4V4
+    # external photodiode header, pins pointing at the diode: pin 2 to the cathode node (upper on the sheet, lower on the board), pin 1 to -4V2
     jpd = part(ctx, "Connector_Generic:Conn_01x02", "J106", "PD EXT", "H1x2", kk[0] - 17.78, (kk[1] + aa[1]) / 2, rot=180,
                ref_at=(kk[0] - 28.0, kk[1] - 2.0), val_at=(kk[0] - 28.0, aa[1] + 1.0))
     e1, e2 = jpd.pin(1), jpd.pin(2)

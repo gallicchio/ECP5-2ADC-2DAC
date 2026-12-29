@@ -73,8 +73,8 @@ def draw(sch, ids, fpga):
     FP_ = "BGA256"
     s.text(20, 22, "FPGA: Lattice ECP5 LFE5U-25F-7BG256I, 32 MB SDRAM, 16 MB flash, clocks, configuration", size=3.0, bold=True)
     note(ctx, 20, 26, "One box per I/O bank, in the position the bank has on the package:\n"
-                      "7 and 6 on the west (ADC above, DAC below); 0 and 1 on the north (clocks, I2C, LEDs, buttons; the SDRAM);\n"
-                      "2 and 3 on the east (Ethernet and HDMI; SD card, USB, serial, Pmods); 8 on the south (sysCONFIG: SPI flash, JTAG, slow controls).\n"
+                      "7 and 6 on the west (ADC above, DAC below); 0 and 1 on the north (the SDRAM; clocks, I2C, LEDs, buttons);\n"
+                      "2 and 3 on the east (Ethernet, HDMI, USB USER, serial; SD card, Pmods, RGB LED); 8 on the south (sysCONFIG: SPI flash; JTAG; ADC and DAC controls).\n"
                       "Every ball is named by its ball number; a PCLK is a primary clock input.\n"
                       "The pin plan is generated (gen/fpga.py) and the same table writes the .lpf and the LiteX platform file.", w=260, size=1.1)
     hp = []
@@ -127,7 +127,7 @@ def draw(sch, ids, fpga):
     u8 = U(8, 420.0, 310.0, (400.0, 276.0), (400.0, 344.0))
 
     # ---- bank 0: clocks, I2C, LEDs, buttons, SDRAM extras ------------------------------
-    s.text(255.0, 82.0, "bank 0", size=1.4, bold=True)
+    s.text(255.0, 82.0, "bank 0: SDRAM, clocks, LEDs, buttons", size=1.4, bold=True)
     # one vertical channel per clock, left of the symbol (see the module docstring)
     chan = {"I2C_SDA": 217.17, "I2C_SCL": 219.71, "CLK_EXT": 222.25, "CLK_OUT": 224.79,
             "CLK_SI2": 227.33, "CLK_SI1": 229.87, "CLK_SI0": 232.41, "CLK_TCXO": 234.95}
@@ -240,7 +240,7 @@ def draw(sch, ids, fpga):
     rh = R(ctx, 2420, "200k", cp[0] + 10.16, yh, horiz=True, ref="R5428"); ch_ = C(ctx, 2420, "22pF", cp[0] + 1.27, yh, horiz=True, ref="C5425")
     s.wire(xs, cp[1], xs, yh); s.junction(xs, cp[1]); s.wire(xs, yh, *ch_.pin(1)); s.wire(*ch_.pin(2), *rh.pin(1)); s.wire(*rh.pin(2), co[0] + 2.54, yh); s.wire(co[0] + 2.54, yh, co[0] + 2.54, ye); s.junction(co[0] + 2.54, ye)
     s.wire(*co, *re_.pin(1)); to_bank("CLK_EXT", *re_.pin(2))
-    note(ctx, xe - 15.0, ye + 38.0, "10 MHz sine from a GPSDO (0.3 V peak or more), or any 0.5 to 3.3 V square wave to 80 MHz. 50 Ω if the shunt is in. "
+    note(ctx, xe - 15.0, ye + 38.0, "10 MHz sine from a GPSDO (0.3 V peak or more), or any 0.5 to 3.3 V square wave to 80 MHz. 50 Ω if the shunt is in (then 2.2 V rms at most: R5421, 0.1 W). "
                                    "AC coupled into a TLV3501 comparator on the ADC's low-noise 3.3 V through 1 kΩ, which holds its input clamps under 10 mA "
                                    "for a ±10 V generator: +IN biased to mid-rail through 10 kΩ, -IN at mid-rail, 15 mV of hysteresis at each edge, 4.5 ns. "
                                    "The FPGA's PLL locks to it: 10 MHz or more for its jitter specification.", w=175, size=0.9)
@@ -296,7 +296,7 @@ def draw(sch, ids, fpga):
                  ref_at=(xc + 2.6, ytop + 13.9), val_at=(xc + 2.6, ytop + 19.3), lcsc="C2290", fsize=1.0)      # (value under the light arrows, 2.54 right of the body: the anchors snap to 1.27, and at +1.27 the value touched an arrowhead)
         ka, an = d.pin(1), d.pin(2)
         s.wire(*r.pin(2), *an); gnd(ctx, *ka, stub=2.54)
-    s.text(cols["LED0"] - 1.0, ytop + 30.0, "user LEDs 0-7, white, active high, ~1 mA; on the board LED7 is the left end", size=0.85)
+    s.text(cols["LED0"] - 1.0, ytop + 30.0, "user LEDs 0-7, white, active high, ~0.6 mA; on the board LED7 is the left end", size=0.85)
     for i in range(2):
         xc = cols["BTN%d" % i]; yn = ytop + 7.62
         s.wire(xc, ytop, xc, yn); s.junction(xc, yn)
@@ -337,7 +337,7 @@ def draw(sch, ids, fpga):
     hp += [("DAC_P1_D[13..0]", "output"), ("DAC_P2_D[13..0]", "output"), ("DAC_WRT1", "output"), ("DAC_WRT2", "output"), ("DAC_CLK1", "output"), ("DAC_CLK2", "output")]
 
     # ---- bank 1 + bank 0 extras: SDRAM -----------------------------------------------------
-    s.text(395.0, 73.0, "bank 1: SDRAM", size=1.4, bold=True)
+    s.text(395.0, 73.0, "bank 1: SDRAM, LEDs, I2C", size=1.4, bold=True)
     sd = part(ctx, ids["sdram"], "U305", "W9825G6KH-6", "TSOP54", 580.0, 120.0, ref_at=(560.0, 77.0), val_at=(560.0, 166.0))
     sd_names = {"SDRAM_A%d" % i: "A%d" % i for i in range(13)}
     sd_names.update({"SDRAM_DQ%d" % i: "DQ%d" % i for i in range(16)})
@@ -420,11 +420,11 @@ def draw(sch, ids, fpga):
     s.nc(*sd.pin("40"))
     decouple(ctx, 2500, 660.0, 70.0, "+3V3", ["10uF", "100nF", "100nF", "100nF", "100nF"], label="SDRAM: 100 nF per VDD/VDDQ pair")
     note(ctx, 560.0, 180.0, "Any address or data bit can be swapped for routing: the SDRAM controller does not care which ball is A5. "
-                            "Clocked by an FPGA ODDR at up to 100 MHz, no termination, 3.3 V LVCMOS.", w=150, size=0.9)
+                            "Clocked by an FPGA ODDR at up to 100 MHz, inverted (rev A: in phase it failed, inverted no error at 62.5 MHz); no termination, 3.3 V LVCMOS.", w=150, size=0.9)
 
     # ---- bank 2: Ethernet and GPDI; bank 3: SD, USB, UART, Pmods ----------------------------------
     xr_ = 760.0
-    s.text(615.0, 219.0, "bank 2: Ethernet, HDMI", size=1.4, bold=True)
+    s.text(615.0, 219.0, "bank 2: Ethernet, HDMI, USB USER, serial", size=1.4, bold=True)
     unit_bus(ctx, u2, ["ETH_TXD%d" % i for i in range(3, -1, -1)], "ETH_TXD[3..0]", inv, 700.0, xr_, "output", elsewhere=stray)
     unit_bus(ctx, u2, ["ETH_RXD%d" % i for i in range(3, -1, -1)], "ETH_RXD[3..0]", inv, 710.0, xr_, "input", elsewhere=stray)
     for sname, sh in (("ETH_TXC", "output"), ("ETH_TX_CTL", "output"), ("ETH_RXC", "input"), ("ETH_RX_CTL", "input"),
@@ -435,7 +435,7 @@ def draw(sch, ids, fpga):
         single(ctx, u2, sname, inv, xr_, sh, side="right")
         hp.append((sname, sh))
     hp += [("ETH_TXD[3..0]", "output"), ("ETH_RXD[3..0]", "input")]
-    s.text(615.0, 357.5, "bank 3: SD card, USB, serial, Pmods", size=1.4, bold=True)
+    s.text(615.0, 357.5, "bank 3: SD card, Pmods, RGB LED", size=1.4, bold=True)
     for sname, sh in (("SD_CLK", "output"), ("SD_CMD", "bidirectional"), ("SD_D0", "bidirectional"), ("SD_D1", "bidirectional"),
                       ("SD_D2", "bidirectional"), ("SD_D3", "bidirectional"), ("SD_CD", "input"), ("USB_DP", "bidirectional"), ("USB_DN", "bidirectional"),
                       ("USB_PULLUP", "output"), ("UART_RX", "input"), ("UART_TX", "output")):
@@ -506,7 +506,7 @@ def draw(sch, ids, fpga):
     s.text(xg - 22.0, yg_ + 12.5, "RGB LED (common anode): drive a cathode low to light it", size=0.85)      # (clear of Pmod B's ground)
 
     # ---- bank 8: flash, config, JTAG, slow controls ------------------------------------------------
-    s.text(395.0, 258.0, "bank 8: sysCONFIG, flash, JTAG, slow controls", size=1.4, bold=True)
+    s.text(395.0, 258.0, "bank 8: sysCONFIG, flash, JTAG, ADC and DAC controls", size=1.4, bold=True)
     fl = part(ctx, ids["flash"], "U306", "W25Q128JVSIQ", "SOIC8W", 330.0, 262.0, ref_at=(312.0, 235.0), val_at=(312.0, 284.0))      # (the box grew for its VCC/GND names: the designator above the capacitor's)
     # six wires, top to bottom in the same order on both sides, so the channels never cross
     fmap = {"FLASH_IO2": "3", "FLASH_IO3": "7", "FLASH_CS_N": "1", "FLASH_IO1": "2", "FLASH_IO0": "5", "FLASH_SCK": "6"}
@@ -561,8 +561,8 @@ def draw(sch, ids, fpga):
     note(ctx, 540.0, 352.0, "JTAG header: the same four signals the FT2232H drives (USB sheet).\n"
                             "TCK pulled down, TMS/TDI/TDO pulled up (Lattice checklist).\n"
                             "To use an external programmer here, fit JP501 FTDI OFF (USB sheet) first:\n"
-                            "it holds the FT2232H in reset, so its TXD / TCK output cannot fight.\n"
-                            "These four local labels and the SDRAM bus members\nare the only labels on this sheet.", w=130, size=0.9)
+                            "it holds the FT2232H in reset, so its outputs cannot fight.\n"
+                            "The four labels are the same four at bank 8's JTAG pins.", w=130, size=0.9)
     for sname, sh in (("ADC_DCS", "output"), ("ADC_DFS", "output"), ("ADC_PDWN_A", "output"), ("ADC_PDWN_B", "output"), ("DAC_MODE", "output"), ("DAC_SLEEP", "output")):
         if bank_of[sname] == "8":
             p = u8.pin(inv[sname]); s.wire(*p, 345.0, p[1]); s.hlabel(345.0, p[1], sname, shape=sh, rot=180)
@@ -594,8 +594,8 @@ def draw(sch, ids, fpga):
     for pt in gp:
         s.wire(*pt, pt[0], yg)
     s.wire(min(q[0] for q in gp), yg, max(q[0] for q in gp), yg); gnd(ctx, max(q[0] for q in gp), yg, stub=2.54)
-    s.text(30.0, 480.0, "FPGA power: 6 x VCC (1.1 V core), 2 x VCCAUX (2.5 V through a ferrite), 13 x VCCIO (3.3 V, all banks), 27 x GND", size=1.0, bold=True)
-    decouple(ctx, 2800, 215.0, 490.0, "+1V1", ["22uF", "10uF", "10uF", "10uF", "100nF", "100nF", "100nF", "100nF", "100nF", "100nF"], label="VCC: 3 x 10 µF + 100 nF per pin (Lattice checklist)", small="C0402B")
+    s.text(30.0, 462.0, "FPGA power: 6 x VCC (1.1 V core), 2 x VCCAUX (2.5 V through a ferrite), 13 x VCCIO (3.3 V, all banks), 27 x GND", size=1.0, bold=True)
+    decouple(ctx, 2800, 215.0, 490.0, "+1V1", ["22uF", "10uF", "10uF", "10uF", "100nF", "100nF", "100nF", "100nF", "100nF", "100nF"], label="VCC: 22 µF + 3 x 10 µF + 100 nF per pin (Lattice checklist)", small="C0402B")
     fb = FB(ctx, 2810, 215.0, 517.0, horiz=True); s.wire(*fb.pin(1), 215.0 - 7.62, 517.0); rail(ctx, 215.0 - 7.62, 517.0, "+2V5", stub=5.08)
     s.wire(*fb.pin(2), 235.0, 517.0); pwr_flag(ctx, 227.0, 517.0)
     decouple(ctx, 2810, 235.0, 517.0, "+2V5_AUX", ["4.7uF", "100nF", "100nF"], label="VCCAUX: ferrite + 4.7 µF + 100 nF per pin (U603: 10 µF at most in all)", small="C0402B")

@@ -49,7 +49,7 @@ board made for them:
 
 ## Status of rev A
 
-Two boards were assembled. One has been powered, on 2026-11-16 and 17.
+Two boards were assembled. One of them, board A, has been in use since 2026-11-16.
 
 | | status | detail |
 |---|---|---|
@@ -62,10 +62,13 @@ Two boards were assembled. One has been powered, on 2026-11-16 and 17.
 | DAC, both channels | **works** | clean at 187.5 MS/s |
 | Gigabit Ethernet | **works** | both ADCs at 25 MS/s into GNU Radio: 858 Mbit/s, no packet lost |
 | RISC-V Linux | **boots** | LiteX with a VexRiscv core at 50 MHz, Linux 6.12, loaded over the network |
-| Second USB-C, the FPGA's own | does not work | cause not found |
+| Second USB-C, the FPGA's own | unreliable | a PC did not see it at full speed in November; it has since 2026-12-25, now and then slowly. Cause not found |
 | microSD | works | two cards read on four lines at 25 and 50 MHz, every CRC right (2026-12-24); November's silence was our gateware |
 | Pmod sockets | wrong | mirrored against the Pmod standard; rev B follows it |
-| HDMI, LED driver, photodiode receiver | not tested yet | |
+| LED driver | **works** | 20.0 mA out at J210 LED EXT (2026-12-25), measured with a jumper in place of the LED |
+| On-board red LED | dead as built | its footprint is backwards; rev B has another part |
+| Photodiode receiver | **works** | sees room light and a person's shadow; the path from LED to photodiode not tried yet |
+| HDMI | not tested yet | |
 | The second assembled board | not powered yet | |
 
 Signals near full scale read up to 4 % low when the other ADC channel is idle: the ADC's reference mode pin is wired wrong
@@ -92,11 +95,12 @@ core. Every fault and its fix for rev B: [`bringup/REVB.md`](bringup/REVB.md).
 | ADC reference | each channel's gain shifts with the other's level, up to 88 codes of 4096 | each channel has its own reference (the mode pin goes to ground). Not yet measured: test this first |
 | Second USB-C | did not attach in November; attaches since 2026-12-25, now and then slowly | a plain 1.5 kΩ pull-up in place of a diode and 1 kΩ. Rev A's fault was never found, so test this too |
 | Pmod sockets | mirrored | the standard's order. **A plug made for rev A's order does not fit rev B pin for pin** |
-| microSD | works | adds card detect, a series resistor on the clock and three test pads |
+| microSD | works | adds card detect, a series resistor on the clock and four test pads (clock, command, data 0, ground) |
 | LED driver | drew no current | a new range (22 mA at full scale) and a steadier loop. Rev A's circuit measured good on 2026-12-25; why its LED stayed dark in November is not known |
 | On-board red LED | backwards | another part, the right way round |
 | ADC preamps, photodiode | the two channels share supply noise | each preamp, and the photodiode, has its own filter on -4.2 V |
 | CLK IN | miscounts slow, small sine waves | hysteresis |
+| Ethernet chip's reset at power-up | about 4.4 ms by its parts' values; its maker asks for 10 | about 20 ms |
 | Labels | RAILS and the bench input easy to misread | each rail's name beside its pin; +5V and GND in large type |
 
 The FPGA is the same chip in a faster grade, because that is the one JLCPCB has in stock. The converters, the clock generator,
@@ -149,8 +153,8 @@ Jason Gallicchio designed this with Claude (Anthropic's Fable 5.1, Opus 5.5 and,
 |---|---|---|
 | Design, to the order at JLCPCB | 2026-10-01 to 2026-10-09 | 9 |
 | Boards delivered | 2026-11-05 | |
-| Bring-up and debugging so far | 2026-11-16 to 2026-11-17 | 2 |
-| Rev B: schematic, board and release, not ordered yet | 2026-12-25 | 1 |
+| Bring-up and debugging so far | 2026-11-16 to 2026-11-18, 2026-12-23 to 2026-12-26 | 7 |
+| Rev B: schematic, board and release, not ordered yet | 2026-12-25, corrected 2026-12-26 and 2026-12-29 | 3 |
 
 Every prompt and every response is kept: [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md).
 

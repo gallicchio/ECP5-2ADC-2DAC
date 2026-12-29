@@ -3223,7 +3223,7 @@
 		)
 		(uuid "82327a3a-4e80-0c59-519e-285b19fa8768")
 	)
-	(text "MDIO, INTB, RST: 4.7 k up\n(MDIO's 1.5 k is for a long bus)\nRST: 330 Ω + 1 µF, ~10 ms after power"
+	(text "MDIO, INTB, RST: 4.7 k up\n(MDIO's 1.5 k is for a long bus)\nRST: 330 Ω + 4.7 µF: low for ~20 ms after\npower (the PHY asks for 10 ms or more)"
 		(exclude_from_sim no)
 		(at 62.23 121.92 0)
 		(effects
@@ -3256,7 +3256,7 @@
 		)
 		(uuid "98723b38-2795-7c6f-1337-1e42e602ef02")
 	)
-	(text "22 Ω series resistors: source termination belongs at the driver, so\nTX (FPGA -> PHY) wants its resistors at the FPGA end and RX (PHY -> FPGA) at the PHY end.\nThis board stands both columns beside the PHY (the TX ones move to the FPGA in rev B)."
+	(text "22 Ω series resistors: source termination belongs at the driver.\nRX (PHY -> FPGA) has it there, on the PHY's side. TX (FPGA -> PHY) stands on the PHY's side\ntoo, its far end: left so in rev B, as rev A runs gigabit both ways without an error."
 		(exclude_from_sim no)
 		(at 80.01 53.34 0)
 		(effects
@@ -10382,7 +10382,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "4.7uF"
 			(at 130.81 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10429,7 +10429,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C52923"
+		(property "LCSC" "C6119770"
 			(at 128.27 172.72 0)
 			(hide yes)
 			(show_name no)

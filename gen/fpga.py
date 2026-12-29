@@ -80,10 +80,10 @@ def side_of(d):
 # in LOGICAL order, sort key for the balls).  The bank is chosen by the side
 # of the package the peripheral sits on (see pcb/floorplan.py, which places
 # the peripherals to match):
-#     bank 7  W upper   ADC (AD9238)            bank 6  W lower   DAC (AD9767)
-#     bank 0  N left    clocks, LEDs, buttons   bank 1  N right   SDRAM
-#     bank 2  E upper   RGMII, GPDI             bank 3  E lower   SD, USB, UART, PMODs
-#     bank 8  S         flash (sysCONFIG), slow controls
+#     bank 7  W upper   ADC (AD9238)                   bank 6  W lower   DAC (AD9767)
+#     bank 0  N left    SDRAM, clocks, LEDs, buttons   bank 1  N right   SDRAM, LEDs, I2C
+#     bank 2  E upper   RGMII, GPDI, USB, UART         bank 3  E lower   SD, PMODs, RGB LED
+#     bank 8  S         flash (sysCONFIG), JTAG, ADC and DAC controls
 # --------------------------------------------------------------------------
 def _bus(prefix, n, rev=False):
     r = range(n - 1, -1, -1) if rev else range(n)

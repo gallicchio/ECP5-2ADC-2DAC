@@ -3,7 +3,7 @@ FOOTPRINT vs ORDERED PART -- does the part fit the copper?
 
 board  ../ECP5-2ADC-2DAC.kicad_pcb
 BOM    release/ECP5-2ADC-2DAC_bom.csv
-run    2026-12-26T17:52:40-08:00
+run    2026-12-29T13:30:43-08:00
 495 footprint(s) placed, 1334 drill(s) on the board
 
   ok C1525       C_0402_1005Metric                            C0402              30 placement(s)
@@ -12,7 +12,7 @@ run    2026-12-26T17:52:40-08:00
   ok C23140      R_0603_1608Metric                            R0603              39 placement(s)
   ok C96446      C_0603_1608Metric                            C0603              8 placement(s)
   ok C96446      C_0603_1608Metric                            C0603              28 placement(s) bottom
-  ok C23162      R_0603_1608Metric                            R0603              22 placement(s)
+  ok C23162      R_0603_1608Metric                            R0603              23 placement(s)
   ok C23162      R_0603_1608Metric                            R0603              3 placement(s) bottom
   ok C25804      R_0603_1608Metric                            R0603              18 placement(s)
   ok C25804      R_0603_1608Metric                            R0603              2 placement(s) bottom
@@ -32,16 +32,16 @@ run    2026-12-26T17:52:40-08:00
   ok C45783      C_0805_2012Metric                            C0805              1 placement(s) bottom
   ok C85833      L_0603_1608Metric                            L0603              3 placement(s)
   ok C85833      L_0603_1608Metric                            L0603              4 placement(s) bottom
-  ok C4190       R_0603_1608Metric                            R0603              7 placement(s)
   !! C496551     SMA_BAT_Wireless_BWSMA-KWE-Z001              SMA-TH_BWSMA-KWE-Z 6 placement(s)
        names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 1.80 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
+  ok C4190       R_0603_1608Metric                            R0603              6 placement(s)
   ok C25819      R_0603_1608Metric                            R0603              6 placement(s) bottom
   ok C1555       C_0402_1005Metric                            C0402              4 placement(s)
   ok C1555       C_0402_1005Metric                            C0402              1 placement(s) bottom
-  ok C52923      C_0402_1005Metric                            C0402              2 placement(s)
-  ok C52923      C_0402_1005Metric                            C0402              3 placement(s) bottom
   ok C1559       C_0402_1005Metric                            C0402              5 placement(s)
   ok C23138      R_0603_1608Metric                            R0603              5 placement(s)
+  ok C52923      C_0402_1005Metric                            C0402              1 placement(s)
+  ok C52923      C_0402_1005Metric                            C0402              3 placement(s) bottom
   ok C19666      C_0603_1608Metric                            C0603              1 placement(s)
   ok C19666      C_0603_1608Metric                            C0603              3 placement(s) bottom
   !! C2500       SOT-23                                       SOT-23-3_L2.9-W1.6 2 placement(s)
@@ -90,6 +90,7 @@ run    2026-12-26T17:52:40-08:00
        land  worst pad-centre miss 0.196 mm (pad 4) at 180 deg, 5 pad(s) matched by name
   ok C2862740    SOT-23-5                                     SOT-23-5_L2.9-W1.6 2 placement(s) bottom
   ok C1567       C_0402_1005Metric                            C0402              1 placement(s) bottom
+  ok C6119770    C_0402_1005Metric                            C0402              1 placement(s)
   !! C692296     C_1812_4532Metric                            C1812              1 placement(s) bottom
        land  worst pad-centre miss 0.244 mm (pad 2) at 180 deg, 2 pad(s) matched by name
   ok C15195      C_0402_1005Metric                            C0402              1 placement(s)

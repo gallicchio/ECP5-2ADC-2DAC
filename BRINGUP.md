@@ -165,7 +165,7 @@ Left end, top to bottom, 17 mm apart: J301 **CLK IN**, J302 **CLK OUT**, J101 **
 **DAC 2 OUT** (each name and its limit printed under its SMA; ±1 V MAX IN on the ADCs, ±1 V MAX OUT on the DACs).  Right
 end, top to bottom: J401 **RJ45**, J501 **USB PROG**, J502 **USB USER**, J503 **mini-HDMI**, J304 **Pmod B**, J303 **Pmod A**; J504 microSD on
 the back.  Top edge: the TCXO X301, the Si5351 U301, the eight white LEDs LED0-7 (D301-D308) and the buttons SW301 **BTN0**
-(reset in the LiteX plan) and SW302 **BTN1**.  Bottom edge, left to right: SW101 (the noise resistors), J105 **NOISE**, D103
+(reset in the LiteX plan) and SW302 **BTN1**.  Bottom edge, left to right: SW101 (the noise resistors), J105 **EXT R**, D103
 the photodiode, J106 **PD EXT**, J109 **TAP TIA**, U606 (the -4.2 V pump), J602 **RAILS**, U601/U602 (the bucks), J601 **5V IN**,
 J603 **TAP -4V2**.  Middle: U1 the FPGA, U305 the SDRAM above it, U306 the flash and J305 **JTAG** and SW303 **PROGRAMN** below
 it; U103 the AD9238 and U201 the AD9767 to its left; U401 the PHY and U502 the FT2232H to its right; D309 the RGB LED by

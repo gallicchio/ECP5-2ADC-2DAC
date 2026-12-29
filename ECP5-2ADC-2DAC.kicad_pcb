@@ -33975,7 +33975,7 @@
 				)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "4.7uF"
 			(at 0 1.56 0)
 			(layer "F.Fab")
 			(uuid "9e812281-1a85-47d7-80db-72c5e7ab34ef")
@@ -34020,7 +34020,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C52923"
+		(property "LCSC" "C6119770"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -49755,7 +49755,7 @@
 				)
 			)
 		)
-		(property "Value" "NOISE"
+		(property "Value" "EXT R"
 			(at 0 5.32 0)
 			(layer "F.Fab")
 			(uuid "ff17884a-32bf-42cd-8b31-9700d0be1a13")
@@ -63716,7 +63716,7 @@
 				)
 			)
 		)
-		(property "Value" "2.2k"
+		(property "Value" "4.7k"
 			(at 0 1.73 0)
 			(layer "F.Fab")
 			(uuid "f8a5387b-27c7-475a-94ad-1281632ab8d3")
@@ -63761,7 +63761,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C4190"
+		(property "LCSC" "C23162"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

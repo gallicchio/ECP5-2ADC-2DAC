@@ -4963,7 +4963,7 @@
 		)
 		(uuid "0a0efca3-1ef6-f699-bef5-2199cb82d5f4")
 	)
-	(text "±1 V full scale at x1\n(±0.1 V at x10)\n50 Ω or high-Z: JP101\nDC coupled; clamps at\nthe rails (+5, -4.2 V)\n±8 V continuous, ±10 V brief\n(100 Ω 1206: 0.26 W at -10 V)"
+	(text "±1 V full scale at x1\n(±0.1 V at x10)\n50 Ω or high-Z: JP101\nDC coupled; clamps at\nthe rails (+5, -4.2 V)\nhigh-Z: ±8 V continuous,\n±10 V brief (100 Ω: 0.26 W)\n50 Ω in: 2.2 V rms (0.1 W)"
 		(exclude_from_sim no)
 		(at 21.59 93.98 0)
 		(effects
@@ -5020,6 +5020,17 @@
 			(justify left bottom)
 		)
 		(uuid "29a5dd4e-9732-338b-e49b-3013ecfc3740")
+	)
+	(text "from the FPGA: DCS = 1 duty-cycle stabiliser on,\nDFS = 0 offset binary / 1 two's complement"
+		(exclude_from_sim no)
+		(at 288.29 152.4 0)
+		(effects
+			(font
+				(size 0.85 0.85)
+			)
+			(justify right bottom)
+		)
+		(uuid "2cac0006-5c70-a34e-ed04-044b829fe87c")
 	)
 	(text "(50 Ω scope: x1/2)"
 		(exclude_from_sim no)
@@ -5230,17 +5241,6 @@
 		)
 		(uuid "7cc7a290-1612-ba63-1123-d39213430360")
 	)
-	(text "from the FPGA: DCS = duty-cycle stabiliser (only above 20 MSPS),\nDFS = 0 offset binary / 1 two's complement"
-		(exclude_from_sim no)
-		(at 288.29 152.4 0)
-		(effects
-			(font
-				(size 0.85 0.85)
-			)
-			(justify right bottom)
-		)
-		(uuid "7eeaa29d-901e-659a-fd4a-dd630d30a7ee")
-	)
 	(text "ADC B IN"
 		(exclude_from_sim no)
 		(at 21.59 205.74 0)
@@ -5297,6 +5297,17 @@
 		)
 		(uuid "94196e8d-0c57-02d8-4178-43ebf67d20a7")
 	)
+	(text "AVDD: 4 x 100 nF behind the chip"
+		(exclude_from_sim no)
+		(at 402.59 270.51 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "96cde7d5-b662-0981-5adc-ef97c655b67f")
+	)
 	(text "shunt: x1   open: x10"
 		(exclude_from_sim no)
 		(at 102.87 246.38 0)
@@ -5331,7 +5342,7 @@
 		)
 		(uuid "aa7b229b-b338-755b-61a6-7407e0c63904")
 	)
-	(text "±1 V full scale at x1\n(±0.1 V at x10)\n50 Ω or high-Z: JP201\nDC coupled; clamps at\nthe rails (+5, -4.2 V)\n±8 V continuous, ±10 V brief\n(100 Ω 1206: 0.26 W at -10 V)"
+	(text "±1 V full scale at x1\n(±0.1 V at x10)\n50 Ω or high-Z: JP201\nDC coupled; clamps at\nthe rails (+5, -4.2 V)\nhigh-Z: ±8 V continuous,\n±10 V brief (100 Ω: 0.26 W)\n50 Ω in: 2.2 V rms (0.1 W)"
 		(exclude_from_sim no)
 		(at 21.59 231.14 0)
 		(effects
@@ -5510,17 +5521,6 @@
 		)
 		(uuid "e080a7db-c5bf-a204-ef25-adde4b90cfc4")
 	)
-	(text "AVDD: one 100 nF per pin, at the pin"
-		(exclude_from_sim no)
-		(at 402.59 270.51 0)
-		(effects
-			(font
-				(size 1 1)
-			)
-			(justify left bottom)
-		)
-		(uuid "e0da4ffd-04b8-d064-2822-4bbc7bafd052")
-	)
 	(text "THS4521 fully differential driver, gain 1 (499 Ω / 499 Ω): 2 Vpp differential about VOCM"
 		(exclude_from_sim no)
 		(at 191.77 182.88 0)
@@ -5624,7 +5624,7 @@
 		)
 		(uuid "f8d1e097-2bf7-24c5-ff3d-15ebe5e80a4f")
 	)
-	(text_box "PD70-01C PIN photodiode: 400-1100 nm, about 60 % of its peak at\nthe red LED's 625 nm. Reverse biased 4.2 V into a\ntransimpedance amplifier, 10 kΩ: 10 mV per µA.\n2.2 pF across it: 9 MHz with the diode at 25 pF (4.2 V),\n0.5 dB of peaking (sim/tia.cir). An external diode or a\ncable adds capacitance and peaking: 3.3 pF flattens it.\nAn external photodiode plugs into J106 (cathode to the\ntop pin). Light makes the output go positive.\nAim it at the LED on another board's DAC 1 for the\nlock-in-across-the-room experiment."
+	(text_box "PD70-01C PIN photodiode: 400-1100 nm, about 60 % of its peak at\nthe red LED's 623 nm. Reverse biased 4.2 V into a\ntransimpedance amplifier, 10 kΩ: 10 mV per µA.\n2.2 pF across it: 9 MHz with the diode at 25 pF (4.2 V),\n0.5 dB of peaking (sim/tia.cir). An external diode or a\ncable adds capacitance and peaking: 3.3 pF flattens it.\nAn external photodiode plugs into J106: anode on pin 1 (A),\ncathode on pin 2 (K). Light makes the output go positive.\nAim it at the LED on another board's DAC 1 for the\nlock-in-across-the-room experiment."
 		(exclude_from_sim no)
 		(at 149.86 306.07 0)
 		(size 60.96 19.05)
@@ -5687,7 +5687,7 @@
 		)
 		(uuid "d17100d1-acd3-40a7-44e4-23acd2f89375")
 	)
-	(text_box "Either channel can select it (its SRC / ALT jumper).\nA resistor at room temperature makes √(4kTR) of noise:\n1.3 nV/√Hz at 100 Ω, 12.9 nV/√Hz at 10 kΩ.\nSwitch one in (the DIP switch) or plug your own\ninto J105. With both channels on the same resistor,\nthe cross-spectrum averages away each amplifier's\nown noise and leaves the resistor's. Switch 0 Ω in\nto measure the amplifiers alone."
+	(text_box "Either channel can select it (its SRC / ALT jumper).\nA resistor at room temperature makes √(4kTR) of noise:\n1.3 nV/√Hz at 100 Ω, 12.9 nV/√Hz at 10 kΩ.\nSwitch one in (the DIP switch) or plug your own\ninto J105 (EXT R). With both on the same resistor,\nthe cross-spectrum averages away each amplifier's\nown noise and leaves the resistor's. Switch 0 Ω in\nto measure the amplifiers alone."
 		(exclude_from_sim no)
 		(at 20.32 306.07 0)
 		(size 49.53 15.24)
@@ -25658,7 +25658,7 @@
 				(justify right top)
 			)
 		)
-		(property "Value" "NOISE"
+		(property "Value" "EXT R"
 			(at 17.78 365.76 0)
 			(show_name no)
 			(do_not_autoplace no)

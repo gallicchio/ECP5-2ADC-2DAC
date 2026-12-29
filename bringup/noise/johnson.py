@@ -2,7 +2,7 @@
 """Visit 3's noise source on board A (2026-11-18): the Johnson noise of SW101's resistors, seen by both ADCs at once.
 
 Set-up: JP102 (ADC A SRC) on NOISE, JP202 (ADC B SRC) on ALT with JP1203 on NOISE, so both preamps (U101, U102, OPA1612)
-look at the one node of J105 NOISE; all four GAIN shunts out (x10.1 x 10.1 each channel); SW101 one switch on: 0, 100,
+look at the one node of J105 EXT R; all four GAIN shunts out (x10.1 x 10.1 each channel); SW101 one switch on: 0, 100,
 1 k, 10 k ohm to ground (R1401-R1404).  The tutorial's fast.bit, both ADCs at 62.5 MS/s, 8192-pair records
 (`noise_rec.py`, then `noise_seq.py 12 40`: 40 captures a segment, 13 s, SW101 moved by hand; its log is
 `noise_seq_2026-11-18.log`).
