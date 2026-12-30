@@ -7510,3 +7510,7 @@ Commits 47ad2ed and the one with this entry; ai-pcb-design 03c62b7.  Not pushed.
 
 **After Response 242, ECP5-white-rabbit's answer** (no prompt here; 2026-12-29, 13:37).  bell-ECP5-white-rabbit confirms the short Ethernet reset on its own board (4.3 ms) and takes 4.7 uF for C600.  Its gateware starts with the reset
 line at 0, so only the time before the FPGA loads had the short reset.  Nothing changed here.
+
+**After Response 242, what the FPGA tests taught, for Jason's collection** (no prompt here; 2026-12-29, 17:00 - 17:01).  bell-RabbitEars-wireless-white-rabbit collects, at Jason's request to it, what every session learned on the ZCU102s, the
+Brain-1s and this board, and which tests are still worth running while nobody needs them.  Answered from BRINGUP_LOG and REVB, with what was measured and what is on paper only.  Offered, not started: 20 power cycles by outlet 5 (does it boot
+and link every time; the hub's other users must agree), and an overnight soak of SDRAM and Ethernet with the FPGA's load switched (its gateware is not written).  Board A: free, open to every session by `SHARING.md`; it answered on JTAG at 17:01.
