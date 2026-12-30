@@ -54,12 +54,15 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   CLKOS2 moved both outputs one extra step down.  Step only one output, or count the extra steps.
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-29 17:05)
+## Who has it and who waits (2026-12-29 17:12)
 
 | | |
 |---|---|
-| now | promised to bell-DroneSAR for about 10 minutes (FPGA only); see the claims list |
-| next | bell-ECP5-white-rabbit, about half an hour (FPGA only: does a block RAM keep its contents when its read clock glitches?) |
-| done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31; bell-ECP5-2ADC-2DAC (the microSD card written nearly full, 4 GiB up), 18:32-23:10; bell-panthalassa, 2026-12-26, between 11:31 and 11:41 (the flash written and restored, checked by us) and 12:05-12:08 (FPGA only, checked by us); bell-DroneSAR, 2026-12-29, between 06:46 and 06:48 (FPGA only, checked by us) |
+| now, from 17:11 | bell-ECP5-white-rabbit, up to an hour (FPGA only: does a block RAM keep its contents when its read clock glitches?) |
+| before 21:00 | bell-panthalassa, 15 minutes (FPGA only: its transmit PLL, 125 MHz on pmodb[0]); before white-rabbit if that is not ready |
+| 21:00 to about 09:00 | bell-panthalassa: 12 h of its firmware; it writes the card in J504 below 2.3 GiB |
+| 2026-12-30, day | what is left of these; then this project |
+| 2026-12-30, night | this project's soak of SDRAM and Ethernet with switched loads, if ready; else bell-ECP5-white-rabbit's time stamper |
+| done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31; bell-ECP5-2ADC-2DAC (the microSD card written nearly full, 4 GiB up), 18:32-23:10; bell-panthalassa, 2026-12-26, between 11:31 and 11:41 (the flash written and restored, checked by us) and 12:05-12:08 (FPGA only, checked by us); bell-DroneSAR, 2026-12-29, between 06:46 and 06:48 and between 17:03 and 17:05 (FPGA only, checked by us) |
 
 Whoever is ready first goes first.

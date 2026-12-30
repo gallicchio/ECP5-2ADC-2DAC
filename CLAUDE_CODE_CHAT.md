@@ -7519,3 +7519,7 @@ and link every time; the hub's other users must agree), and an overnight soak of
 Checked first (17:03, `v1b --only phase,noise`): both DAC -> ADC cables on, link 1000 Mb/s, 12 pass and the known USB USER fault; noise 0.71-0.73 codes rms, no tone above 0.08 codes peak but the 25 MHz clock (0.17).  Told yes.  It has mended its own reset (4.7 uF).
 
 **After Response 242, ECP5-white-rabbit waits for board A** (no prompt here; 2026-12-29, 17:05).  bell-ECP5-white-rabbit asks for half an hour, FPGA memory only: does an ECP5 block RAM lose its contents when its read clock glitches?  Never measured here.  Told yes, after DroneSAR.
+
+**After Response 242, board A's evening** (no prompt here; 2026-12-29, 17:05 - 17:12).  bell-DroneSAR found weak lines in the ADCs' noise (586 kHz, 121 kHz, 18.6 kHz) and asked which part makes them.  Measured here with the Ethernet chip running and in reset: the 122 kHz
+line is not that chip's and follows the load; 586 kHz was not seen in either state, at a limit of about the same size (BRINGUP_LOG).  bell-RabbitEars-wireless-white-rabbit made a timetable for the board, at Jason's request to it, and it is accepted: ECP5-white-rabbit now,
+panthalassa 15 minutes before 21:00 and 12 h after, this project's soak tomorrow night (`SHARING.md`).  The soak needs no new gateware, against what was said at 17:01.  No power cycle until GPSDO's session or Jason has agreed.
