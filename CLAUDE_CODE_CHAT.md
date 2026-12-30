@@ -7577,3 +7577,7 @@ Changed: `gen/parts.py`, `gen/sheet_usb.py`, the value and code of the two jacks
 **Checks:** ERC 0; power pins 214 of 214; pairs 0 failures; no overlapping text; the netlist's nets the same, two parts' values changed; DRC 0 errors, the 4 known warnings, 0 unconnected; schematic against board the same 55 known items; connectors, pads, mask, ink and placement checks pass.
 **Release made again (zip 12:55): all 16 gerber and drill files equal those of 2026-12-29 but for their dates.**  One line of the parts list differs, and the two jacks' placement points by 0.011 mm (JLCPCB's drawing of this part has another origin).  $747.17 (was $748.36).
 Stock at 12:56: nothing short for 2 boards; the jack 4,067 free.  Not pushed.
+
+## Prompt 245 2026-12-30 14:03
+
+It's fine to switch the outlet if you coordinate with the other sessions.

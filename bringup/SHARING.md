@@ -18,7 +18,8 @@ Since 2026-12-25 19:57 bell's big USB hub (bus 1, port 6) hangs on **outlet 5 of
 that hub.  Tested 19:58: outlet 5 off, board A off USB within 1 s; on again, everything on the hub back within 11 s, and the board had booted from its flash.
 `python3 bringup/power_cycle.py` does it, 15 s off, and says whether the power really went (`--dry` switches nothing).
 
-**Ask `bell-ECP5-2ADC-2DAC` for one; do not switch the outlet yourself.**  The hub also carries ZCU102 2's JTAG (210308AC676A) and serial port (CP2108 75829DA...), the
+**Ask `bell-ECP5-2ADC-2DAC` for one; do not switch the outlet yourself.**  Jason (2026-12-30 14:03): "It's fine to switch the outlet if you coordinate with the other sessions."  So each time: a yes for a named time from every session on
+bell, then the script looks once more for open ports and claims.  While another project has the board: `power_cycle.py --lent NAME` (loads nothing, opens no port).  ZCU102 number 2 stays up through it (its uptime after 20 cycles, bell-RabbitEars, 2026-12-30).  The hub also carries ZCU102 2's JTAG (210308AC676A) and serial port (CP2108 75829DA...), the
 GPSDO's E3646A and a 33120A by their serial adapters (A9PUYBUD, A9FCPFEW), and two FT230X (DK0AB7R6, DK0AA1W0): all drop off USB together, and `/dev/ttyUSB` numbers may
 change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU102 and the two Brain-1: never those.
 
@@ -49,7 +50,7 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   DAT0-DAT2 at 0).
 * A card left in the middle of a block (its design replaced while writing) often ignores 74 clocks and CMD0.  bell-panthalassa's cure, 20 of 20 right: CS low,
   600 bytes of FF, wait until it is not busy (0.6 s at most), CS high, then CMD0.
-  In native mode (bell-DroneChirp, 2026-12-30, so far 1 of 6 writes broken off by a reload): the card took CMD6 with a clean answer, never sent its 64 bytes and sat in its data
+  In native mode (bell-DroneChirp, 2026-12-30, 18 of 71 writes broken off by a reload, at 14:05): the card took CMD6 with a clean answer, never sent its 64 bytes and sat in its data
   state for minutes; CMD12 freed it at once and the next CMD6 was right.  So when CMD6 or a first read times out, start again from CMD12 and CMD0.  Our `sdprobe.py` tries
   CMD6 once: its "the card offers it and did not switch" can mean this, not a fault of the lines.
 * SDRAM: the chip's clock has to be inverted (REVB 19), from the first cycle on; the first word after a power-up was wrong once in 20 (REVB 45): test it before you trust it.
@@ -60,12 +61,12 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   BRINGUP_LOG).  Behind a clock that can break off, hold CEB low or the address still until the clock is good.
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-30 09:55)
+## Who has it and who waits (2026-12-30 14:14)
 
 | | |
 |---|---|
-| **now (from 09:55), to about 14:00** | bell-DroneChirp: its recorder on the card in J504 (native mode, from 8 GiB up; FPGA only), read back over the UART; no Ethernet.  Last in its slot, one write abandoned by a reload: the card may stay stuck until the next power cycle.  The 20 power cycles are over (09:50).  Five power cuts while it records: asked for, not agreed (Jason's to allow) |
-| 2026-12-30, from 14:00 | free |
+| **now, to about 15:30** | bell-DroneChirp: its recorder on the card in J504 (native mode, from 8 GiB up; FPGA only), read back over the UART; no Ethernet.  From 14:45 five power cuts by outlet 5 while it records (six at most) |
+| 2026-12-30, about 15:30 to 16:45 | this project: about 80 cold starts by outlet 5 with a test of the whole SDRAM (REVB 45), and between them a new bring-up design into the flash.  All thirteen sessions said yes to the hub going off between 14:45 and 16:45 |
 | 2026-12-30, night | this project's soak of SDRAM and Ethernet with switched loads, if ready; else bell-ECP5-white-rabbit's time stamper |
 | done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31; bell-ECP5-2ADC-2DAC (the microSD card written nearly full, 4 GiB up), 18:32-23:10; bell-panthalassa, 2026-12-26, between 11:31 and 11:41 (the flash written and restored, checked by us) and 12:05-12:08 (FPGA only, checked by us); bell-DroneSAR, 2026-12-29, between 06:46 and 06:48 and between 17:03 and 17:05 (FPGA only, checked by us); bell-ECP5-white-rabbit, 17:11 to 17:13 and 17:17 to 17:55, and bell-panthalassa, 17:13-17:16 and 17:55 to 2026-12-30 06:31 (FPGA only, and the card below 2.3 GiB; checked by us) |
 

@@ -9,6 +9,7 @@ Updated: **2026-12-30 12:56, by Claude (Prompt 244).  The project lives in its o
 
 **Next at the bench: nothing for Jason.**  Board A is shared among bell's sessions, by a timetable since 2026-12-29 (`SHARING.md`); the microSD tests are over.
 **Board A's power is switched from bell since 19:57: its USB hub is on outlet 5 of the networked mains strip** (`power_cycle.py`; `SHARING.md` says what else hangs on that hub).
+Jason allows switching it whenever the other sessions agree (Prompt 245, 2026-12-30).
 
 **Where we are (2026-12-25 16:33): REV B IS READY TO ORDER.**  `mfg/release/` (merge 480362c) has the ADC's reference wiring mended (REVB 27): DRC 0 errors, nothing
 unconnected, every release check passes.  **The release was made again on 2026-12-26, last at 17:53: ink under nine jacks' metal (REVB 38), C5811 4.7 uF for 10 (REVB 39), the planes 0.3 mm from the jacks' holes (REVB 40).  No track moved.**

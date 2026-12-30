@@ -86,7 +86,7 @@ class Fake(Bench):
     def close(s): pass
     def wr(s, r, v): s.scratch = v
     def rd(s, r): return s.scratch
-    def ident(s): return {'version': VERSION}
+    def ident(s): return {'version': s.version}
     def status(s): return {'pll_lock': True}
     def phy_id(s): return (0x1C, 0xC916)
     def phy_straps(s): return {'txdly': True, 'rxdly': True}
@@ -104,7 +104,7 @@ def guard(x, network_only=()):
     return why
 
 
-def cycle(x, k, off):
+def cycle(x, k, off, words=65536, patterns=tuple(range(7)), version=VERSION):
     r = {'k': k, 'at': time.strftime('%Y-%m-%d %H:%M:%S')}; before, o0, tty0 = x.devices(), x.outlets(), x.ttys()
     b = x.board(); mark = random.getrandbits(31) | 1; b.wr('SCRATCH', mark); assert b.rd('SCRATCH') == mark, 'the mark did not hold'; b.close()
     x.outlet(False); gone = False
@@ -122,10 +122,10 @@ def cycle(x, k, off):
         b = x.board(); r['version'] = b.ident()['version']; r['loaded_anew'] = b.rd('SCRATCH') != mark; r['pll'] = b.status()['pll_lock']; r['answers_s'] = round(x.now() - t, 1)
         r['phy_id'] = '%04x %04x' % tuple(b.phy_id()); r['straps'] = b.phy_straps(); s = b.phy_status()
         while not s['link_now'] and x.now() - t < 45: x.sleep(0.25); s = b.phy_status()
-        r.update(link=s['link_now'], speed=s['speed'], full_duplex=s['full_duplex'], link_seen_s=round(x.now() - t, 1), sdram=b.sdram_test(65536, pattern=k % 7, rdlat=5))
-        r['sdram_errors'] = r['sdram']['errors']; r['sdram_errors_again'] = b.sdram_test(65536, pattern=k % 7, rdlat=5)['errors']; b.close()
+        r.update(link=s['link_now'], speed=s['speed'], full_duplex=s['full_duplex'], link_seen_s=round(x.now() - t, 1), sdram=b.sdram_test(words, pattern=patterns[k % len(patterns)], rdlat=5))
+        r['sdram_errors'] = r['sdram']['errors']; r['sdram_errors_again'] = b.sdram_test(words, pattern=patterns[k % len(patterns)], rdlat=5)['errors']; b.close()
     except Exception as e: r['fault'] = f'{type(e).__name__}: {e}'[:200]
-    r['boot_ok'] = r.get('version') == VERSION and r.get('loaded_anew') is True and r.get('pll') is True and r.get('sdram_errors_again') == 0
+    r['boot_ok'] = r.get('version') == version and r.get('loaded_anew') is True and r.get('pll') is True and r.get('sdram_errors_again') == 0
     r['first_words_ok'] = r.get('sdram_errors') == 0                                             # wrong once on 2026-12-30: word 0, see scratch_2026-12-30
     r['link_ok'] = r.get('link') is True and r.get('speed') == 1000 and r.get('full_duplex') is True and r.get('straps') == {'txdly': True, 'rxdly': True} and r.get('phy_id') == '001c c916'
     return r
@@ -133,10 +133,11 @@ def cycle(x, k, off):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--n', type=int, default=20); ap.add_argument('--start', type=int, default=0, help='number of the first cycle, to go on after a stop'); ap.add_argument('--off', type=float, default=15.0); ap.add_argument('--out'); ap.add_argument('--look', action='store_true')
+    ap.add_argument('--n', type=int, default=20); ap.add_argument('--start', type=int, default=0, help='number of the first cycle, to go on after a stop'); ap.add_argument('--off', type=float, default=15.0); ap.add_argument('--words', type=int, default=65536, help='length of the SDRAM test; 16777216 is all four banks, about 5 s')
+    ap.add_argument('--patterns', default='0,1,2,3,4,5,6', help='taken in turn; 2,3 (5555 and aaaa first) differ from cells that wake up as 0000 or ffff'); ap.add_argument('--version', default=VERSION, help='of the design in the flash'); ap.add_argument('--out'); ap.add_argument('--look', action='store_true')
     ap.add_argument('--agreed', action='store_true', help='every session on bell has said yes'); ap.add_argument('--sim', action='store_true')
     ap.add_argument('--plant', choices=('busy', 'claim', 'noboot', 'nolink', 'missing', 'stuck', 'renumber', 'word0')); ap.add_argument('--network-only', action='append', default=[]); a = ap.parse_args()
-    x = Fake(a.plant) if a.sim else Bench()
+    x = Fake(a.plant) if a.sim else Bench(); x.version = a.version
     if a.look:
         w = guard(x, a.network_only); print('\n'.join(w) or 'nothing speaks against switching now'); print('on the hub:', x.devices()); return 1 if w else 0
     if not a.sim and not (a.agreed and a.out): ap.error('--agreed and --out are needed on the bench')
@@ -144,7 +145,7 @@ def main():
     for k in range(a.start, a.start + a.n):
         w = guard(x, a.network_only)
         if w: why = 'not switched: ' + '; '.join(w); break
-        r = cycle(x, k, a.off); R.append(r); ok = r['boot_ok'] and r['link_ok'] and r['first_words_ok']
+        r = cycle(x, k, a.off, a.words, tuple(int(p) for p in a.patterns.split(',')), a.version); R.append(r); ok = r['boot_ok'] and r['link_ok'] and r['first_words_ok']
         print(time.strftime('%H:%M:%S'), 'cycle', k + 1, 'ok, answers after %s s, link seen after %s s, ports moved: %s' % (r['answers_s'], r['link_seen_s'], r['ports_moved'] or 'none') if ok else 'FAULT ' + json.dumps(r), flush=True)
         if a.out:
             with open(a.out + '.jsonl', 'a') as f: f.write(json.dumps(r) + '\n')

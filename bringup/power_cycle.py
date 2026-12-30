@@ -3,6 +3,8 @@
 
     python3 bringup/power_cycle.py --dry        everything but the switching (it must say "never lost power")
     python3 bringup/power_cycle.py              outlet 5 off for 15 s and on again, then: did the board lose its power?
+    python3 bringup/power_cycle.py --lent NAME  the same for the project NAME, which has the board now and may be writing to its card: loads nothing,
+                                                opens no port; stops before switching if anyone but the board's user is on the hub (with --dry: only looks)
 
 How it tells: it first loads blink.bit into the FPGA's volatile memory.  If blink still greets afterwards, the board never lost its power (the hub
 can hold its ports up from the PC).  Its count is one digit and wraps, so the number itself proves nothing.  If the board answers as bringup.bit, it booted from its flash: the power went.
@@ -19,10 +21,11 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAB = os.path.expanduser('~/mudd/lab-instrument-control')
-sys.path[:0] = [os.path.join(HERE, '..', 'gateware', 'bringup', 'host'), LAB, os.path.join(LAB, 'synaccess')]
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'gateware', 'bringup', 'host'), LAB, os.path.join(LAB, 'synaccess')]
 import serial                                                                                       # noqa: E402
 
 OUTLET = 5
+NETWORK_ONLY = []
 HUB, BOARD = '1-6', '1-6.3.2'
 PORT = '/dev/serial/by-path/pci-0000:12:00.0-usb-0:6.3.2:1.1-port0'
 BLINK = os.path.join(HERE, '..', 'gateware', 'bringup', 'build', 'blink.bit')
@@ -61,12 +64,57 @@ def bringup_version():
         b.close()
 
 
+def lent(name, off, dry):
+    """The outlet off and on while another project has the board: neither the FPGA nor its port is touched."""
+    import bootcycles
+    x = bootcycles.Bench()
+    why = [u for u in x.users() if u.split(' ')[-1] != BOARD]
+    c = x.claims()
+    why += [f'claimed: {r} by {w}' for r, w in c if w not in (bootcycles.ME, name, *NETWORK_ONLY) and not r.startswith(bootcycles.OLD)]
+    why += [f'{who} does not hold {r}' for r, who in (('NP05B:5', bootcycles.ME), (bootcycles.ME + '@A', name)) if (r, who) not in c]
+    o0, before, tty0 = x.outlets(), x.devices(), x.ttys()
+    if not o0[OUTLET]:
+        why.append(f'outlet {OUTLET} is off already')
+    if BOARD not in before:
+        why.append('board A is not on USB')
+    if why:
+        sys.exit('nothing was switched: ' + '; '.join(why))
+    if dry:
+        say('dry: nothing speaks against switching; outlet left on')
+        return 0
+    gone = False
+    try:
+        x.outlet(False)
+        say(f'outlet {OUTLET} off')
+        end = time.monotonic() + off
+        while time.monotonic() < end:
+            gone = gone or HUB not in x.devices()
+            time.sleep(0.25)
+    finally:
+        x.outlet(True)
+        t = time.monotonic()
+        say(f'outlet {OUTLET} on')
+    while (x.devices() != before or not os.path.exists(PORT)) and time.monotonic() - t < 60:
+        time.sleep(0.25)
+    now, tty1 = x.devices(), x.ttys()
+    missing = sorted(d for d in before if now.get(d) != before[d])
+    moved = {d: [n, tty1.get(d)] for d, n in tty0.items() if tty1.get(d) != n}
+    ok = gone and not missing and x.outlets() == o0
+    say(f'{"ok" if ok else "FAULT"}: hub gone {gone}, all back after {time.monotonic() - t:.1f} s, missing {missing or "none"}, ports moved {moved or "none"}, other outlets as before {x.outlets() == o0}')
+    return 0 if ok else 1
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--by', default='ECP5-2ADC-2DAC', help='the project that holds the claim NP05B:5')
     ap.add_argument('--off', type=float, default=15.0, help='seconds without mains')
     ap.add_argument('--dry', action='store_true', help='switch nothing')
+    ap.add_argument('--lent', metavar='NAME', help='the project that has board A now: switch only, touch neither the board nor its port')
+    ap.add_argument('--network-only', action='append', default=[], help="with --lent: a project whose claims may stand, for it reaches its boards over the network")
     a = ap.parse_args()
+    NETWORK_ONLY.extend(a.network_only)
+    if a.lent:
+        return lent(a.lent, a.off, a.dry)
     from synaccess_NP05B import NP05B
     strip = NP05B(by=a.by)
     before = strip.outlets()
