@@ -7539,3 +7539,6 @@ morning.  **Set for 2026-12-30, 09:30 to about 10:00.**  All ten sessions on bel
 GPSDO has no session here: its campaign ended on 2026-12-20, its timed job on bell copies files over the network, and no program has its two ports on the hub open.  By its USB path ZCU102 1 is on another hub, not on this one.
 `bringup/bootcycles.py` looks before every single cycle for open ports, debug servers and claims, and stops, the outlet on, if it finds one, if the power did not go or if a device does not come back.  RabbitEars tests its boards over the network in that hour: its claims may stand,
 an open port may not.  It also notes whether each serial port comes back under its number.  Simulated only: a clean run and seven planted faults, each stopped or counted; the guards alone tried on the real bench at 17:31, where they refused, rightly.  Nothing was switched.
+
+**After Response 243, the block RAM result** (no prompt here; 2026-12-29, 17:57).  bell-ECP5-white-rabbit gave board A back at 17:55 (its report) with final figures: a block RAM of the ECP5 can lose words when only its read clock glitches, if the address moves and the port is enabled.
+They replace its preliminary ones in BRINGUP_LOG; the precaution is in `SHARING.md`.  It writes the shared rule itself.
