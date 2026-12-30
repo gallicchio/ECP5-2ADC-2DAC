@@ -7527,3 +7527,15 @@ panthalassa 15 minutes before 21:00 and 12 h after, this project's soak tomorrow
 **After Response 242, the soak's script, and two more loans** (no prompt here; 2026-12-29, 17:12 - 17:20).  `bringup/soak.py`: the whole SDRAM and the Ethernet path through the PHY's loopback, for hours, while the converters, HDMI and the PHY's reset are switched.  Simulated
 only: a clean run passes and two planted faults are found.  Two mistakes of the script itself were found on the way: the board's word counter counts writes and reads, and wraps to 0 at the full size.  Its frames are addressed to the board itself, so none could
 flood the lab's network.  It is a weak test of REVB 41.  Reported by their sessions: a spoilt read clock changes the contents of the ECP5's block RAMs (ECP5-white-rabbit, preliminary); panthalassa's transmit PLL locks 10 of 10 (BRINGUP_LOG).
+
+## Prompt 243 2026-12-29 17:28
+
+Yes you may switch outlet 5. Be sure that the other agents are not using any of the USB connections to the dev boards at the time, which all go through that hub.
+
+## Response 243 17:28 - 17:31 Opus 5.6
+
+(It answers the question of 17:20: 20 power cycles, to see whether board A boots and links on Ethernet at every power-up.)  **Not tonight:** ECP5-white-rabbit has board A, panthalassa has it from 21:00 for 12 h, and CostasLink's and RabbitEars' boards are claimed until the
+morning.  **Set for 2026-12-30, 09:30 to about 10:00.**  All ten sessions on bell were asked and all ten said yes: BenchPower, DroneChirp, CostasLink, BenchRF, panthalassa (once it has released the board), HertzToHeart, EGGdyCurrents, RabbitEars, ECP5-white-rabbit, DroneSAR.
+GPSDO has no session here: its campaign ended on 2026-12-20, its timed job on bell copies files over the network, and no program has its two ports on the hub open.  By its USB path ZCU102 1 is on another hub, not on this one.
+`bringup/bootcycles.py` looks before every single cycle for open ports, debug servers and claims, and stops, the outlet on, if it finds one, if the power did not go or if a device does not come back.  RabbitEars tests its boards over the network in that hour: its claims may stand,
+an open port may not.  It also notes whether each serial port comes back under its number.  Simulated only: a clean run and seven planted faults, each stopped or counted; the guards alone tried on the real bench at 17:31, where they refused, rightly.  Nothing was switched.

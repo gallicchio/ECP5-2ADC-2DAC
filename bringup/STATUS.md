@@ -4,7 +4,7 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-29 17:20, by Claude (Prompt 242).  The project lives in its own repository,
+Updated: **2026-12-29 17:31, by Claude (Prompt 243).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
 **Next at the bench: nothing for Jason.**  Board A is shared among bell's sessions, by a timetable since 2026-12-29 (`SHARING.md`); the microSD tests are over.
@@ -79,7 +79,7 @@ three-cornered hat are in the log (15:17-15:24).
 
 | | |
 |---|---|
-| **Board A is lent out tonight** (2026-12-29 17:20) | Who has it and who waits: the end of [`SHARING.md`](SHARING.md); to about 09:00 on 2026-12-30.  **Next for this project, once it is free:** `v1b --only phase` (it was lent three times unchecked), then `soak.py` for 2 minutes, its first run on the real board (only simulated so far), then the soak in the night of 2026-12-30.  Between loans it runs its flash's bring-up design (20261224).  **Leave it as cabled for two weeks.**  J303 and J304 are empty (Jason, 15:37); J502 USB USER goes to bell's hub, port 1-6.4.4.3. |
+| **Board A is lent out tonight** (2026-12-29 17:20) | Who has it and who waits: the end of [`SHARING.md`](SHARING.md); to about 09:00 on 2026-12-30.  **Next for this project, once it is free:** `v1b --only phase` (it was lent three times unchecked), then `soak.py` for 2 minutes, its first run on the real board (only simulated so far); at 09:30 20 power cycles by outlet 5 (`bootcycles.py --n 20 --network-only RabbitEars --agreed`; Jason allowed it on 2026-12-29 provided nobody uses the hub's USB then; all sessions said yes), then the soak in the night of 2026-12-30.  Between loans it runs its flash's bring-up design (20261224).  **Leave it as cabled for two weeks.**  J303 and J304 are empty (Jason, 15:37); J502 USB USER goes to bell's hub, port 1-6.4.4.3. |
 | **The next two weeks** (Jason, 2026-12-25 15:35) | No soldering today; board A stays as it is cabled for this session and DroneSAR.  The J108 TAP B pigtail stays on the scope's CH4 with the scope off (claim SDS2104X:4 kept).  Waiting for a day with an iron: REVB 27's two wires. |
 | **Sharing board A** | Open to every session on bell, its microSD card included (Jason, 2026-12-25, in this session).  How, what never to do, and who waits: [`SHARING.md`](SHARING.md). |
 | **microSD write test for DroneChirp-ECP5** | **Done, passed (2026-12-25): the card in J504 takes 12.5 MB/s for 2 h 45 min, 123.5 GB, without slowing down; longest pause 63.6 ms (limit 640).**  Also 20 MB/s for 90 s, 1 MB and 64 KB pieces, blocks written before.  One card of one kind.  Numbers: BRINGUP_LOG, `scratch_2026-12-25/sdwrite.json`.  **Jason chose the microSD card for DroneChirp-ECP5, not the eMMC (2026-12-26);** bell-kid-pcb-big-plans has been told. |
