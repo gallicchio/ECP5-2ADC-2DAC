@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "ECP5-2ADC-2DAC.kicad_sch")
-		(date "2026-12-29T13:30:22")
+		(date "2026-12-30T12:54:31")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -24019,11 +24019,11 @@
 		)
 		(comp
 			(ref "J501")
-			(value "USB4105-GF-A-060")
+			(value "USB4105-GF-A-120")
 			(footprint "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal")
 			(fields
 				(field
-					(name "LCSC") "C3025063")
+					(name "LCSC") "C5184243")
 				(field
 					(name "Footprint") "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal")
 				(field
@@ -24040,7 +24040,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C3025063")
+				(value "C5184243")
 			)
 			(property
 				(name "Sheetname")
@@ -24124,11 +24124,11 @@
 		)
 		(comp
 			(ref "J502")
-			(value "USB4105-GF-A-060")
+			(value "USB4105-GF-A-120")
 			(footprint "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal")
 			(fields
 				(field
-					(name "LCSC") "C3025063")
+					(name "LCSC") "C5184243")
 				(field
 					(name "Footprint") "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal")
 				(field
@@ -24145,7 +24145,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C3025063")
+				(value "C5184243")
 			)
 			(property
 				(name "Sheetname")

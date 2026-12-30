@@ -7565,3 +7565,15 @@ At 09:50 bell-ECP5-white-rabbit asked for Jason, who is buying parts, what of re
 **After Response 243, three parts bought** (no prompt here; 2026-12-30, 10:44 - 10:44).  By bell-ECP5-white-rabbit's word and its list, Jason bought rev B's three scarce parts at about 10:35: 3 AD9767ASTZRL, 2 AD9238BSTZ-65, 3 FT5HNBPK25.0-T1.  They lie in "My parts lib"; STATUS's ordering steps say to take them from there, and `consign_check.py` counts them.
 
 **After Response 243, DroneChirp's word at half time** (no prompt here; 2026-12-30, 12:52 - 12:52).  Half an hour each at 6.35 and 12.7 MB/s to the card, nothing lost; the SDRAM clean in nine passes of 32 MB and at every load.  After a write broken off by a reload the card once hung at CMD6 until a CMD12: noted in `SHARING.md`; it counts how often until about 13:45.
+
+## Prompt 244 2026-12-30 12:53
+
+Yes, switch to the sturdier USB-C jack and rebuild.
+
+## Response 244 12:53 - 12:56 Opus 5.6
+
+(It answers the question asked since 2026-12-29 18:01.)  **J501 USB PROG and J502 USB USER are USB4105-GF-A-120 (C5184243) again, as on rev A, for the -060 (C3025063): 1.20 mm shell stakes for 0.60.**  By GCT's drawing one land serves both; with the tolerance the stakes end 0.2 mm inside the board.
+Changed: `gen/parts.py`, `gen/sheet_usb.py`, the value and code of the two jacks in the board file, DESIGN.md, `consign_check.py` (the -060 is now the stand-in).  The board was not routed again.
+**Checks:** ERC 0; power pins 214 of 214; pairs 0 failures; no overlapping text; the netlist's nets the same, two parts' values changed; DRC 0 errors, the 4 known warnings, 0 unconnected; schematic against board the same 55 known items; connectors, pads, mask, ink and placement checks pass.
+**Release made again (zip 12:55): all 16 gerber and drill files equal those of 2026-12-29 but for their dates.**  One line of the parts list differs, and the two jacks' placement points by 0.011 mm (JLCPCB's drawing of this part has another origin).  $747.17 (was $748.36).
+Stock at 12:56: nothing short for 2 boards; the jack 4,067 free.  Not pushed.

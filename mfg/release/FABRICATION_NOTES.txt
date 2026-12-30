@@ -1,4 +1,4 @@
-ECP5-2ADC-2DAC rev B -- FABRICATION NOTES (written 2026-12-29)
+ECP5-2ADC-2DAC rev B -- FABRICATION NOTES (written 2026-12-30)
 
 JLCPCB ORDER FORM -- set it top to bottom; the fields are in the form's own order (as of 2026-12-24; its defaults as of 2026-10-09).
 A line marked >> is NOT JLCPCB's default: change it, and do not leave the default named on its right.
@@ -96,7 +96,7 @@ Hand solder (hand_solder_bom.csv): nothing -- every part is assembled by JLCPCB;
 Coordinates: the board's corner is at (25, 25) mm on KiCad's page (pcb/place.py OX, OY); the gerbers, the drill file and the CPL all use that frame, so they agree.
 End plates: end_panel_left/right.svg and .dxf (1:1, viewed from outside) with every connector's cutout; end_panels.txt lists them.  MEASURE which slot the board rides in and set PCB_TOP_ABOVE_FLOOR in mfg/end_panels.py before milling.
 
-COST ESTIMATE: 5 PCBs, 2 assembled, itemised as JLCPCB's cart is (fees calibrated against this board's real order on 2026-10-08 and 2026-10-09; parts from their live API on 2026-12-29):
+COST ESTIMATE: 5 PCBs, 2 assembled, itemised as JLCPCB's cart is (fees calibrated against this board's real order on 2026-10-08 and 2026-10-09; parts from their live API on 2026-12-30):
   PCB    engineering fee                                                $   33.00
   PCB    board (5 PCBs)                                                 $   13.20
   PCB    confirm production file                                        $    1.05
@@ -107,7 +107,7 @@ COST ESTIMATE: 5 PCBs, 2 assembled, itemised as JLCPCB's cart is (fees calibrate
   PCB    4-wire Kelvin test (5 PCBs)                                    $   17.89
   PCBA   setup fee                                                      $   51.50
   PCBA   stencil                                                        $   16.54
-  PCBA   components (97 lines, with JLCPCB's attrition, x 1.0066)       $  338.53
+  PCBA   components (97 lines, with JLCPCB's attrition, x 1.0066)       $  337.33
   PCBA   feeders loading fee (50 Extended codes x $2.7006)              $  135.03
   PCBA   SMT assembly (1657 pads x $0.0017 + $1.4873, x 2)              $    8.61
   PCBA   hand-soldering labour fee                                      $    3.61
@@ -118,7 +118,7 @@ COST ESTIMATE: 5 PCBs, 2 assembled, itemised as JLCPCB's cart is (fees calibrate
   PCBA   special components fee                                         $    0.12
   option bake components                                                $    8.00
   option depanel boards and edge rail                                   $    2.32
-  TOTAL  before shipping and duty                                       $  748.36  ($374 per assembled board)
+  TOTAL  before shipping and duty                                       $  747.17  ($374 per assembled board)
   US duty, DDP, about 35% of that: ~$262 more.  Shipping: $31.23, DHL Express (DDP), 2-4 business days, 0.47 kg: JLCPCB's estimate, 2026-10-09.
   (Rev A's cart of 2026-10-09, 5 PCBs and 2 assembled with the same options but for the baking, came to $727.90: PCB $159.17, PCBA $566.41, depanel $2.32.  This model gave $727.89 for it, without the baking.  JLCPCB's fees since then have not been seen.)
 

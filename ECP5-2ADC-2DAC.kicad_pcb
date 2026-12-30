@@ -1621,7 +1621,7 @@
 				)
 			)
 		)
-		(property "Value" "USB4105-GF-A-060"
+		(property "Value" "USB4105-GF-A-120"
 			(at 0 5.18 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -1655,7 +1655,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3025063"
+		(property "LCSC" "C5184243"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -47096,7 +47096,7 @@
 				)
 			)
 		)
-		(property "Value" "USB4105-GF-A-060"
+		(property "Value" "USB4105-GF-A-120"
 			(at 0 5.18 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -47130,7 +47130,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3025063"
+		(property "LCSC" "C5184243"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

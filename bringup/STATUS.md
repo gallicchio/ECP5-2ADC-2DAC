@@ -4,7 +4,7 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-29 17:31, by Claude (Prompt 243).  The project lives in its own repository,
+Updated: **2026-12-30 12:56, by Claude (Prompt 244).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
 **Next at the bench: nothing for Jason.**  Board A is shared among bell's sessions, by a timetable since 2026-12-29 (`SHARING.md`); the microSD tests are over.
@@ -13,7 +13,9 @@ Updated: **2026-12-29 17:31, by Claude (Prompt 243).  The project lives in its o
 **Where we are (2026-12-25 16:33): REV B IS READY TO ORDER.**  `mfg/release/` (merge 480362c) has the ADC's reference wiring mended (REVB 27): DRC 0 errors, nothing
 unconnected, every release check passes.  **The release was made again on 2026-12-26, last at 17:53: ink under nine jacks' metal (REVB 38), C5811 4.7 uF for 10 (REVB 39), the planes 0.3 mm from the jacks' holes (REVB 40).  No track moved.**
 **Made again on 2026-12-29 at 13:30, after every note on the sheets was checked against the board (Prompt 242): C4901 4.7 uF for 1, the Ethernet chip's reset (REVB 42); R7722 4.7 k for 2.2 k,
-one LED (REVB 43); the notes corrected (REVB 44).  Every gerber and drill file is the same as on 2026-12-26; only the parts list differs: use this one.**  $748.36 before shipping and duty.
+one LED (REVB 43); the notes corrected (REVB 44).**
+**Made again on 2026-12-30 at 12:55 (Prompt 244): the USB-C jacks J501 USB PROG and J502 USB USER are rev A's USB4105-GF-A-120 again, with 1.20 mm shell stakes.  Every gerber and drill file is still the same as on 2026-12-26;
+the parts list and the placement file differ: use this one.**  $747.17 before shipping and duty.
 Use only that zip: the gerbers from before 16:28 on 2026-12-25 carry the REVB 27 fault.  Board A works but for
 that fault, stays cabled on bell for two weeks, and is shared ("Now").
 The files at the top of the repository are rev B, and the release is `mfg/release/`.  Rev A, the two boards on the bench, is in `revA/`.  What
@@ -45,7 +47,7 @@ drive more capacitance than TI has proven; board A runs with the same parts.
    new parts whose rotation is predicted from JLCPCB's drawings and has not been seen in a preview.  Then the six edge SMAs (REVB 35).
 4. **Three parts are bought already (Jason, 2026-12-30, about 10:35) and lie in "My parts lib": in the parts list of the order take them from there, not from the shelf:** U201 AD9767ASTZRL (C653820), 3; U103 AD9238BSTZ-65 (C514277), 2,
    no spare; X301 FT5HNBPK25.0-T1 (C5742665), 3.  Enough for 2 boards.  Other projects' parts lie in the same library: only these are ours (`~/pcbs/GLOBAL_SOURCING.md`).  **Before paying:** `python3 tools/consign_check.py` for the rest
-   (2026-12-30 09:51: nothing short; the USB-C jack USB4105-GF-A-060 falling, 277 free for 4, with USB4105-GF-A-120 for the same land, 4,165).
+   (2026-12-30 12:56: nothing short; the USB-C jack USB4105-GF-A-120, 4,067 free for 4).
 5. **For the lab, when the boards arrive:** jumper shunts (11 a board), M3 standoffs and a mini-HDMI cable are somewhere in the lab (Jason, 2026-12-26).  To buy: one
    Hammond 1455Q1601 box, and one Yongu H23 as a sample of a cheaper box, in our section of `~/pcbs/BUY_FOR_LAB.md` (the list shared by all projects).  **When the H23 comes:
    `figs/h23_box_trial.png` and that section say what to do with it (board B, bare).**  Nothing on rev B is soldered by hand.  Once rev B is ordered, bring that section and `CONSIGNMENT.md`'s up to date.

@@ -359,7 +359,8 @@ its layers, the connectors' places, the converters and the clocks are as they we
 | Pin constraints | drive and edge for the pins that need them (HDMI, RGMII, the DAC clocks, the microSD clock); no pull on USB USER | rows 7, 8 |
 
 **Parts changed because JLCPCB cannot supply rev A's** (2026-12-25, `tools/consign_check.py`): U1 LFE5U-25F-**7**BG256**I** (a faster, industrial
-grade; the gateware is still built for grade 6), J501 and J502 USB4105-GF-A-060, U304 SN74LVC1G17QDBVRQ1, D103 PD70-01C/TR7.
+grade; the gateware is still built for grade 6), U304 SN74LVC1G17QDBVRQ1, D103 PD70-01C/TR7.  (J501 and J502 were USB4105-GF-A-060 from
+2026-12-25 to 2026-12-30; rev A's USB4105-GF-A-120 is on the shelf again and back on the board.)
 
 **Gates added to `build.py`**, each of which stops the build and each shown to fail on rev A's files: the voltage of every supply pin
 (`tools/check_power_pins.py`), every pair's polarity (`tools/check_pairs.py`), and the connectors as placed against their standards and their
@@ -370,8 +371,8 @@ added C6242, C6243, R1407 and C1404 and changed R2508, C2503 and R5428.  Left as
 draws them; the memory is optional), nothing that tells the FPGA whether USB USER has 5 V, and the ADC clocks' edges at the tools' default, as measured
 on rev A.
 
-**The USB-C jacks' shell stakes are 0.60 mm long** (rev A's 1.20 mm ones cannot be had at JLCPCB): they end inside the 1.6 mm board, soldered by the
-paste printed over their slots.  A weaker hold than rev A's: do not lift the board by a cable.
+**The USB-C jacks' shell stakes are 1.20 mm long, as on rev A** (Jason, 2026-12-30).  With their tolerance, 1.35 mm at most, they end inside the 1.55 mm board, soldered by
+the paste printed over their slots.  The -060 fits the same land, with 0.60 mm stakes and a weaker hold: only if the -120 sells out again.
 
 **Not done, and why:** the preamp's large-signal distortion above 2 MHz (row 21) wants another op-amp tried first; the cross-talk (22) and ADC B's
 steps (24) have no located cause; the rail monitor, the analog switches and the loopbacks (3-5) are new circuits.

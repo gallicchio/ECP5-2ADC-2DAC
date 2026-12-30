@@ -10,8 +10,8 @@ sits off them by about the same distance the other way, their library has change
   J303   C22373932  PinSocket_2x06_P2.54mm_Horizontal            moved (+1.270, +6.350) mm (x right, y up)
   J304   C22373932  PinSocket_2x06_P2.54mm_Horizontal            moved (+1.270, +6.350) mm (x right, y up)
   J305   C492405    PinHeader_1x06_P2.54mm_Vertical              moved (+6.350, -0.000) mm (x right, y up)
-  J501   C3025063   USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt moved (-1.314, -0.000) mm (x right, y up)
-  J502   C3025063   USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt moved (-1.314, -0.000) mm (x right, y up)
+  J501   C5184243   USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt moved (-1.303, -0.000) mm (x right, y up)
+  J502   C5184243   USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt moved (-1.303, -0.000) mm (x right, y up)
   J601   C492401    PinHeader_1x02_P2.54mm_Vertical              moved (+0.000, +1.270) mm (x right, y up)
   J602   C492426    PinHeader_2x09_P2.54mm_Vertical              moved (+10.160, +1.270) mm (x right, y up)
   JP101  C492401    PinHeader_1x02_P2.54mm_Vertical              moved (+1.270, -0.000) mm (x right, y up)
@@ -60,8 +60,8 @@ Not yet seen right in a preview:
       value JTAG; predicted correction 270, from the top-side fit at 90 deg, 6 pads by number, worst 0.00 mm
   J401                         C386757      RJ45-TH_R-RJ45R08P-C000
       value RJ45; predicted correction 0, from the top-side fit at 0 deg, 14 pads by number, worst 0.01 mm
-  J501, J502                   C3025063     USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal
-      value USB4105-GF-A-060; predicted correction 0, from the top-side fit at 0 deg, 8 pads by number, worst 0.00 mm
+  J501, J502                   C5184243     USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal
+      value USB4105-GF-A-120; predicted correction 0, from the top-side fit at 0 deg, 8 pads by number, worst 0.00 mm
   J503                         C2682170     HDMI-SMD_A71-05H4-111N1
       value mini HDMI; predicted correction 0, from the top-side fit at 0 deg, 23 pads by number, worst 0.01 mm
   J504                         C91145       TF-SMD_TF-01A

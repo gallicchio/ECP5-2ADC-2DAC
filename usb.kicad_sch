@@ -12455,7 +12455,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "USB4105-GF-A-060"
+		(property "Value" "USB4105-GF-A-120"
 			(at 53.34 134.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12502,7 +12502,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C3025063"
+		(property "LCSC" "C5184243"
 			(at 49.53 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -15174,7 +15174,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "USB4105-GF-A-060"
+		(property "Value" "USB4105-GF-A-120"
 			(at 53.34 304.8 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15221,7 +15221,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C3025063"
+		(property "LCSC" "C5184243"
 			(at 49.53 279.4 0)
 			(hide yes)
 			(show_name no)

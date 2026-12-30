@@ -3,7 +3,7 @@ FOOTPRINT vs ORDERED PART -- does the part fit the copper?
 
 board  ../ECP5-2ADC-2DAC.kicad_pcb
 BOM    release/ECP5-2ADC-2DAC_bom.csv
-run    2026-12-29T13:30:43-08:00
+run    2026-12-30T12:54:56-08:00
 495 footprint(s) placed, 1334 drill(s) on the board
 
   ok C1525       C_0402_1005Metric                            C0402              30 placement(s)
@@ -70,8 +70,8 @@ run    2026-12-29T13:30:43-08:00
   !! C22373932   PinSocket_2x06_P2.54mm_Horizontal            CONN-TH_HC-PM254-8 2 placement(s)
        names the land pattern fits to 0.000 mm but the two libraries number the pins differently -- by name the worst miss is 2.54 mm at pad 1.  Placement is fine; the NET on each pin is the thing to look at
        datum their origin sits at (-1.270, +6.350) mm in our footprint; the JLCPCB CPL is moved there
-  !! C3025063    USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt USB-C-SMD_GT-USB-7 2 placement(s)
-       datum their origin sits at (-0.000, -1.314) mm in our footprint; the JLCPCB CPL is moved there
+  !! C5184243    USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt USB-C-SMD_MC-311D  2 placement(s)
+       datum their origin sits at (-0.000, -1.303) mm in our footprint; the JLCPCB CPL is moved there
   ok C2150       SOT-23                                       SOT-23-3_L2.9-W1.3 2 placement(s)
   ok C17901      R_1206_3216Metric                            R1206              2 placement(s)
   ok C22859      R_0603_1608Metric                            R0603              2 placement(s) bottom

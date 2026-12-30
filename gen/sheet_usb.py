@@ -11,7 +11,7 @@ def usbc(ctx, ref, x, y, ids, name, base):
     D- and VBUS nodes to its right; the VBUS wire runs on past the CC
     resistors to (xv, y) so the ESD diode's supply pin can tie in there."""
     s = ctx.s
-    j = part(ctx, "Connector:USB_C_Receptacle_USB2.0_16P", ref, "USB4105-GF-A-060", "USBC", x, y,
+    j = part(ctx, "Connector:USB_C_Receptacle_USB2.0_16P", ref, "USB4105-GF-A-120", "USBC", x, y,
              ref_at=(x - 10.0, y - 23.0), val_at=(x + 3.5, y + 25.0))      # (value right of the GND stem since build 28: it ran through it)
     s.text(x - 10.0, y - 26.0, name, size=1.6, bold=True)
     vb = j.pin("A4"); cc1, cc2 = j.pin("A5"), j.pin("B5")

@@ -112,7 +112,7 @@ LCSC = {
     ("NCD1206R1", "LED1206"): ("C84270", "NationStar red 1206, 623 nm, 195 mcd, 25 mA max; green cathode mark on terminal 1; 94k free, $0.03 (rev A's 2835 went on backwards: REVB 33)"),
     ("DSWB04LHGET", "DIP4"): ("C99418", "4-way DIP switch (noise-source resistors), 51k in stock, $0.21"),
     ("TS-1088-AR02016", "SW_1088"): ("C720477", "Basic tactile switch, the one that fits (jlcbuild README)"),
-    ("USB4105-GF-A-060", "USBC"): ("C3025063", "USB-C 16P receptacle; the -120 of rev A (C5184243, sold out 2026-12-24) with 0.60 mm shell stakes; same land; 877 free, $1.20"),
+    ("USB4105-GF-A-120", "USBC"): ("C5184243", "USB-C 16P receptacle, 1.20 mm shell stakes, as on rev A; the -060 (C3025063, 0.60 mm) fits the same land; 4,165 free on 2026-12-30, $1.16"),
     ("BWSMA-KWE-Z001", "SMA"): ("C496551", "edge SMA, 158k in stock, $0.53 (hand soldered)"),
     ("R-RJ45R08P-C000", "RJ45"): ("C386757", "plain shielded RJ45, 53k in stock, $0.45 (through-hole; JLCPCB fits it)"),
     ("G2406S", "MAG24"): ("C507595", "1000BASE-T magnetics with 4 separate chip-side centre taps, 30k in stock, $0.47"),
@@ -174,7 +174,7 @@ CAP = {
 # hand-solder list.
 ALIASES = {"AD9238": "AD9238BSTZ-65", "AD9767": "AD9767ASTZRL", "OPA2810": "OPA2810IDR", "OPA1612": "OPA1612AIDR",
            "THS4521": "THS4521IDGKR", "mini HDMI": "A71-05H4-111N1", "microSD": "TF-01A", "SMA": "BWSMA-KWE-Z001",
-           "RJ45": "R-RJ45R08P-C000", "USBC": "USB4105-GF-A-060", "U.FL": "U.FL-R-SMT-1(80)"}
+           "RJ45": "R-RJ45R08P-C000", "USBC": "USB4105-GF-A-120", "U.FL": "U.FL-R-SMT-1(80)"}
 
 
 # Through-hole parts JLCPCB fits since 2026-10-06 (Jason: "even if it costs extra"; the USB-C's shell
