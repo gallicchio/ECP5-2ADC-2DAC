@@ -23,7 +23,7 @@ bench: "Now", first row.
 ## Ordering rev B
 
 **Not yet: "probably not going to order rev B at least for a week or two" (Jason, 2026-12-26), so not before about 2027-01-02 to 01-09.**  Until then the design may still change.
-On the day, step 4 matters: X301, the 25 MHz TCXO, had 19 free on 2026-12-25 and on 2026-12-26.
+On the day, step 4 matters: three parts are bought already and are taken from "My parts lib".
 The solder mask was measured on the plotted release (2026-12-26, `tools/mask_dams.py`, planted faults 4 of 4 found): 0 faults; narrowest strip between two nets' openings
 0.150 mm (JLCPCB asks 0.10), nearest other copper to an opening 0.115 mm (0.09), a track beside the FPGA's balls.  **If the copper changes before the order, run it again.**
 KiCad's own check does not look at the second distance while `solder_mask_to_copper_clearance` is 0 in the project's rules (bell-ECP5-white-rabbit, 2026-12-26; not tried here).
@@ -43,7 +43,9 @@ drive more capacitance than TI has proven; board A runs with the same parts.
    New since rev A: **Bake Components: Yes**, about $8 (the RGB LED D309 and the photodiode D103 are limited to 7 days out of their bags).  Rev A was ordered with No and its RGB LED works, so it is a precaution.
 3. **Read the placement preview** against `mfg/release/PLACEMENT_CHECKS.txt`, both sides.  First D103 (the photodiode) and D201 (the red LED): both are
    new parts whose rotation is predicted from JLCPCB's drawings and has not been seen in a preview.  Then the six edge SMAs (REVB 35).
-4. **Before paying, if days have passed:** `python3 tools/consign_check.py`.  On 2026-12-28 (01:18) nothing had to be sent in; X301, the 25 MHz TCXO, had 20 free (19 on 2026-12-25); on 2026-12-29 at 18:00 still nothing, X301 20 free.  **Watch U201, the AD9767 DAC: 46 free on 2026-12-26, 26 on 2026-12-29;** the same chip in a tray, C578873, 4 free.
+4. **Three parts are bought already (Jason, 2026-12-30, about 10:35) and lie in "My parts lib": in the parts list of the order take them from there, not from the shelf:** U201 AD9767ASTZRL (C653820), 3; U103 AD9238BSTZ-65 (C514277), 2,
+   no spare; X301 FT5HNBPK25.0-T1 (C5742665), 3.  Enough for 2 boards.  Other projects' parts lie in the same library: only these are ours (`~/pcbs/GLOBAL_SOURCING.md`).  **Before paying:** `python3 tools/consign_check.py` for the rest
+   (2026-12-30 09:51: nothing short; the USB-C jack USB4105-GF-A-060 falling, 277 free for 4, with USB4105-GF-A-120 for the same land, 4,165).
 5. **For the lab, when the boards arrive:** jumper shunts (11 a board), M3 standoffs and a mini-HDMI cable are somewhere in the lab (Jason, 2026-12-26).  To buy: one
    Hammond 1455Q1601 box, and one Yongu H23 as a sample of a cheaper box, in our section of `~/pcbs/BUY_FOR_LAB.md` (the list shared by all projects).  **When the H23 comes:
    `figs/h23_box_trial.png` and that section say what to do with it (board B, bare).**  Nothing on rev B is soldered by hand.  Once rev B is ordered, bring that section and `CONSIGNMENT.md`'s up to date.

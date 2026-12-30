@@ -8,7 +8,7 @@
 Reads the codes the design orders (build/lcsc.json, which build.py writes from gen/parts.py) and asks JLCPCB's catalogue for
 each, live, past jlc_api's 24 h cache.  About 15 s; writes nothing.  Free stock is the smaller of stockCount and
 canPresaleNumber (some of the shelf is promised to other orders).  SHORT: less than the boards and JLCPCB's spares take.
-THIN: less than ten times that.  Exit 1 if a part is SHORT and no stand-in below covers it, 2 if a query failed.
+THIN: less than ten times that.  Pieces bought ahead (OWNED, below) count as free.  Exit 1 if a part is SHORT and no stand-in below covers it, 2 if a query failed.
 It cannot know whether an order is open or placed: bringup/STATUS.md and the end of CLAUDE_CODE_CHAT.md say.
 """
 import argparse, collections, json, os, sys
@@ -28,6 +28,9 @@ STANDINS = {
     "C3025063": [("C5184243", "rev A's jack: the same land, shell stakes 1.20 mm long, not 0.60")],
     "C131196": [("C145262", "rev A's photodiode, VBPW34S: the same land and polarity, 55 against 35 uA at 1 mW/cm2")],
 }
+
+# Bought ahead by Jason on 2026-12-30 for rev B, in "My parts lib" at JLCPCB (~/pcbs/GLOBAL_SOURCING.md, section 1).  Take a line out once an order has used it.
+OWNED = {"C653820": 3, "C514277": 2, "C5742665": 3}
 
 
 def ask(code):
@@ -67,6 +70,10 @@ def main():
             print("%-9s QUERY FAILED: %s" % (c, it)); continue
         need = len(refs[c]) * a.boards
         want, have = need + int(it.get("lossNumber") or 0), free(it)
+        own = OWNED.get(c, 0)
+        if own:
+            print("%-9s OWNED %d of %d needed for %d boards are in My parts lib%s" % (c, own, want, a.boards, "" if own >= want else ": the rest from the shelf"))
+        have += own
         state = "SHORT" if have < want else "THIN" if have < 10 * want else "ok"
         if state == "ok" and not a.codes:
             continue
