@@ -49,7 +49,7 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   DAT0-DAT2 at 0).
 * A card left in the middle of a block (its design replaced while writing) often ignores 74 clocks and CMD0.  bell-panthalassa's cure, 20 of 20 right: CS low,
   600 bytes of FF, wait until it is not busy (0.6 s at most), CS high, then CMD0.
-* SDRAM: the chip's clock has to be inverted (REVB 19).
+* SDRAM: the chip's clock has to be inverted (REVB 19), from the first cycle on; the first word after a power-up was wrong once in 20 (REVB 45): test it before you trust it.
 * One EHXPLLL stepping the phase of two outputs (bell-ECP5-white-rabbit, seen from outside with counters, cause unknown): each change of PHASESEL between CLKOS and
   CLKOS2 moved both outputs one extra step down.  Step only one output, or count the extra steps.  With CLKOS alone and PHASESEL left constant, 1.07 million steps
   came out exact (bell-panthalassa, 2026-12-29).
@@ -57,13 +57,11 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   BRINGUP_LOG).  Behind a clock that can break off, hold CEB low or the address still until the clock is good.
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-30 06:34)
+## Who has it and who waits (2026-12-30 09:55)
 
 | | |
 |---|---|
-| now, to about 09:05 | this project: a soak of SDRAM and Ethernet |
-| **2026-12-30, 09:30 to about 10:00** | **bell's USB hub loses its power 20 times** (outlet 5; `bootcycles.py`; allowed by Jason, 2026-12-29 17:28; every session on bell has said yes).  Have nothing open on the hub |
-| 2026-12-30, about 10:00 to 14:00 | bell-DroneChirp: its recorder on the card in J504 (native mode, from 8 GiB up; FPGA only), read back over the UART; no Ethernet.  Last in its slot, one write abandoned by a reload: the card may stay stuck until the next power cycle.  It starts on our message after the cycles.  **Nothing speaks SPI to the card between the last cycle and its turn.**  Five power cuts while it records: asked for, not agreed (Jason's to allow) |
+| **now (from 09:55), to about 14:00** | bell-DroneChirp: its recorder on the card in J504 (native mode, from 8 GiB up; FPGA only), read back over the UART; no Ethernet.  Last in its slot, one write abandoned by a reload: the card may stay stuck until the next power cycle.  The 20 power cycles are over (09:50).  Five power cuts while it records: asked for, not agreed (Jason's to allow) |
 | 2026-12-30, from 14:00 | free |
 | 2026-12-30, night | this project's soak of SDRAM and Ethernet with switched loads, if ready; else bell-ECP5-white-rabbit's time stamper |
 | done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31; bell-ECP5-2ADC-2DAC (the microSD card written nearly full, 4 GiB up), 18:32-23:10; bell-panthalassa, 2026-12-26, between 11:31 and 11:41 (the flash written and restored, checked by us) and 12:05-12:08 (FPGA only, checked by us); bell-DroneSAR, 2026-12-29, between 06:46 and 06:48 and between 17:03 and 17:05 (FPGA only, checked by us); bell-ECP5-white-rabbit, 17:11 to 17:13 and 17:17 to 17:55, and bell-panthalassa, 17:13-17:16 and 17:55 to 2026-12-30 06:31 (FPGA only, and the card below 2.3 GiB; checked by us) |

@@ -3,7 +3,7 @@
 
     python3 bringup/bootcycles.py --look            # only the guards: who uses the hub now?  switches nothing
     python3 bringup/bootcycles.py --n 20 --out bringup/data/board_A/bootcycles_20261230 --agreed    # after every session on bell has said yes
-    python3 bringup/bootcycles.py --sim [--plant busy|claim|noboot|nolink|missing|stuck|renumber]            # no hardware
+    python3 bringup/bootcycles.py --sim [--plant busy|claim|noboot|nolink|missing|stuck|renumber|word0]            # no hardware
 
 Jason allowed it on 2026-12-29 provided that no other session uses a USB connection to the dev boards at the time.  So before EVERY cycle:
 no other program has a port or a USB device of the hub open, no debug server runs, nobody holds a claim on a board, and this project holds
@@ -91,7 +91,7 @@ class Fake(Bench):
     def phy_id(s): return (0x1C, 0xC916)
     def phy_straps(s): return {'txdly': True, 'rxdly': True}
     def phy_status(s): up = not s.late('nolink') and s.t - s.rst > 11; return {'link_now': up, 'speed': 1000 if up else 10, 'full_duplex': up, 'bmsr': 0, 'physr': 0}
-    def sdram_test(s, n, **k): return {'errors': 0}
+    def sdram_test(s, n, **k): s.tests = getattr(s, 'tests', 0) + 1; return {'errors': int(s.late('word0') and s.tests % 2)}
 
 
 def guard(x, network_only=()):
@@ -122,36 +122,38 @@ def cycle(x, k, off):
         b = x.board(); r['version'] = b.ident()['version']; r['loaded_anew'] = b.rd('SCRATCH') != mark; r['pll'] = b.status()['pll_lock']; r['answers_s'] = round(x.now() - t, 1)
         r['phy_id'] = '%04x %04x' % tuple(b.phy_id()); r['straps'] = b.phy_straps(); s = b.phy_status()
         while not s['link_now'] and x.now() - t < 45: x.sleep(0.25); s = b.phy_status()
-        r.update(link=s['link_now'], speed=s['speed'], full_duplex=s['full_duplex'], link_seen_s=round(x.now() - t, 1), sdram_errors=b.sdram_test(65536, pattern=k % 7, rdlat=5)['errors']); b.close()
+        r.update(link=s['link_now'], speed=s['speed'], full_duplex=s['full_duplex'], link_seen_s=round(x.now() - t, 1), sdram=b.sdram_test(65536, pattern=k % 7, rdlat=5))
+        r['sdram_errors'] = r['sdram']['errors']; r['sdram_errors_again'] = b.sdram_test(65536, pattern=k % 7, rdlat=5)['errors']; b.close()
     except Exception as e: r['fault'] = f'{type(e).__name__}: {e}'[:200]
-    r['boot_ok'] = r.get('version') == VERSION and r.get('loaded_anew') is True and r.get('pll') is True and r.get('sdram_errors') == 0
+    r['boot_ok'] = r.get('version') == VERSION and r.get('loaded_anew') is True and r.get('pll') is True and r.get('sdram_errors_again') == 0
+    r['first_words_ok'] = r.get('sdram_errors') == 0                                             # wrong once on 2026-12-30: word 0, see scratch_2026-12-30
     r['link_ok'] = r.get('link') is True and r.get('speed') == 1000 and r.get('full_duplex') is True and r.get('straps') == {'txdly': True, 'rxdly': True} and r.get('phy_id') == '001c c916'
     return r
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--n', type=int, default=20); ap.add_argument('--off', type=float, default=15.0); ap.add_argument('--out'); ap.add_argument('--look', action='store_true')
+    ap.add_argument('--n', type=int, default=20); ap.add_argument('--start', type=int, default=0, help='number of the first cycle, to go on after a stop'); ap.add_argument('--off', type=float, default=15.0); ap.add_argument('--out'); ap.add_argument('--look', action='store_true')
     ap.add_argument('--agreed', action='store_true', help='every session on bell has said yes'); ap.add_argument('--sim', action='store_true')
-    ap.add_argument('--plant', choices=('busy', 'claim', 'noboot', 'nolink', 'missing', 'stuck', 'renumber')); ap.add_argument('--network-only', action='append', default=[]); a = ap.parse_args()
+    ap.add_argument('--plant', choices=('busy', 'claim', 'noboot', 'nolink', 'missing', 'stuck', 'renumber', 'word0')); ap.add_argument('--network-only', action='append', default=[]); a = ap.parse_args()
     x = Fake(a.plant) if a.sim else Bench()
     if a.look:
         w = guard(x, a.network_only); print('\n'.join(w) or 'nothing speaks against switching now'); print('on the hub:', x.devices()); return 1 if w else 0
     if not a.sim and not (a.agreed and a.out): ap.error('--agreed and --out are needed on the bench')
     R, why = [], None
-    for k in range(a.n):
+    for k in range(a.start, a.start + a.n):
         w = guard(x, a.network_only)
         if w: why = 'not switched: ' + '; '.join(w); break
-        r = cycle(x, k, a.off); R.append(r); ok = r['boot_ok'] and r['link_ok']
+        r = cycle(x, k, a.off); R.append(r); ok = r['boot_ok'] and r['link_ok'] and r['first_words_ok']
         print(time.strftime('%H:%M:%S'), 'cycle', k + 1, 'ok, answers after %s s, link seen after %s s, ports moved: %s' % (r['answers_s'], r['link_seen_s'], r['ports_moved'] or 'none') if ok else 'FAULT ' + json.dumps(r), flush=True)
         if a.out:
             with open(a.out + '.jsonl', 'a') as f: f.write(json.dumps(r) + '\n')
         if not r['hub_gone'] or r['missing'] or not r['outlets_same']: why = 'the hub: gone %s, missing %s, other outlets as before %s' % (r['hub_gone'], r['missing'], r['outlets_same']); break
         if not r['boot_ok']: why = 'the board did not boot right: left as it is, to be looked at'; break
-    T = {'cycles': len(R), 'booted': sum(r['boot_ok'] for r in R), 'linked': sum(r['link_ok'] for r in R), 'cycles_with_ports_moved': sum(bool(r['ports_moved']) for r in R), 'ports_moved_last': R[-1]['ports_moved'] if R else {}, 'stopped': why, 'outlet5_on': x.outlets()[5]}
+    T = {'cycles': len(R), 'booted': sum(r['boot_ok'] for r in R), 'linked': sum(r['link_ok'] for r in R), 'first_sdram_test_ok': sum(r['first_words_ok'] for r in R), 'cycles_with_ports_moved': sum(bool(r['ports_moved']) for r in R), 'ports_moved_last': R[-1]['ports_moved'] if R else {}, 'stopped': why, 'outlet5_on': x.outlets()[5]}
     print(json.dumps(T))
     if a.out: json.dump({**T, 'runs': R}, open(a.out + '.json', 'w'), indent=1)
-    return 0 if len(R) == a.n and T['booted'] == T['linked'] == a.n else 1
+    return 0 if len(R) == a.n and T['booted'] == T['linked'] == T['first_sdram_test_ok'] == a.n else 1
 
 
 if __name__ == '__main__': sys.exit(main())
