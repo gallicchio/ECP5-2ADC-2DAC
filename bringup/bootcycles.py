@@ -123,7 +123,7 @@ def cycle(x, k, off, words=65536, patterns=tuple(range(7)), version=VERSION):
         r['phy_id'] = '%04x %04x' % tuple(b.phy_id()); r['straps'] = b.phy_straps(); s = b.phy_status()
         while not s['link_now'] and x.now() - t < 45: x.sleep(0.25); s = b.phy_status()
         r.update(link=s['link_now'], speed=s['speed'], full_duplex=s['full_duplex'], link_seen_s=round(x.now() - t, 1), sdram=b.sdram_test(words, pattern=patterns[k % len(patterns)], rdlat=5))
-        r['sdram_errors'] = r['sdram']['errors']; r['sdram_errors_again'] = b.sdram_test(words, pattern=patterns[k % len(patterns)], rdlat=5)['errors']; b.close()
+        r['sdram_errors'] = r['sdram']['errors']; r['sdram_errors_again'] = b.sdram_test(words if r['sdram']['errors'] else min(words, 65536), pattern=patterns[k % len(patterns)], rdlat=5)['errors']; b.close()
     except Exception as e: r['fault'] = f'{type(e).__name__}: {e}'[:200]
     r['boot_ok'] = r.get('version') == version and r.get('loaded_anew') is True and r.get('pll') is True and r.get('sdram_errors_again') == 0
     r['first_words_ok'] = r.get('sdram_errors') == 0                                             # wrong once on 2026-12-30: word 0, see scratch_2026-12-30

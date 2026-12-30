@@ -96,11 +96,14 @@ def lent(name, off, dry):
         say(f'outlet {OUTLET} on')
     while (x.devices() != before or not os.path.exists(PORT)) and time.monotonic() - t < 60:
         time.sleep(0.25)
+    back = time.monotonic() - t
+    while x.ttys() != tty0 and time.monotonic() - t < back + 5:                                     # a port appears a moment after its device
+        time.sleep(0.25)
     now, tty1 = x.devices(), x.ttys()
     missing = sorted(d for d in before if now.get(d) != before[d])
     moved = {d: [n, tty1.get(d)] for d, n in tty0.items() if tty1.get(d) != n}
     ok = gone and not missing and x.outlets() == o0
-    say(f'{"ok" if ok else "FAULT"}: hub gone {gone}, all back after {time.monotonic() - t:.1f} s, missing {missing or "none"}, ports moved {moved or "none"}, other outlets as before {x.outlets() == o0}')
+    say(f'{"ok" if ok else "FAULT"}: hub gone {gone}, all back after {back:.1f} s, missing {missing or "none"}, ports moved {moved or "none"}, other outlets as before {x.outlets() == o0}')
     return 0 if ok else 1
 
 

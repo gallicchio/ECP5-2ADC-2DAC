@@ -50,9 +50,11 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   DAT0-DAT2 at 0).
 * A card left in the middle of a block (its design replaced while writing) often ignores 74 clocks and CMD0.  bell-panthalassa's cure, 20 of 20 right: CS low,
   600 bytes of FF, wait until it is not busy (0.6 s at most), CS high, then CMD0.
-  In native mode (bell-DroneChirp, 2026-12-30, 18 of 71 writes broken off by a reload, at 14:05): the card took CMD6 with a clean answer, never sent its 64 bytes and sat in its data
+  In native mode (bell-DroneChirp, 2026-12-30: 75 writes broken off by a reload, the card back in 75 of 75, 18 of them only at the second start): the card took CMD6 with a clean answer, never sent its 64 bytes and sat in its data
   state for minutes; CMD12 freed it at once and the next CMD6 was right.  So when CMD6 or a first read times out, start again from CMD12 and CMD0.  Our `sdprobe.py` tries
   CMD6 once: its "the card offers it and did not switch" can mean this, not a fault of the lines.
+  **The mains cut in the middle of a recording (bell-DroneChirp, 2026-12-30 14:45-15:03): 5 of 5 good**, one long CMD25 at 6.35 (3 times) and 12.7 MB/s (twice): the card up at its first start, every frame up to
+  the cut there and in order, more on the card than it had acknowledged, the recording before still whole.  One card, five cuts: no proof for other cards.
 * SDRAM: the chip's clock has to be inverted (REVB 19), from the first cycle on; the first word after a power-up was wrong once in 20 (REVB 45): test it before you trust it.
 * One EHXPLLL stepping the phase of two outputs (bell-ECP5-white-rabbit, seen from outside with counters, cause unknown): each change of PHASESEL between CLKOS and
   CLKOS2 moved both outputs one extra step down.  Step only one output, or count the extra steps.  With CLKOS alone and PHASESEL left constant, 1.07 million steps
@@ -61,13 +63,12 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   BRINGUP_LOG).  Behind a clock that can break off, hold CEB low or the address still until the clock is good.
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-30 14:14)
+## Who has it and who waits (2026-12-30 15:09)
 
 | | |
 |---|---|
-| **now, to about 15:30** | bell-DroneChirp: its recorder on the card in J504 (native mode, from 8 GiB up; FPGA only), read back over the UART; no Ethernet.  From 14:45 five power cuts by outlet 5 while it records (six at most) |
-| 2026-12-30, about 15:30 to 16:45 | this project: about 80 cold starts by outlet 5 with a test of the whole SDRAM (REVB 45), and between them a new bring-up design into the flash.  All thirteen sessions said yes to the hub going off between 14:45 and 16:45 |
+| **now (from 15:07), to 16:45 at the latest** | this project: about 80 cold starts by outlet 5 with a test of the whole SDRAM (REVB 45), and between them a new bring-up design into the flash.  All thirteen sessions said yes to the hub going off between 14:45 and 16:45 |
 | 2026-12-30, night | this project's soak of SDRAM and Ethernet with switched loads, if ready; else bell-ECP5-white-rabbit's time stamper |
-| done | bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31; bell-ECP5-2ADC-2DAC (the microSD card written nearly full, 4 GiB up), 18:32-23:10; bell-panthalassa, 2026-12-26, between 11:31 and 11:41 (the flash written and restored, checked by us) and 12:05-12:08 (FPGA only, checked by us); bell-DroneSAR, 2026-12-29, between 06:46 and 06:48 and between 17:03 and 17:05 (FPGA only, checked by us); bell-ECP5-white-rabbit, 17:11 to 17:13 and 17:17 to 17:55, and bell-panthalassa, 17:13-17:16 and 17:55 to 2026-12-30 06:31 (FPGA only, and the card below 2.3 GiB; checked by us) |
+| done | bell-DroneChirp, 2026-12-30 09:55-15:06 (FPGA only; the card from 8 GiB up; five power cuts from 14:45); bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31; bell-ECP5-2ADC-2DAC (the microSD card written nearly full, 4 GiB up), 18:32-23:10; bell-panthalassa, 2026-12-26, between 11:31 and 11:41 (the flash written and restored, checked by us) and 12:05-12:08 (FPGA only, checked by us); bell-DroneSAR, 2026-12-29, between 06:46 and 06:48 and between 17:03 and 17:05 (FPGA only, checked by us); bell-ECP5-white-rabbit, 17:11 to 17:13 and 17:17 to 17:55, and bell-panthalassa, 17:13-17:16 and 17:55 to 2026-12-30 06:31 (FPGA only, and the card below 2.3 GiB; checked by us) |
 
 Whoever is ready first goes first.
