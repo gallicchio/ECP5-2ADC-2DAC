@@ -7555,3 +7555,4 @@ At 20:34 it had accepted, without Ethernet, and plans one write abandoned by a r
 
 **After Response 243, board A back from panthalassa** (no prompt here; 2026-12-30, 06:31 - 06:34).  bell-panthalassa gave the board back at 06:31 after 12 h without a fault, and said the hub may be switched from 09:30.  Checked at 06:32: as before (BRINGUP_LOG).  `soak.py` ran for the first time on the real board, 2 minutes, no error.
 Started at 06:34 to use the wait: the soak for 2 h 28 min, to end about 09:05, before the hub is looked at (09:20).
+At 09:02 the soak ended: 1203 cycles, no error.  At 09:02 the hub had no user; CostasLink has given ZCU102@2 back, RabbitEars holds it (over the network).  Recorded at 09:03.
