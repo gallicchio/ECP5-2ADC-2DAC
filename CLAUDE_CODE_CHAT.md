@@ -7542,3 +7542,7 @@ an open port may not.  It also notes whether each serial port comes back under i
 
 **After Response 243, the block RAM result** (no prompt here; 2026-12-29, 17:57).  bell-ECP5-white-rabbit gave board A back at 17:55 (its report) with final figures: a block RAM of the ECP5 can lose words when only its read clock glitches, if the address moves and the port is enabled.
 They replace its preliminary ones in BRINGUP_LOG; the precaution is in `SHARING.md`.  It writes the shared rule itself.
+
+**After Response 243, the Global Sourcing list** (no prompt here; 2026-12-29, 17:59 - 18:01).  bell-ECP5-white-rabbit collects for Jason, at Jason's request to it, one list of all parts to buy through JLCPCB's Global Sourcing.  Rev B's 97 codes asked live at 18:00: nothing has to be sourced for 2 boards.
+Named as possible insurance, Jason's choice: the AD9767 DAC (U201), 26 free and falling (46 on 2026-12-26), and X301, the 25 MHz TCXO, 20 free.  `tools/consign_check.py` now knows the AD9767's tray version as its stand-in (4 free).  Seen on the way: rev A's USB-C jack with the
+1.20 mm shell stakes, USB4105-GF-A-120, which rev B gave up because it was sold out, has 4,182 free again; it fits the same land and holds better.  Not changed: Jason's choice.

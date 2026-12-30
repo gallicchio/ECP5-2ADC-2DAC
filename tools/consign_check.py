@@ -22,6 +22,7 @@ import jlc_api
 # a new build and release, and is Jason's choice.
 # (Rev B, 2026-12-25, took rev A's four sold-out parts off the board; each is now the stand-in of its replacement.)
 STANDINS = {
+    "C653820": [("C578873", "AD9767ASTZ: the same chip in a tray instead of on a reel")],
     "C1550762": [("C1521614", "rev A's chip: the same die in the slower -6, commercial grade")],
     "C202202": [("C7836", "rev A's buffer, the same TI part without the automotive grade"), ("C2862344", "the same on a small reel (T for R)")],
     "C3025063": [("C5184243", "rev A's jack: the same land, shell stakes 1.20 mm long, not 0.60")],
