@@ -49,6 +49,9 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   DAT0-DAT2 at 0).
 * A card left in the middle of a block (its design replaced while writing) often ignores 74 clocks and CMD0.  bell-panthalassa's cure, 20 of 20 right: CS low,
   600 bytes of FF, wait until it is not busy (0.6 s at most), CS high, then CMD0.
+  In native mode (bell-DroneChirp, 2026-12-30, so far 1 of 6 writes broken off by a reload): the card took CMD6 with a clean answer, never sent its 64 bytes and sat in its data
+  state for minutes; CMD12 freed it at once and the next CMD6 was right.  So when CMD6 or a first read times out, start again from CMD12 and CMD0.  Our `sdprobe.py` tries
+  CMD6 once: its "the card offers it and did not switch" can mean this, not a fault of the lines.
 * SDRAM: the chip's clock has to be inverted (REVB 19), from the first cycle on; the first word after a power-up was wrong once in 20 (REVB 45): test it before you trust it.
 * One EHXPLLL stepping the phase of two outputs (bell-ECP5-white-rabbit, seen from outside with counters, cause unknown): each change of PHASESEL between CLKOS and
   CLKOS2 moved both outputs one extra step down.  Step only one output, or count the extra steps.  With CLKOS alone and PHASESEL left constant, 1.07 million steps

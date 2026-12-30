@@ -7563,3 +7563,5 @@ My suspicion (the gateware's marginal clock polarity until its first test) was n
 At 09:50 bell-ECP5-white-rabbit asked for Jason, who is buying parts, what of rev B to buy ahead.  Answered from live stock: 3 AD9767ASTZRL (22 free), 2 AD9238BSTZ-65 (47), 3 FT5HNBPK25.0-T1 (20), about $194; nothing to source globally; no USB-C jack while Jason's choice of it is open.
 
 **After Response 243, three parts bought** (no prompt here; 2026-12-30, 10:44 - 10:44).  By bell-ECP5-white-rabbit's word and its list, Jason bought rev B's three scarce parts at about 10:35: 3 AD9767ASTZRL, 2 AD9238BSTZ-65, 3 FT5HNBPK25.0-T1.  They lie in "My parts lib"; STATUS's ordering steps say to take them from there, and `consign_check.py` counts them.
+
+**After Response 243, DroneChirp's word at half time** (no prompt here; 2026-12-30, 12:52 - 12:52).  Half an hour each at 6.35 and 12.7 MB/s to the card, nothing lost; the SDRAM clean in nine passes of 32 MB and at every load.  After a write broken off by a reload the card once hung at CMD6 until a CMD12: noted in `SHARING.md`; it counts how often until about 13:45.
