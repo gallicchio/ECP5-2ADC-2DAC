@@ -7548,3 +7548,6 @@ Named as possible insurance, Jason's choice: the AD9767 DAC (U201), 26 free and 
 1.20 mm shell stakes, USB4105-GF-A-120, which rev B gave up because it was sold out, has 4,182 free again; it fits the same land and holds better.  Not changed: Jason's choice.
 
 **After Response 243, DroneChirp's parts to buy ahead** (no prompt here; 2026-12-29, 18:58 - 18:58).  bell-DroneChirp named nine parts Jason will be advised to buy for DroneChirp-ECP5 and asked whether another board needs any of them.  Rev B uses none of the nine (its design, parts list and schematics searched): no answer sent, as it asked.
+
+**After Response 243, DroneChirp asks for board A** (no prompt here; 2026-12-29, 19:20 - 19:21).  bell-DroneChirp wants board A and the card in J504 on 2026-12-30 from 10:00 for about 4 hours, to prove its recorder; Jason asked it for that this evening, it says.  Agreed: `SHARING.md` has the slot.
+The card must not be in SPI mode then: our checks that speak SPI to it come before 09:30, and the last of the 20 power cycles clears it (read in `top.v`: the flash's design clocks the card only on a register command).  **Not agreed: five power cuts while it records.**  Jason's yes of 17:28 was for 20 cycles for our own check; asked again.
