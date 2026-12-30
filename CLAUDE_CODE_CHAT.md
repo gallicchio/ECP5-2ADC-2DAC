@@ -7517,3 +7517,5 @@ and link every time; the hub's other users must agree), and an overnight soak of
 
 **After Response 242, board A to DroneSAR once more** (no prompt here; 2026-12-29, 17:02 - 17:03).  bell-DroneSAR asks for ten minutes, FPGA memory only: does the Ethernet chip's own 1.0 V converter show as lines in the ADC samples?  Not measured here before.
 Checked first (17:03, `v1b --only phase,noise`): both DAC -> ADC cables on, link 1000 Mb/s, 12 pass and the known USB USER fault; noise 0.71-0.73 codes rms, no tone above 0.08 codes peak but the 25 MHz clock (0.17).  Told yes.  It has mended its own reset (4.7 uF).
+
+**After Response 242, ECP5-white-rabbit waits for board A** (no prompt here; 2026-12-29, 17:05).  bell-ECP5-white-rabbit asks for half an hour, FPGA memory only: does an ECP5 block RAM lose its contents when its read clock glitches?  Never measured here.  Told yes, after DroneSAR.
