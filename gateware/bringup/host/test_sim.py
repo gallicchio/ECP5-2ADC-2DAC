@@ -27,7 +27,7 @@ class ScriptTransport(ecp5bu.Transport):
         self.cmds = []          # ('S', byte) | ('W', ns)
         self.expect = []        # (name, nbytes)
         self.name = '?'
-        self.shadow = {}
+        self.shadow = {REGS['GPIO']: ecp5bu.GPIO_DEFAULT}       # gpio() reads before it writes; that this is the reset value is checked below
         self.last_read_reg = None
     def write(self, data):
         for x in data: self.cmds.append(('S', x))
@@ -88,6 +88,7 @@ def script(b, t):
     t.name = 'version'; b.rd('VERSION')
     b.wr('SCRATCH', 0x12345678); t.name = 'scratch'; b.rd('SCRATCH')
     b.leds(0xA5, rgb=0b010); t.name = 'leds'; b.rd('LEDS')
+    t.name = 'gpio_reset'; b.rd('GPIO'); t.name = '?'
     b.gpio(pdwn_a=1, dcs=0); t.name = 'gpio'; b.rd('GPIO'); b.gpio(pdwn_a=0, dcs=1)
     b.clkout('high'); t.name = 'clkout'; b.rd('CLKOUT')
     # the ADC: 25 MS/s, 32 samples, then a dump
@@ -133,6 +134,7 @@ def main():
     check('VERSION', u32(d['version']) == 0x20261105)
     check('SCRATCH', u32(d['scratch']) == 0x12345678)
     check('LEDS register as leds() wrote it', u32(d['leds']) == (0xA5 | 0x200))
+    check('GPIO after the reset is GPIO_DEFAULT', u32(d['gpio_reset']) == ecp5bu.GPIO_DEFAULT)
     check('GPIO as gpio() wrote it', u32(d['gpio']) == (ecp5bu.GPIO_DEFAULT | 1 << ecp5bu.G_PDWN_A) & ~(1 << ecp5bu.G_DCS))
     check('CLKOUT high', u32(d['clkout']) == ecp5bu.CLKOUT['high'])
     st = u32(d['adc_stat']); check('ADC capture done, 32 samples', st & 3 == 2 and st >> 16 == 32)
