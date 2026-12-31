@@ -7625,3 +7625,5 @@ How difficult is it to upgrade the FPGA to a 45F or 85F before I order? If it's 
 * **Release made again (06:45): copper, mask, paste and drill files are line for line those of 2026-12-30; only the two silkscreen files and one line of the parts list differ.**  $755.87 (was $747.17), at JLCPCB's list price for a chip it does not have.
 * **The catch is supply, not the board: JLCPCB has 0 free of every 45F with 256 balls.**  Mouser showed 17 of ours at about $41 and 78 of the faster LFE5U-45F-8BG256C (search results of today, not seen live); Digi-Key 0, with 93 of the slowest grade due on 2027-02-02 at $37.07.  So Jason buys three ahead, and the order waits for them.
 * `tools/consign_check.py` now says SHORT for U1 until they are bought.  The 25F's release, all on the shelf, is kept as the git tag `revB-25F-release`.
+
+**After Response 246, the bench scripts' self-test ended** (no prompt here; 2026-12-31, 07:22).  210 checks, 0 failed (31 minutes, simulated board and instruments), with the new IDCODE check in it.  Open: Jason's choice between buying three 45F ahead (order about the end of January) and ordering with the 25F now.
