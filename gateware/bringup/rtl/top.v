@@ -168,7 +168,8 @@ module top #(parameter BUILD_ID = 32'h20261115, UART_DIV = 25, GATE_CYCLES = 25_
     reg [31:0] dac1_inc = 32'd85899346, dac2_inc = 32'd171798692;      // 1 and 2 MHz at 50 MS/s
     reg [15:0] dac1_dc = 0, dac2_dc = 0;
     reg [15:0] dac_div = 0; reg dac_pol = 1'b1;
-    reg        sd_abort = 0; reg [3:0] sd_pattern = 0, sd_rdlat = 4'd3; reg sd_pol = 0;
+    reg        sd_abort = 0; reg [3:0] sd_pattern = 0, sd_rdlat = 4'd3;
+    reg        sd_pol = 1;                 // inverted from the first edge on (REVB 19): the initialisation runs before any host can set it (REVB 45)
     reg [24:0] sd_len = 25'd4096;
     wire adc_arm_w = we && addr == 7'h20 && wdata[0];
     wire sd_start_w = we && addr == 7'h40 && wdata[0];

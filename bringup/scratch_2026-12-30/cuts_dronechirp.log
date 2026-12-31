@@ -1,0 +1,15 @@
+14:45:18 outlet 5 off
+14:45:33 outlet 5 on
+14:45:41 ok: hub gone True, all back after 7.8 s, missing none, ports moved none, other outlets as before True
+14:49:47 outlet 5 off
+14:50:02 outlet 5 on
+14:50:10 ok: hub gone True, all back after 7.9 s, missing none, ports moved none, other outlets as before True
+14:54:02 outlet 5 off
+14:54:17 outlet 5 on
+14:54:25 ok: hub gone True, all back after 7.6 s, missing none, ports moved {'1-6.4.3.4.4:1.0': ['ttyUSB15', None]}, other outlets as before True
+14:58:28 outlet 5 off
+14:58:44 outlet 5 on
+14:58:52 ok: hub gone True, all back after 7.8 s, missing none, ports moved none, other outlets as before True
+15:03:05 outlet 5 off
+15:03:21 outlet 5 on
+15:03:29 ok: hub gone True, all back after 7.8 s, missing none, ports moved none, other outlets as before True

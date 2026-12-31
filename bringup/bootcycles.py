@@ -47,7 +47,8 @@ class Bench:
                 args = open(f'/proc/{pid}/cmdline').read().replace('\0', ' ').strip(); fds = [os.path.realpath(f) for f in glob.glob(f'/proc/{pid}/fd/*')]
             except OSError: continue
             hit = sorted({nodes[f] for f in fds if f in nodes})
-            if hit or re.search(SERVERS, args.split(' ')[0] + ' '): out.append(f'pid {pid} {args[:70]} {" ".join(hit)}')
+            batch = '/vivado ' in args.split('-')[0] + ' ' and ' -mode batch ' in args        # a synthesis; one that opens a target starts hw_server, which stops us
+            if hit or (re.search(SERVERS, args.split(' ')[0] + ' ') and not batch): out.append(f'pid {pid} {args[:70]} {" ".join(hit)}')
         return out
     def claims(s):
         t = subprocess.run([sys.executable, LAB + '/bench_claims.py', 'list'], capture_output=True, text=True, check=True).stdout

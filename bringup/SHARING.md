@@ -9,7 +9,7 @@ The bring-up session, `bell-ECP5-2ADC-2DAC`, keeps it.
 2. Claim it: `python3 ~/mudd/lab-instrument-control/bench_claims.py claim ECP5-2ADC-2DAC@A --by YOU --hours N --to "what for"`.
 3. Load volatile only: `openFPGALoader -c ft2232 FILE.bit`.  First see that `lsusb -d 0403:6010` shows one device (it has no serial number) and that
    `--detect` gives 0x41111043.
-4. When done: `openFPGALoader -c ft2232 -r` (the board restarts from its own flash: `bringup.bit`, version 20261224; the file is
+4. When done: `openFPGALoader -c ft2232 -r` (the board restarts from its own flash: `bringup.bit`, version 20261230 since 2026-12-30 15:20; the file is
    `gateware/bringup/build/bringup.bit`), close the port, release the claim, send a message.
 
 ## Power off and on, with nobody in the room
@@ -38,7 +38,7 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   compare.  Never its status registers (`--protect-flash`, `--enable-quad`, `--disable-quad`), never `--bulk-erase`.  First yes: bell-panthalassa, 2026-12-26.
   Its commands, which work here (openFPGALoader 1.2.0): read, 26 s: `openFPGALoader -c ft2232 --dump-flash --file-size 16777216 FILE`; put a raw piece back:
   `openFPGALoader -c ft2232 -f --file-type raw -o OFFSET FILE`.  Each ends with a reload from the flash.  The loader leaves out a .bit file's first 28 bytes (its comment):
-  a dump equals `bringup.bit` from byte 28 on, and all after it is blank.  The good image, sha256 7041adcc60d6...: `bringup/data/flash_20261226/after_panthalassa.bin` (not in git).
+  a dump equals `bringup.bit` from byte 28 on, and all after it is blank.  The good image since 2026-12-30 15:20, sha256 9fc476a5207a...: `bringup/data/flash_20261230/after.bin` (not in git); before that 7041adcc60d6....
 * Expect a user pin to reach PROGRAMN (R9): only SW303, its pull-up and its capacitor are on it.  A reload is `openFPGALoader -c ft2232 -r`.
 * Drive the ADC's data pins or the Ethernet PHY's receive pins.
 * Move a cable or a jumper, or plug anything into a Pmod: on rev A they are mirrored end to end against the standard (REVB 14).
@@ -63,11 +63,12 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   BRINGUP_LOG).  Behind a clock that can break off, hold CEB low or the address still until the clock is good.
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-30 15:09)
+## Who has it and who waits (2026-12-30 16:20)
 
 | | |
 |---|---|
-| **now (from 15:07), to 16:45 at the latest** | this project: about 80 cold starts by outlet 5 with a test of the whole SDRAM (REVB 45), and between them a new bring-up design into the flash.  All thirteen sessions said yes to the hub going off between 14:45 and 16:45 |
+| **now, to about 17:15** | this project: the SDRAM once more, with the old design loaded volatile (REVB 45).  The hub is quiet since 16:18; no more power cycles today |
+| after that, until the evening | free for a short turn: ask |
 | 2026-12-30, night | this project's soak of SDRAM and Ethernet with switched loads, if ready; else bell-ECP5-white-rabbit's time stamper |
 | done | bell-DroneChirp, 2026-12-30 09:55-15:06 (FPGA only; the card from 8 GiB up; five power cuts from 14:45); bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31; bell-ECP5-2ADC-2DAC (the microSD card written nearly full, 4 GiB up), 18:32-23:10; bell-panthalassa, 2026-12-26, between 11:31 and 11:41 (the flash written and restored, checked by us) and 12:05-12:08 (FPGA only, checked by us); bell-DroneSAR, 2026-12-29, between 06:46 and 06:48 and between 17:03 and 17:05 (FPGA only, checked by us); bell-ECP5-white-rabbit, 17:11 to 17:13 and 17:17 to 17:55, and bell-panthalassa, 17:13-17:16 and 17:55 to 2026-12-30 06:31 (FPGA only, and the card below 2.3 GiB; checked by us) |
 
