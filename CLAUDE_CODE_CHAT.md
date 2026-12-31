@@ -7627,3 +7627,13 @@ How difficult is it to upgrade the FPGA to a 45F or 85F before I order? If it's 
 * `tools/consign_check.py` now says SHORT for U1 until they are bought.  The 25F's release, all on the shelf, is kept as the git tag `revB-25F-release`.
 
 **After Response 246, the bench scripts' self-test ended** (no prompt here; 2026-12-31, 07:22).  210 checks, 0 failed (31 minutes, simulated board and instruments), with the new IDCODE check in it.  Open: Jason's choice between buying three 45F ahead (order about the end of January) and ordering with the 25F now.
+
+## Prompt 247 2026-12-31 07:44
+
+go with the 45F
+
+## Response 247 07:44 - 07:46 Opus 5.6
+
+**Decided: rev B has the LFE5U-45F.**  The release of 2026-12-31 06:45 is the one to order; nothing in it changes.  The order waits until Jason has bought three LFE5U-45F-7BG256I (C1550826) and they lie in "My parts lib".  I cannot buy them.
+Asked at 07:45 what else might run out meanwhile: nothing.  The three scarce parts (TCXO 17 free, AD9767 18, AD9238 40) are bought already; the next one has 666 free for 2 needed.
+STATUS.md and `~/pcbs/GLOBAL_SOURCING.md` say so.

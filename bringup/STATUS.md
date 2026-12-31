@@ -4,10 +4,10 @@
 messages (`python3 bringup/bench.py where`).  The procedure is [`../BRINGUP.md`](../BRINGUP.md); results are in
 [`BRINGUP_LOG.md`](BRINGUP_LOG.md); problems for the next revision in [`REVB.md`](REVB.md).
 
-Updated: **2026-12-31 06:52, by Claude (Prompt 246).  The project lives in its own repository,
+Updated: **2026-12-31 07:46, by Claude (Prompt 247).  The project lives in its own repository,
 `~/pcbs/ECP5-2ADC-2DAC` (github.com/gallicchio/ECP5-2ADC-2DAC); everything is recorded here.**
 
-**Next at the bench: nothing for Jason.**  Board A is shared among bell's sessions, by a timetable since 2026-12-29 (`SHARING.md`); the microSD tests are over.
+**Next at the bench: nothing for Jason.  Next to buy: three LFE5U-45F-7BG256I (C1550826) for rev B ("Ordering rev B").**  Board A is shared among bell's sessions, by a timetable since 2026-12-29 (`SHARING.md`); the microSD tests are over.
 **Board A's power is switched from bell since 19:57: its USB hub is on outlet 5 of the networked mains strip** (`power_cycle.py`; `SHARING.md` says what else hangs on that hub).
 Jason allows switching it whenever the other sessions agree (Prompt 245, 2026-12-30).
 
@@ -27,7 +27,7 @@ bench: "Now", first row.
 
 ## Ordering rev B
 
-**Not yet: "probably not going to order rev B at least for a week or two" (Jason, 2026-12-26), so not before about 2027-01-02 to 01-09.**  Until then the design may still change.
+**Not yet: Jason chose the 45F ("go with the 45F", 2026-12-31, 07:44), so the order waits until three of them lie in "My parts lib", about the end of January.  The next step is Jason's: buy them.**  (Before that: "at least for a week or two", 2026-12-26.)  Until then the design may still change.
 On the day, step 4 matters: three parts are bought already and are taken from "My parts lib".  **With the 45F the order waits for that chip:** Global Sourcing takes 1-3 business days of review, then 8-18 days, so about the end of January if it is bought now; the Spring Festival is on 2027-02-06.
 The solder mask was measured on the plotted release (2026-12-26, `tools/mask_dams.py`, planted faults 4 of 4 found): 0 faults; narrowest strip between two nets' openings
 0.150 mm (JLCPCB asks 0.10), nearest other copper to an opening 0.115 mm (0.09), a track beside the FPGA's balls.  **If the copper changes before the order, run it again.**
