@@ -24,7 +24,8 @@ import jlc_api
 # on 2026-12-30, and its replacement is the stand-in.)
 STANDINS = {
     "C653820": [("C578873", "AD9767ASTZ: the same chip in a tray instead of on a reel")],
-    "C1550762": [("C1521614", "rev A's chip: the same die in the slower -6, commercial grade")],
+    "C1550826": [("C1550834", "LFE5U-45F-6BG256C: the slowest grade, 0..85 C; the gateware is built for it"), ("C1551409", "LFE5U-45F-8BG256C: the fastest grade, 0..85 C"), ("C1551291", "LFE5U-45F-7BG256C"),
+                 ("C1550825", "LFE5U-45F-8BG256I"), ("C1551083", "LFE5U-45F-6BG256I")],      # (none on the shelf on 2026-12-31: buy one of them ahead.  Going back to the 25F is Jason's choice: git tag revB-25F-release)
     "C202202": [("C7836", "rev A's buffer, the same TI part without the automotive grade"), ("C2862344", "the same on a small reel (T for R)")],
     "C5184243": [("C3025063", "USB4105-GF-A-060: the same land, shell stakes 0.60 mm long, not 1.20: a weaker hold")],
     "C131196": [("C145262", "rev A's photodiode, VBPW34S: the same land and polarity, 55 against 35 uA at 1 mW/cm2")],

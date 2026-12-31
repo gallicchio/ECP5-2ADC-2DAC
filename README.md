@@ -38,7 +38,7 @@ board made for them:
 
 | | |
 |---|---|
-| FPGA | Lattice ECP5, LFE5U-25F: 24k LUTs |
+| FPGA | Lattice ECP5, LFE5U-45F: 44k LUTs, 72 multipliers, 1.9 Mbit of block RAM (rev A: LFE5U-25F, 24k, 28 and 1 Mbit) |
 | Inputs | 2 x 12 bits, 65 MS/s (AD9238), DC-coupled, ±1 V, gain 1, 10 or 100, 50 Ω or high impedance |
 | Outputs | 2 x 14 bits, 125 MS/s (AD9767), DC-coupled, ±1 V into 50 Ω |
 | Clocks | 25 MHz TCXO, Si5351, clock in and clock out on SMA |

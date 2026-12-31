@@ -7609,3 +7609,19 @@ Told: bell-DroneChirp, whose boot program may initialise its SDRAM before it sca
 **After Response 245, the 11 h soak ended** (no prompt here; 2026-12-31, 04:11-04:13): **5367 cycles, no error**: 90.0 G words of SDRAM and 93.5 M Ethernet frames through the PHY's loopback, while 1.12 million load steps and 2,683 PHY resets went on.
 Its lines say "words": 0, which is the 25-bit count wrapping, but would be the same if the test had never run; so it was checked on the board: one word fewer is counted right, and a wrong read latency gives 16.8 M errors (`scratch_2026-12-30/soak_control.py`).
 The board after it as before (8 pass, USB USER fails as known).  Its claim is released: board A is free for the other sessions.  Nothing for Jason to do.
+
+## Prompt 246 2026-12-31 06:39
+
+How difficult is it to upgrade the FPGA to a 45F or 85F before I order? If it's just a matter of cost, let's do it.
+
+## Response 246 06:39 - 06:52 Opus 5.6
+
+**The 45F is a change of one part, done.  The 85F is not possible in this package.**
+* **85F:** Lattice makes it with 285, 381, 554 or 756 balls, never with our 256 (data sheet table 1.1; its pinout table has no such column; the open tools do not know one).  It would be a new ball map, placement and routing around the FPGA.  DESIGN.md had listed an "LFE5U-85F-6BG256C" and called it a parts-list change since October: wrong, corrected.
+* **45F:** Lattice's two pinout tables compared ball by ball: all 256 have the same bank, pair letter and supply; eight gain a PLL input; B15 loses a slave-SPI name that is not used here.  U1 is now LFE5U-45F-7BG256I (C1550826), the same grade as the 25F it replaces.
+* Changed: the generators, the value and code of U1 and two printed texts in the board file, the tools' tables, the bring-up's IDCODE check (25F on boards A and B, 45F on others), the gateware build (`BOARD=B` builds for the 45F), DESIGN.md, README.md, BRINGUP.md, REVB 46.  Not routed again.
+* **Checks:** 200 signals on the same balls, 501 nets equal, one value changed; ERC 0; power pins 214 of 214 (the check first stopped the build: it had no table for the new number); pairs 0 failures; no overlapping text; DRC 0 errors, the 4 known warnings, 0 unconnected; the same 55 known items schematic against board;
+  connectors, pads, mask, ink, placement and order-note checks pass.  The pin proof, blink and the bring-up design build for the 45F with rev B's pins and meet every clock at the slowest grade (12 % of the logic, 23 % on the 25F).
+* **Release made again (06:45): copper, mask, paste and drill files are line for line those of 2026-12-30; only the two silkscreen files and one line of the parts list differ.**  $755.87 (was $747.17), at JLCPCB's list price for a chip it does not have.
+* **The catch is supply, not the board: JLCPCB has 0 free of every 45F with 256 balls.**  Mouser showed 17 of ours at about $41 and 78 of the faster LFE5U-45F-8BG256C (search results of today, not seen live); Digi-Key 0, with 93 of the slowest grade due on 2027-02-02 at $37.07.  So Jason buys three ahead, and the order waits for them.
+* `tools/consign_check.py` now says SHORT for U1 until they are bought.  The 25F's release, all on the shelf, is kept as the git tag `revB-25F-release`.

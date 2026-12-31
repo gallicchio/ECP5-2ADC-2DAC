@@ -14,8 +14,8 @@ LPF=build/$1.lpf
 # Which board: rev A's pins (../../revA/, the two boards on the bench) unless BOARD=B says rev B's (../, the current design).
 # Their Pmod, LED and card-detect balls differ; a bitstream for the one on the other drives the wrong Pmod pins.
 case "${BOARD:-A}" in
-  A) PINS=../../revA/ecp5_2adc_2dac.lpf ;;
-  B) PINS=../ecp5_2adc_2dac.lpf ;;
+  A) PINS=../../revA/ecp5_2adc_2dac.lpf; SIZE=25k ;;      # LFE5U-25F
+  B) PINS=../ecp5_2adc_2dac.lpf; SIZE=45k ;;              # LFE5U-45F: a bitstream for the one is refused by the other
   *) echo "BOARD is A or B"; exit 2 ;;
 esac
 mkdir -p build
@@ -47,7 +47,7 @@ PY
 # try seeds, four side by side, until every clock meets its constraint; the lowest that does is kept.  If none of eight does,
 # build the last one and say so.
 OK=0
-place() { nextpnr-ecp5 --25k --package CABGA256 --speed 6 --json build/$NAME.json --lpf $LPF --textcfg build/$NAME.s$1.config \
+place() { nextpnr-ecp5 --$SIZE --package CABGA256 --speed 6 --json build/$NAME.json --lpf $LPF --textcfg build/$NAME.s$1.config \
     --lpf-allow-unconstrained --seed $1 > build/$NAME.s$1.log 2>&1; }
 for BATCH in "1 2 3 4" "5 6 7 8"; do
     PIDS=""
@@ -64,7 +64,7 @@ done
 rm -f build/$NAME.s[1-8].config build/$NAME.s[1-8].log build/$NAME.s[1-8].ok
 if [ $OK = 0 ]; then
     echo "NO SEED MET TIMING: building seed 8 anyway (--timing-allow-fail); read build/$NAME.pnr.log before trusting this bitstream"
-    nextpnr-ecp5 --25k --package CABGA256 --speed 6 --json build/$NAME.json --lpf $LPF --textcfg build/$NAME.config \
+    nextpnr-ecp5 --$SIZE --package CABGA256 --speed 6 --json build/$NAME.json --lpf $LPF --textcfg build/$NAME.config \
         --lpf-allow-unconstrained --timing-allow-fail --seed 8 > build/$NAME.pnr.log 2>&1 || { tail -40 build/$NAME.pnr.log; exit 1; }
 fi
 ecppack --compress build/$NAME.config build/$NAME.bit

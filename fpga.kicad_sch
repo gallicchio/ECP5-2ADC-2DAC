@@ -2651,7 +2651,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "ours:LFE5U-25F-6BG256C"
+		(symbol "ours:LFE5U-45F-BG256"
 			(pin_names
 				(offset 0.762)
 			)
@@ -2670,7 +2670,7 @@
 					)
 				)
 			)
-			(property "Value" "LFE5U-25F-6BG256C"
+			(property "Value" "LFE5U-45F-BG256"
 				(at 0 -43.18 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2702,7 +2702,7 @@
 					)
 				)
 			)
-			(property "Description" "Lattice ECP5 FPGA, 24k LUTs, caBGA256"
+			(property "Description" "Lattice ECP5 FPGA, 44k LUTs, caBGA256"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2713,7 +2713,7 @@
 					)
 				)
 			)
-			(symbol "LFE5U-25F-6BG256C_1_1"
+			(symbol "LFE5U-45F-BG256_1_1"
 				(rectangle
 					(start -13.97 40.64)
 					(end 13.97 -40.64)
@@ -3302,7 +3302,7 @@
 					)
 				)
 			)
-			(symbol "LFE5U-25F-6BG256C_2_1"
+			(symbol "LFE5U-45F-BG256_2_1"
 				(rectangle
 					(start -13.97 40.64)
 					(end 13.97 -40.64)
@@ -3891,7 +3891,7 @@
 					)
 				)
 			)
-			(symbol "LFE5U-25F-6BG256C_3_1"
+			(symbol "LFE5U-45F-BG256_3_1"
 				(rectangle
 					(start -13.97 30.48)
 					(end 13.97 -30.48)
@@ -4336,7 +4336,7 @@
 					)
 				)
 			)
-			(symbol "LFE5U-25F-6BG256C_4_1"
+			(symbol "LFE5U-45F-BG256_4_1"
 				(rectangle
 					(start -13.97 40.64)
 					(end 13.97 -40.64)
@@ -4925,7 +4925,7 @@
 					)
 				)
 			)
-			(symbol "LFE5U-25F-6BG256C_5_1"
+			(symbol "LFE5U-45F-BG256_5_1"
 				(rectangle
 					(start -13.97 40.64)
 					(end 13.97 -40.64)
@@ -5514,7 +5514,7 @@
 					)
 				)
 			)
-			(symbol "LFE5U-25F-6BG256C_6_1"
+			(symbol "LFE5U-45F-BG256_6_1"
 				(rectangle
 					(start -13.97 40.64)
 					(end 13.97 -40.64)
@@ -6103,7 +6103,7 @@
 					)
 				)
 			)
-			(symbol "LFE5U-25F-6BG256C_7_1"
+			(symbol "LFE5U-45F-BG256_7_1"
 				(rectangle
 					(start -19.05 30.48)
 					(end 19.05 -30.48)
@@ -6548,7 +6548,7 @@
 					)
 				)
 			)
-			(symbol "LFE5U-25F-6BG256C_8_1"
+			(symbol "LFE5U-45F-BG256_8_1"
 				(rectangle
 					(start -38.1 7.62)
 					(end 38.1 -7.62)
@@ -10235,7 +10235,7 @@
 		)
 		(uuid "0d48fa0f-b570-5208-20b0-8ef8d57102d5")
 	)
-	(text "FPGA: Lattice ECP5 LFE5U-25F-7BG256I, 32 MB SDRAM, 16 MB flash, clocks, configuration"
+	(text "FPGA: Lattice ECP5 LFE5U-45F-7BG256I, 32 MB SDRAM, 16 MB flash, clocks, configuration"
 		(exclude_from_sim no)
 		(at 20.32 21.59 0)
 		(effects
@@ -27798,7 +27798,7 @@
 		)
 	)
 	(symbol
-		(lib_id "ours:LFE5U-25F-6BG256C")
+		(lib_id "ours:LFE5U-45F-BG256")
 		(at 279.4 119.38 0)
 		(unit 3)
 		(body_style 1)
@@ -27819,7 +27819,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "LFE5U-25F-7BG256I"
+		(property "Value" "LFE5U-45F-7BG256I"
 			(at 265.43 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27866,7 +27866,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C1550762"
+		(property "LCSC" "C1550826"
 			(at 279.4 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -33134,7 +33134,7 @@
 		)
 	)
 	(symbol
-		(lib_id "ours:LFE5U-25F-6BG256C")
+		(lib_id "ours:LFE5U-45F-BG256")
 		(at 420.37 309.88 0)
 		(unit 7)
 		(body_style 1)
@@ -33155,7 +33155,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "LFE5U-25F-7BG256I"
+		(property "Value" "LFE5U-45F-7BG256I"
 			(at 400.05 344.17 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33202,7 +33202,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C1550762"
+		(property "LCSC" "C1550826"
 			(at 420.37 309.88 0)
 			(hide yes)
 			(show_name no)
@@ -34589,7 +34589,7 @@
 		)
 	)
 	(symbol
-		(lib_id "ours:LFE5U-25F-6BG256C")
+		(lib_id "ours:LFE5U-45F-BG256")
 		(at 640.08 410.21 0)
 		(unit 6)
 		(body_style 1)
@@ -34610,7 +34610,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "LFE5U-25F-7BG256I"
+		(property "Value" "LFE5U-45F-7BG256I"
 			(at 614.68 453.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34657,7 +34657,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C1550762"
+		(property "LCSC" "C1550826"
 			(at 640.08 410.21 0)
 			(hide yes)
 			(show_name no)
@@ -39992,7 +39992,7 @@
 		)
 	)
 	(symbol
-		(lib_id "ours:LFE5U-25F-6BG256C")
+		(lib_id "ours:LFE5U-45F-BG256")
 		(at 110.49 505.46 0)
 		(unit 8)
 		(body_style 1)
@@ -40013,7 +40013,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "LFE5U-25F-7BG256I"
+		(property "Value" "LFE5U-45F-7BG256I"
 			(at 55.88 491.49 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -40060,7 +40060,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C1550762"
+		(property "LCSC" "C1550826"
 			(at 110.49 505.46 0)
 			(hide yes)
 			(show_name no)
@@ -40946,7 +40946,7 @@
 		)
 	)
 	(symbol
-		(lib_id "ours:LFE5U-25F-6BG256C")
+		(lib_id "ours:LFE5U-45F-BG256")
 		(at 640.08 270.51 0)
 		(unit 5)
 		(body_style 1)
@@ -40967,7 +40967,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "LFE5U-25F-7BG256I"
+		(property "Value" "LFE5U-45F-7BG256I"
 			(at 614.68 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41014,7 +41014,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C1550762"
+		(property "LCSC" "C1550826"
 			(at 640.08 270.51 0)
 			(hide yes)
 			(show_name no)
@@ -42440,7 +42440,7 @@
 		)
 	)
 	(symbol
-		(lib_id "ours:LFE5U-25F-6BG256C")
+		(lib_id "ours:LFE5U-45F-BG256")
 		(at 420.37 119.38 0)
 		(unit 4)
 		(body_style 1)
@@ -42461,7 +42461,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "LFE5U-25F-7BG256I"
+		(property "Value" "LFE5U-45F-7BG256I"
 			(at 394.97 165.1 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42508,7 +42508,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C1550762"
+		(property "LCSC" "C1550826"
 			(at 420.37 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -43298,7 +43298,7 @@
 		)
 	)
 	(symbol
-		(lib_id "ours:LFE5U-25F-6BG256C")
+		(lib_id "ours:LFE5U-45F-BG256")
 		(at 279.4 299.72 0)
 		(unit 1)
 		(body_style 1)
@@ -43319,7 +43319,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "LFE5U-25F-7BG256I"
+		(property "Value" "LFE5U-45F-7BG256I"
 			(at 255.27 342.9 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43366,7 +43366,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C1550762"
+		(property "LCSC" "C1550826"
 			(at 279.4 299.72 0)
 			(hide yes)
 			(show_name no)
@@ -44701,7 +44701,7 @@
 		)
 	)
 	(symbol
-		(lib_id "ours:LFE5U-25F-6BG256C")
+		(lib_id "ours:LFE5U-45F-BG256")
 		(at 279.4 410.21 0)
 		(unit 2)
 		(body_style 1)
@@ -44722,7 +44722,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Value" "LFE5U-25F-7BG256I"
+		(property "Value" "LFE5U-45F-7BG256I"
 			(at 255.27 453.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44769,7 +44769,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C1550762"
+		(property "LCSC" "C1550826"
 			(at 279.4 410.21 0)
 			(hide yes)
 			(show_name no)

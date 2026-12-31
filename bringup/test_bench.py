@@ -177,6 +177,7 @@ def test_arithmetic():
 
     # the bench-only pieces
     canned = "Jtag frequency : requested 6.00MHz -> real 6.00MHz\nindex 0:\n\tidcode 0x41111043\n\tmanufacturer lattice\n\tfamily ECP5\n\tmodel  LFE5U-25\n\tirlength 8\n"
+    check([visit1.idcode_of(x)[0] for x in ("A", "b", "C")] == [0x41111043, 0x41111043, 0x41112043], "idcode_of: rev A's two boards have the 25F, any other the 45F")
     check(visit1.parse_idcode(canned) == visit1.IDCODE_LFE5U_25F and visit1.parse_idcode("unable to open ftdi device: -4") is None, "parse_idcode: openFPGALoader --detect's output, and its failure")
     os.makedirs(OUT, exist_ok=True)
     stand_in = os.path.join(OUT, "stand_in_loader.sh")       # a stand-in for openFPGALoader: it prints the canned answer

@@ -78,8 +78,8 @@ Not yet seen right in a preview:
       value DSWB04LHGET; predicted correction 0, from the top-side fit at 0 deg, 8 pads by number, worst 0.00 mm
   T401                         C507595      SMD-24_L15.1-W7.1-P1.00-LS10.0-BL
       value G2406S; predicted correction 0, from the bottom-side fit at 180 deg, 24 pads by number, worst 0.00 mm (the bottom rule is untested)
-  U1                           C1550762     BGA-256_14.0x14.0mm_Layout16x16_P0.8mm_Ball0.45mm_Pad0.32mm_NSMD
-      value LFE5U-25F-7BG256I; predicted correction 0, from the top-side fit at 0 deg, 256 pads by number, worst 0.00 mm
+  U1                           C1550826     BGA-256_14.0x14.0mm_Layout16x16_P0.8mm_Ball0.45mm_Pad0.32mm_NSMD
+      value LFE5U-45F-7BG256I; predicted correction 0, from the top-side fit at 0 deg, 256 pads by number, worst 0.00 mm
   U101, U102                   C94590       SOIC-8_3.9x4.9mm_P1.27mm
       value OPA1612; predicted correction 270, from the top-side fit at 90 deg, 8 pads by number, worst 0.23 mm
   U103                         C514277      LQFP-64_7x7mm_P0.4mm

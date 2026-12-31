@@ -73,7 +73,7 @@ def lpf_ports():
 
 
 def lattice_csv():
-    rows = list(csv.reader(open(os.path.join(ROOT, 'datasheets', 'FPGA-SC-02033-2-0-ECP5U-25-Pinout.csv'))))
+    rows = list(csv.reader(open(os.path.join(ROOT, 'datasheets', 'FPGA-SC-02034-3-0-ECP5U-45-Pinout.csv'))))
     hdr = next(i for i, r in enumerate(rows) if r and r[0] == 'PAD')
     col = rows[hdr].index('CABGA256')
     return {r[col]: (r[1], r[2], r[3]) for r in rows[hdr + 1:] if len(r) > col and r[col] not in ('', '-')}

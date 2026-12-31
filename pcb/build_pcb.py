@@ -1449,7 +1449,7 @@ class Build:
         # ---- the chips worth knowing by name, next to them
         for ref, lines, dx, dy in (("U103", [("DUAL ADC", 1.1, True), ("AD9238", 1.0, True), ("12 bit, 65 MS/s", 0.7, False)], 0.0, -13.0),
                                    ("U201", [("DUAL DAC", 1.1, True), ("AD9767", 1.0, True), ("14 bit, 125 MS/s", 0.7, False)], 7.5, 2.5),
-                                   ("U1", [("ECP5", 1.1, True), ("LFE5U-25F", 1.0, True)], -13.0, 0.0),
+                                   ("U1", [("ECP5", 1.1, True), ("LFE5U-45F", 1.0, True)], -13.0, 0.0),
                                    ("U502", [("FT2232H", 1.0, True), ("JTAG + UART", 0.8, False)], -2.0, 12.6),      # (under the EEPROM's row, over the box's bottom edge)
                                    ("U401", [("RTL8211F", 0.9, True), ("PHY", 0.9, True)], 12.5, 0.0),      # (two lines, east of the chip beyond the MDI fan, since build 28)
                                    ("U301", [("Si5351A", 0.9, True)], 0.0, -4.5)):
@@ -1607,7 +1607,7 @@ class Build:
                  ("JUMPERS   TERM: shunt IN = 50 Ω input, OUT = high-Z.  GAIN: IN = x1, OUT = x10.  SRC: SMA | NOISE "
                   "(B: ALT = PD | NOISE).  LED: LED | EXT.  FTDI OFF: IN holds the FT2232H in reset, J305 takes an external JTAG programmer.",
                   None, None)]
-        back = [("ECP5 LFE5U-25F FPGA, 32 MB SDRAM, 16 MB flash, microSD.  AD9238 dual 12-bit ADC to 65 MS/s (±1 V, 50 Ω or hi-Z, "
+        back = [("ECP5 LFE5U-45F FPGA, 32 MB SDRAM, 16 MB flash, microSD.  AD9238 dual 12-bit ADC to 65 MS/s (±1 V, 50 Ω or hi-Z, "
                  "gain x1 / x10 / x100).  AD9767 dual 14-bit DAC to 125 MS/s (±1 V into 50 Ω, ±2 V open); channel 1 also drives an LED.  "
                  "Noise source, photodiode receiver, 25 MHz TCXO, Si5351 clock generator, CLK IN (10 MHz reference or external clock "
                  "into the FPGA PLL), CLK OUT.  Gigabit Ethernet, two USB-C (PROG: power, programming, UART; USER: the FPGA's own USB), "

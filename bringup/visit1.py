@@ -440,7 +440,15 @@ def verify_v1b(b):
 OSS = os.environ.get("OSS_CAD_SUITE", os.path.expanduser("~/mudd/133electronics/icepi-zero-dac-adc/tools/oss-cad-suite"))   # as gateware/bringup/build.sh
 LOADER = os.path.join(OSS, "bin", "openFPGALoader")
 BITSTREAMS = os.path.join(bench.PROJECT, "gateware", "bringup", "build")
-IDCODE_LFE5U_25F = 0x41111043    # BRINGUP.md 2.2
+IDCODE_LFE5U_25F = 0x41111043    # BRINGUP.md 2.2: rev A, boards A and B
+IDCODE_LFE5U_45F = 0x41112043    # rev B
+
+
+def idcode_of(board):
+    """(IDCODE, name) of the FPGA on `board`: rev A is boards A and B, every other letter is a rev B board."""
+    return (IDCODE_LFE5U_25F, "LFE5U-25F") if str(board).upper() in ("A", "B") else (IDCODE_LFE5U_45F, "LFE5U-45F")
+
+
 BLINK_GREETING = b"ECP5-2ADC-2DAC blink"     # what blink.bit prints once a second at 115200 baud (gateware/bringup/README.md)
 
 
@@ -476,18 +484,19 @@ def loader_hint(text):
 
 
 def test_jtag(b):
-    """the FPGA on JTAG: openFPGALoader --detect must read IDCODE 0x41111043"""
+    """the FPGA on JTAG: openFPGALoader --detect must read the board's IDCODE (0x41111043 on rev A, 0x41112043 on rev B)"""
+    want, name = idcode_of(b.board)
     if b.sim:
-        return [row("jtag", "IDCODE over JTAG", "not run", "0x%08X" % IDCODE_LFE5U_25F, "skipped", OUT_OF_SIM)]
+        return [row("jtag", "IDCODE over JTAG", "not run", "0x%08X" % want, "skipped", OUT_OF_SIM)]
     b.hardware_only("openFPGALoader")
     b.board_forget()
     status, text = run_loader(["--detect", "-c", "ft2232"], timeout=30)
     idcode = parse_idcode(text)
     b.record("loader", quiet=True, args="--detect", status=status, output=text[-600:])
-    if idcode == IDCODE_LFE5U_25F:
-        return [row("jtag", "IDCODE over JTAG", "0x%08X" % idcode, "0x%08X (LFE5U-25F)" % IDCODE_LFE5U_25F, "pass")]
+    if idcode == want:
+        return [row("jtag", "IDCODE over JTAG", "0x%08X" % idcode, "0x%08X (%s)" % (want, name), "pass")]
     value = ("0x%08X" % idcode) if idcode is not None else "none (%s)" % (text.strip().splitlines()[-1][:80] if text.strip() else "no output")
-    return [row("jtag", "IDCODE over JTAG", value, "0x%08X (LFE5U-25F)" % IDCODE_LFE5U_25F, "FAIL", loader_hint(text))]
+    return [row("jtag", "IDCODE over JTAG", value, "0x%08X (%s)" % (want, name), "FAIL", loader_hint(text))]
 
 
 def test_load_blink(b):

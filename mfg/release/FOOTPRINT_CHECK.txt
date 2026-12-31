@@ -3,7 +3,7 @@ FOOTPRINT vs ORDERED PART -- does the part fit the copper?
 
 board  ../ECP5-2ADC-2DAC.kicad_pcb
 BOM    release/ECP5-2ADC-2DAC_bom.csv
-run    2026-12-30T12:54:56-08:00
+run    2026-12-31T06:45:37-08:00
 495 footprint(s) placed, 1334 drill(s) on the board
 
   ok C1525       C_0402_1005Metric                            C0402              30 placement(s)
@@ -121,7 +121,7 @@ run    2026-12-30T12:54:56-08:00
   ok C26751      R_0603_1608Metric                            R0603              1 placement(s)
   ok C99418      SW-TH_DSWB04LHGET                            SW-TH_DSWB04LHGET  1 placement(s)
   ok C507595     SMD-24_L15.1-W7.1-P1.00-LS10.0-BL            SMD-24_L15.1-W7.1- 1 placement(s) bottom
-  ok C1550762    BGA-256_14.0x14.0mm_Layout16x16_P0.8mm_Ball0 CABGA-256_L14.0-W1 1 placement(s)
+  ok C1550826    BGA-256_14.0x14.0mm_Layout16x16_P0.8mm_Ball0 CABGA-256_L14.0-W1 1 placement(s)
   !! C514277     LQFP-64_7x7mm_P0.4mm                         LQFP-64_L7.0-W7.0- 1 placement(s)
        land  worst pad-centre miss 0.156 mm (pad 15) at 90 deg, 64 pad(s) matched by name
   ok C653820     LQFP-48_7x7mm_P0.5mm                         LQFP-48_L7.0-W7.0- 1 placement(s)

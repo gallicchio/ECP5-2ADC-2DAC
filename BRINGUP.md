@@ -301,7 +301,7 @@ About 3 W, 0.6-0.7 A at 5 V with everything running.
     (`/dev/ttyUSB0` and `1` if nothing else is plugged).  Channel A (if00) is the JTAG, channel B (if01) the serial.
     `dmesg -w` in another terminal while plugging: no "device descriptor read" errors.  *Pass:* 0403:6010 and two ports.
 
-2.2 **The FPGA answers**: `openFPGALoader --detect -c ft2232` prints the IDCODE **0x41111043** (LFE5U-25F).  It
+2.2 **The FPGA answers**: `openFPGALoader --detect -c ft2232` prints the IDCODE **0x41111043** (LFE5U-25F, rev A) or **0x41112043** (LFE5U-45F, rev B).  It
     detaches ftdi_sio from channel A while it runs; channel B stays a tty.  A permission error (`ls -l /dev/bus/usb/<bus>/<dev>` not `root plugdev`) means
     the openocd rule did not apply; the fix is Jason's: `sudo cp /lib/udev/rules.d/60-openocd.rules /etc/udev/rules.d/ &&
     sudo udevadm control --reload && sudo udevadm trigger`, then re-plug (the oss-cad-suite ships no rule file of its own).

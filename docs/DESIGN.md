@@ -11,7 +11,7 @@ What the built board does is in [`../README.md`](../README.md) and [`../bringup/
 
 <p><img src="images/render-top.png" alt="top" width="49%"> <img src="images/render-bottom.png" alt="bottom" width="49%"></p>
 
-A 158 x 119 mm, 6-layer board (M3 holes in the corners, sized to slide into a Hammond 1455Q1601 extruded enclosure): a Lattice ECP5 (LFE5U-25F, caBGA256) with 32 MB SDRAM, 16 MB QSPI flash,
+A 158 x 119 mm, 6-layer board (M3 holes in the corners, sized to slide into a Hammond 1455Q1601 extruded enclosure): a Lattice ECP5 (LFE5U-45F, caBGA256; rev A: LFE5U-25F) with 32 MB SDRAM, 16 MB QSPI flash,
 gigabit Ethernet, FT2232H (JTAG and serial on one USB-C that also powers the board), a second USB-C straight
 to the FPGA, mini-HDMI (GPDI), microSD, two Pmods -- and the analog part that is the point of it:
 two DC-coupled 12-bit 65 MSPS ADC channels (AD9238) behind OPA1612 / THS4521 front ends, and two DC-coupled
@@ -358,8 +358,12 @@ its layers, the connectors' places, the converters and the clocks are as they we
 | POWER GOOD LED of +1V1, R7722 | 4.7 k for 2.2 k: 0.3 mA as the others, not 0.65 | row 43 |
 | Pin constraints | drive and edge for the pins that need them (HDMI, RGMII, the DAC clocks, the microSD clock); no pull on USB USER | rows 7, 8 |
 
+**The FPGA is the LFE5U-45F** (Jason, 2026-12-31): LFE5U-45F-7BG256I (C1550826), 44k LUTs for 24k, 72 multipliers for 28, 1.9 Mbit of block RAM for 1, four PLLs for two.  A change of part: by Lattice's two pinout
+tables all 256 balls have the same bank, pair letter and supply; eight gain a PLL input, B15 loses a slave-SPI name not used here.  No net and no track changed, two printed texts did.  It draws 39 mA more at rest from +1V1 (116 for 77).
+Its bitstreams are its own: IDCODE 0x41112043.  JLCPCB has none on the shelf: bought ahead, or the 25F's release (git tag `revB-25F-release`).
+
 **Parts changed because JLCPCB cannot supply rev A's** (2026-12-25, `tools/consign_check.py`): U1 LFE5U-25F-**7**BG256**I** (a faster, industrial
-grade; the gateware is still built for grade 6), U304 SN74LVC1G17QDBVRQ1, D103 PD70-01C/TR7.  (J501 and J502 were USB4105-GF-A-060 from
+grade; the gateware is still built for grade 6), until the 45F of 2026-12-31, U304 SN74LVC1G17QDBVRQ1, D103 PD70-01C/TR7.  (J501 and J502 were USB4105-GF-A-060 from
 2026-12-25 to 2026-12-30; rev A's USB4105-GF-A-120 is on the shelf again and back on the board.)
 
 **Gates added to `build.py`**, each of which stops the build and each shown to fail on rev A's files: the voltage of every supply pin
@@ -390,7 +394,7 @@ steps (24) have no located cause; the rail monitor, the analog switches and the 
   up to 5 Gb/s on the wire, 3.2 Gb/s usable) on a USB-C wired for SuperSpeed pairs.  The ECP5-25F moves the
   data easily (a 32-bit FIFO at 100 MHz); the SDRAM holds 16.8 M samples (0.13 s of both ADCs at full rate) for capture-then-send,
   which is what rev A does over Ethernet.
-* The 45F/85F FPGA (a BOM change), DDR3 (a second BGA), the TX series resistors at the FPGA end of the
+* The 45F FPGA (done, 2026-12-31), DDR3 (a second BGA), the TX series resistors at the FPGA end of the
   RGMII lines, a damping leg on the converter clock lines: the items in Decisions and in the review
   responses.
 * **Silkscreen outlines** (found checking JLCPCB's preview, 2026-10-08): `pcb/board.py` drops any library silk line that
@@ -436,19 +440,20 @@ place, and touch nothing else in the tree.
 
 ## Decisions
 
-### FPGA: LFE5U-25F-6BG256C
+### FPGA: LFE5U-25F-6BG256C on rev A, LFE5U-45F-7BG256I on rev B
 
 | part | LUTs | BRAM | DSP | I/O (caBGA256) | JLCPCB stock 2026-10-02 | price |
 |---|---|---|---|---|---|---|
 | LFE5U-25F-6BG256C | 24k | 1 Mbit | 28 | 197 | 81 | $14.25 |
 | LFE5U-45F-6BG256C | 44k | 1.9 Mbit | 72 | 197 | 0 | $15.93 |
-| LFE5U-85F-6BG256C | 84k | 3.7 Mbit | 156 | 197 | not listed | -- |
+| LFE5U-85F | 84k | 3.7 Mbit | 156 | **not made in this package** (285, 381, 554 or 756 balls) | -- | -- |
 
 Only the 25F is in stock, which settles it for rev A.  What the bigger parts would buy: the 45F's 72 DSP
 slices (vs 28) would let both ADC channels run a 16-tap FIR plus two lock-in multipliers plus an OFDM FFT
 at the same time; the 25F does the lock-in and correlation experiments comfortably (a lock-in is two
 multipliers and two accumulators per channel) and a VexRiscv Linux SoC with Ethernet fits in ~60% of it.
-The footprint is identical, so a rev B with a 45F/85F is a BOM change.
+The 45F has the 25F's footprint and pinout, so it is a BOM change.  **The 85F is not** (corrected 2026-12-31; this table had listed an 85F with 256 balls, which Lattice does not make): its smallest package with
+enough pins is the 381-ball one, 17 x 17 mm, a new ball map, placement and routing around the FPGA.
 
 ### RAM: 32 MB SDR SDRAM
 

@@ -81,7 +81,7 @@ FP = {   # footprint shorthands
 # ---------------------------------------------------------------------------
 LCSC = {
     # --- the ICs -----------------------------------------------------------
-    ("LFE5U-25F-7BG256I", "BGA256"): ("C1550762", "rev B: the -7, -40..100 C grade of rev A's LFE5U-25F-6BG256C (C1521614, sold out 2026-12-25); 703 free, $24; the same die and bitstreams"),
+    ("LFE5U-45F-7BG256I", "BGA256"): ("C1550826", "rev B, since 2026-12-31 (Jason): 44k LUTs on the 25F's balls; 0 free at JLCPCB, $29: bought ahead; no 85F exists in this package.  Before: LFE5U-25F-7BG256I, C1550762, 665 free, $24"),
     ("AD9238BSTZ-65", "LQFP64_7"): ("C514277", "dual 12-bit 65 MSPS ADC, 21 in stock, $71; two AD9226 would be $157"),
     ("AD9767ASTZRL", "LQFP48"): ("C653820", "dual 14-bit 125 MSPS DAC, 147 in stock, $14"),
     ("RTL8211F-CG", "WQFN40"): ("C187932", "gigabit RGMII PHY with internal 1.0 V switcher, 88k in stock, $1.38"),
@@ -369,8 +369,8 @@ def define_symbols(fpga_json):
           [(b, balls[b]["func"], "power_in") for b in vio]
     bot = [(b, "GND", "power_in") for b in gnd]
     units.append(dict(top=top, bottom=bot, w=max(len(top), len(bot)) * 2.54 + 5.08))
-    ids["fpga"] = make_box("ours:LFE5U-25F-6BG256C", units, ref="U", value="LFE5U-25F-6BG256C",
-                           keywords="Lattice ECP5 FPGA, 24k LUTs, caBGA256")
+    ids["fpga"] = make_box("ours:LFE5U-45F-BG256", units, ref="U", value="LFE5U-45F-BG256",
+                           keywords="Lattice ECP5 FPGA, 44k LUTs, caBGA256")
     ids["fpga_units"] = unit_of_bank
     ids["fpga_power_unit"] = len(units)
 

@@ -741,7 +741,7 @@ J301(SMA).1  [net Net-(C5421-Pad1)]
               via R5428(200k) pin 1 -> pin 2
                 R5428(200k).2  [net Net-(R5423-Pad1)]   -> U302(TLV3501AIDBVR).5
                   via R5423(33R) pin 1 -> pin 2
-                    R5423(33R).2  [net /FPGA, memory, clocks, configuration/CLK_EXT]   -> U1(LFE5U-25F-7BG256I).K2
+                    R5423(33R).2  [net /FPGA, memory, clocks, configuration/CLK_EXT]   -> U1(LFE5U-45F-7BG256I).K2
           via R5426(10k) pin 1 -> pin 2
             R5426(10k).2  [net Net-(U302A--)]   {R5424 10k to +3V3_ADC; C5424 100nF to GND; R5425 10k to GND}   -> U302(TLV3501AIDBVR).1
   via R5421(49.9R) pin 1 -> pin 2
@@ -753,7 +753,7 @@ J301(SMA).1  [net Net-(C5421-Pad1)]
 ```
 X301(FT5HNBPK25.0-T1).3  [net Net-(X301-OUT)]
   via R5401(33R) pin 1 -> pin 2
-    R5401(33R).2  [net Net-(U1C-C7_PCLK)]   -> U1(LFE5U-25F-7BG256I).C7
+    R5401(33R).2  [net Net-(U1C-C7_PCLK)]   -> U1(LFE5U-45F-7BG256I).C7
 ```
 
 ## Si5351 U301 CLK0
@@ -761,7 +761,7 @@ X301(FT5HNBPK25.0-T1).3  [net Net-(X301-OUT)]
 ```
 U301(Si5351A-B-GTR).10  [net Net-(U301-CLK0)]
   via R5411(33R) pin 1 -> pin 2
-    R5411(33R).2  [net Net-(U1C-D7_PCLK)]   -> U1(LFE5U-25F-7BG256I).D7
+    R5411(33R).2  [net Net-(U1C-D7_PCLK)]   -> U1(LFE5U-45F-7BG256I).D7
 ```
 
 ## Si5351 U301 CLK1
@@ -769,7 +769,7 @@ U301(Si5351A-B-GTR).10  [net Net-(U301-CLK0)]
 ```
 U301(Si5351A-B-GTR).9  [net Net-(U301-CLK1)]
   via R5412(33R) pin 1 -> pin 2
-    R5412(33R).2  [net Net-(U1C-E7_PCLK)]   -> U1(LFE5U-25F-7BG256I).E7
+    R5412(33R).2  [net Net-(U1C-E7_PCLK)]   -> U1(LFE5U-45F-7BG256I).E7
 ```
 
 ## Si5351 U301 CLK2
@@ -777,7 +777,7 @@ U301(Si5351A-B-GTR).9  [net Net-(U301-CLK1)]
 ```
 U301(Si5351A-B-GTR).6  [net Net-(U301-CLK2)]
   via R5413(33R) pin 1 -> pin 2
-    R5413(33R).2  [net /FPGA, memory, clocks, configuration/CLK_SI2]   -> U1(LFE5U-25F-7BG256I).K1
+    R5413(33R).2  [net /FPGA, memory, clocks, configuration/CLK_SI2]   -> U1(LFE5U-45F-7BG256I).K1
 ```
 
 ## CLK OUT SMA J302 (traced backwards)
@@ -793,7 +793,7 @@ J302(SMA).1  [net Net-(J302-Pad1)]
 ```
 U103(AD9238).63  [net Net-(U103A-CLK_A)]
   via R1301(33R) pin 2 -> pin 1
-    R1301(33R).1  [net /ADC/ADC_A_CLK]   -> U1(LFE5U-25F-7BG256I).E4
+    R1301(33R).1  [net /ADC/ADC_A_CLK]   -> U1(LFE5U-45F-7BG256I).E4
 ```
 
 ## ADC clock B (from the FPGA)
@@ -801,7 +801,7 @@ U103(AD9238).63  [net Net-(U103A-CLK_A)]
 ```
 U103(AD9238).18  [net Net-(U103B-CLK_B)]
   via R1302(33R) pin 2 -> pin 1
-    R1302(33R).1  [net /ADC/ADC_B_CLK]   -> U1(LFE5U-25F-7BG256I).R2
+    R1302(33R).1  [net /ADC/ADC_B_CLK]   -> U1(LFE5U-45F-7BG256I).R2
 ```
 
 ## DAC CLK1 (from the FPGA)
@@ -809,7 +809,7 @@ U103(AD9238).18  [net Net-(U103B-CLK_B)]
 ```
 U201(AD9767).18  [net Net-(U201A-CLK1{slash}IQCLK)]
   via R2102(33R) pin 2 -> pin 1
-    R2102(33R).1  [net /DAC/DAC_CLK1]   -> U1(LFE5U-25F-7BG256I).N6
+    R2102(33R).1  [net /DAC/DAC_CLK1]   -> U1(LFE5U-45F-7BG256I).N6
 ```
 
 ## DAC CLK2 (from the FPGA)
@@ -817,5 +817,5 @@ U201(AD9767).18  [net Net-(U201A-CLK1{slash}IQCLK)]
 ```
 U201(AD9767).19  [net Net-(U201B-CLK2{slash}IQRESET)]
   via R2202(33R) pin 2 -> pin 1
-    R2202(33R).1  [net /DAC/DAC_CLK2]   -> U1(LFE5U-25F-7BG256I).M9
+    R2202(33R).1  [net /DAC/DAC_CLK2]   -> U1(LFE5U-45F-7BG256I).M9
 ```

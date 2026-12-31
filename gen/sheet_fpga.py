@@ -71,7 +71,7 @@ def draw(sch, ids, fpga):
     inv = fpga["assign"]
     units = ids["fpga_units"]
     FP_ = "BGA256"
-    s.text(20, 22, "FPGA: Lattice ECP5 LFE5U-25F-7BG256I, 32 MB SDRAM, 16 MB flash, clocks, configuration", size=3.0, bold=True)
+    s.text(20, 22, "FPGA: Lattice ECP5 LFE5U-45F-7BG256I, 32 MB SDRAM, 16 MB flash, clocks, configuration", size=3.0, bold=True)
     note(ctx, 20, 26, "One box per I/O bank, in the position the bank has on the package:\n"
                       "7 and 6 on the west (ADC above, DAC below); 0 and 1 on the north (the SDRAM; clocks, I2C, LEDs, buttons);\n"
                       "2 and 3 on the east (Ethernet, HDMI, USB USER, serial; SD card, Pmods, RGB LED); 8 on the south (sysCONFIG: SPI flash; JTAG; ADC and DAC controls).\n"
@@ -91,7 +91,7 @@ def draw(sch, ids, fpga):
     LEFT_SIDE = {"7", "6", "0", "8"}
 
     def U(bank, x, y, ref_at, val_at):
-        u = part(ctx, ids["fpga"], "U1", "LFE5U-25F-7BG256I", FP_, x, y, unit=units[bank], ref_at=ref_at, val_at=val_at)
+        u = part(ctx, ids["fpga"], "U1", "LFE5U-45F-7BG256I", FP_, x, y, unit=units[bank], ref_at=ref_at, val_at=val_at)
         for pp in fp_pins:
             if pp["unit"] == units[bank] and pp["num"] not in assigned and pp["num"] not in ("N9",):
                 s.nc(*u.pin(pp["num"]))
@@ -572,7 +572,7 @@ def draw(sch, ids, fpga):
     draw_pending()
 
     # ---- power unit, bottom left, with the decoupling rows ------------------------------------------
-    up = part(ctx, ids["fpga"], "U1", "LFE5U-25F-7BG256I", FP_, 110.0, 505.0, unit=ids["fpga_power_unit"], ref_at=(56.0, 491.5), val_at=(56.0, 492.0))      # (above the box's corner: the box grew for its pin names)
+    up = part(ctx, ids["fpga"], "U1", "LFE5U-45F-7BG256I", FP_, 110.0, 505.0, unit=ids["fpga_power_unit"], ref_at=(56.0, 491.5), val_at=(56.0, 492.0))      # (above the box's corner: the box grew for its pin names)
     _, fpins = kisch.SYMS.get(ids["fpga"])
     pu = ids["fpga_power_unit"]
     vcc = [p for p in fpins if p["unit"] == pu and p["name"] == "VCC"]

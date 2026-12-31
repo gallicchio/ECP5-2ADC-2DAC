@@ -85,7 +85,7 @@ def _ecp5():
               ':3053 VCCIO 1.14..3.465)')
     src_vih = 'LFE5U-25F-6BG256C_C1521614.txt:3430 "LVCMOS33 -0.3 0.8 2.0 3.465" (VIL max 0.8, VIH min 2.0)'
     t = {}
-    rows = list(csv.reader(open(os.path.join(ROOT, 'datasheets', 'FPGA-SC-02033-2-0-ECP5U-25-Pinout.csv'))))
+    rows = list(csv.reader(open(os.path.join(ROOT, 'datasheets', 'FPGA-SC-02034-3-0-ECP5U-45-Pinout.csv'))))
     hdr = next(i for i, r in enumerate(rows) if r and r[0] == 'PAD')
     col = rows[hdr].index('CABGA256')
     for r in rows[hdr + 1:]:
@@ -99,7 +99,7 @@ def _ecp5():
         elif fn.startswith('VCCIO'):
             t[ball] = (fn, 3.135, 3.465, src_io)
         elif fn == 'GND':
-            t[ball] = ('GND', 0, 0, 'FPGA-SC-02033 pinout CSV: GND')
+            t[ball] = ('GND', 0, 0, 'FPGA-SC-02034 pinout CSV: GND')
         elif fn in ('CFG_0', 'CFG_2'):        # Master SPI is CFG[2:0] = 010 (DESIGN_REVIEW_RESPONSE.md, the Versa table)
             t[ball] = (fn + ' (low for Master SPI)', -0.3, 0.8, src_vih)
         elif fn == 'CFG_1':
@@ -111,7 +111,8 @@ OPA_SPAN = {}           # part -> (V+ pin, V- pin, span min, span max, source): 
 
 PARTS = {
     'LFE5U-25F-6BG256C': _ecp5(),        # rev A
-    'LFE5U-25F-7BG256I': _ecp5(),        # rev B: the same family data sheet, die and package; -7 and -40..100 C do not change the supplies
+    'LFE5U-45F-7BG256I': _ecp5(),        # rev B since 2026-12-31: the same family data sheet; its supply and ground balls, from Lattice's pinout, are the 25F's
+    'LFE5U-25F-7BG256I': _ecp5(),        # rev B before that (the release tagged revB-25F-release)
 
     'FT2232HL': {
         **_pins('4', ('VPHY', 3.0, 3.6, 'DS_FT2232H.txt:3319 "VPHY, VPLL PHY Operating Supply Voltage 3.0 3.3 3.6 V"; :679 "VPHY +3.3V Input"')),

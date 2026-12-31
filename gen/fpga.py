@@ -2,7 +2,7 @@
 """The ECP5 caBGA256 ball map, and which signal lives on which ball.
 
 Everything about the FPGA's pins comes from Lattice's own pinout CSV
-(datasheets/FPGA-SC-02033-2-0-ECP5U-25-Pinout.csv), never retyped.  The
+(datasheets/FPGA-SC-02034-3-0-ECP5U-45-Pinout.csv), never retyped.  The
 assignment is made HERE, once, by rule, and then everything else -- the
 schematic, the board, the .lpf, the LiteX platform file -- reads it.
 
@@ -21,12 +21,12 @@ Rings: ring 0 is the outermost row/column of balls, ring 1 the next, etc.  On a
 import csv, os, re, json, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CSV = os.path.join(HERE, "..", "datasheets", "FPGA-SC-02033-2-0-ECP5U-25-Pinout.csv")
+CSV = os.path.join(HERE, "..", "datasheets", "FPGA-SC-02034-3-0-ECP5U-45-Pinout.csv")
 OUT = os.path.join(HERE, "..", "build", "fpga_pins.json")
 
 ROWS = "ABCDEFGHJKLMNPRT"          # 16 rows, no I, O, Q, S
 PITCH = 0.8
-PART = "LFE5U-25F-7BG256I"
+PART = "LFE5U-45F-7BG256I"       # the 25F fits too: all 256 balls have the same bank, pair letter and supply; the 45F adds PLL inputs on 8 (compared 2026-12-31)
 
 
 def load():

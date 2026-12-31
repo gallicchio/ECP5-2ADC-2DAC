@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "ECP5-2ADC-2DAC.kicad_sch")
-		(date "2026-12-30T12:54:31")
+		(date "2026-12-31T06:45:21")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -7946,11 +7946,11 @@
 		)
 		(comp
 			(ref "U1")
-			(value "LFE5U-25F-7BG256I")
+			(value "LFE5U-45F-7BG256I")
 			(footprint "Package_BGA:BGA-256_14.0x14.0mm_Layout16x16_P0.8mm_Ball0.45mm_Pad0.32mm_NSMD")
 			(fields
 				(field
-					(name "LCSC") "C1550762")
+					(name "LCSC") "C1550826")
 				(field
 					(name "Footprint") "Package_BGA:BGA-256_14.0x14.0mm_Layout16x16_P0.8mm_Ball0.45mm_Pad0.32mm_NSMD")
 				(field
@@ -7962,12 +7962,12 @@
 			)
 			(libsource
 				(lib "ours")
-				(part "LFE5U-25F-6BG256C")
-				(description "Lattice ECP5 FPGA, 24k LUTs, caBGA256")
+				(part "LFE5U-45F-BG256")
+				(description "Lattice ECP5 FPGA, 44k LUTs, caBGA256")
 			)
 			(property
 				(name "LCSC")
-				(value "C1550762")
+				(value "C1550826")
 			)
 			(property
 				(name "Sheetname")
@@ -34899,13 +34899,13 @@
 		)
 		(libpart
 			(lib "ours")
-			(part "LFE5U-25F-6BG256C")
-			(description "Lattice ECP5 FPGA, 24k LUTs, caBGA256")
+			(part "LFE5U-45F-BG256")
+			(description "Lattice ECP5 FPGA, 44k LUTs, caBGA256")
 			(fields
 				(field
 					(name "Reference") "U")
 				(field
-					(name "Value") "LFE5U-25F-6BG256C")
+					(name "Value") "LFE5U-45F-BG256")
 				(field
 					(name "Footprint")
 				)
@@ -34913,7 +34913,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Lattice ECP5 FPGA, 24k LUTs, caBGA256")
+					(name "Description") "Lattice ECP5 FPGA, 44k LUTs, caBGA256")
 			)
 			(pins
 				(pin

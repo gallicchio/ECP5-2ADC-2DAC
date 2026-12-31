@@ -3911,7 +3911,7 @@
 		)
 (embedded_fonts no)
 	)
-	(symbol "LFE5U-25F-6BG256C"
+	(symbol "LFE5U-45F-BG256"
 		(pin_names
 (offset 0.762)
 		)
@@ -3926,7 +3926,7 @@
 				)
 			)
 		)
-		(property "Value" "LFE5U-25F-6BG256C"
+		(property "Value" "LFE5U-45F-BG256"
 (at 0 -43.18 0)
 			(effects
 				(font
@@ -3952,7 +3952,7 @@
 (hide yes)
 			)
 		)
-		(property "Description" "Lattice ECP5 FPGA, 24k LUTs, caBGA256"
+		(property "Description" "Lattice ECP5 FPGA, 44k LUTs, caBGA256"
 (at 0 0 0)
 			(effects
 				(font
@@ -3961,7 +3961,7 @@
 (hide yes)
 			)
 		)
-		(symbol "LFE5U-25F-6BG256C_1_1"
+		(symbol "LFE5U-45F-BG256_1_1"
 			(rectangle
 (start -13.97 40.64)
 (end 13.97 -40.64)
@@ -4550,7 +4550,7 @@
 				)
 			)
 		)
-		(symbol "LFE5U-25F-6BG256C_2_1"
+		(symbol "LFE5U-45F-BG256_2_1"
 			(rectangle
 (start -13.97 40.64)
 (end 13.97 -40.64)
@@ -5139,7 +5139,7 @@
 				)
 			)
 		)
-		(symbol "LFE5U-25F-6BG256C_3_1"
+		(symbol "LFE5U-45F-BG256_3_1"
 			(rectangle
 (start -13.97 30.48)
 (end 13.97 -30.48)
@@ -5584,7 +5584,7 @@
 				)
 			)
 		)
-		(symbol "LFE5U-25F-6BG256C_4_1"
+		(symbol "LFE5U-45F-BG256_4_1"
 			(rectangle
 (start -13.97 40.64)
 (end 13.97 -40.64)
@@ -6173,7 +6173,7 @@
 				)
 			)
 		)
-		(symbol "LFE5U-25F-6BG256C_5_1"
+		(symbol "LFE5U-45F-BG256_5_1"
 			(rectangle
 (start -13.97 40.64)
 (end 13.97 -40.64)
@@ -6762,7 +6762,7 @@
 				)
 			)
 		)
-		(symbol "LFE5U-25F-6BG256C_6_1"
+		(symbol "LFE5U-45F-BG256_6_1"
 			(rectangle
 (start -13.97 40.64)
 (end 13.97 -40.64)
@@ -7351,7 +7351,7 @@
 				)
 			)
 		)
-		(symbol "LFE5U-25F-6BG256C_7_1"
+		(symbol "LFE5U-45F-BG256_7_1"
 			(rectangle
 (start -19.05 30.48)
 (end 19.05 -30.48)
@@ -7796,7 +7796,7 @@
 				)
 			)
 		)
-		(symbol "LFE5U-25F-6BG256C_8_1"
+		(symbol "LFE5U-45F-BG256_8_1"
 			(rectangle
 (start -38.10 7.62)
 (end 38.10 -7.62)

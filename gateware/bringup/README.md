@@ -26,12 +26,12 @@ run on a board.  The procedure that uses it is [`../../BRINGUP.md`](../../BRINGU
 | `host/ecp5bu.py` | The driver: `Board('/dev/ttyUSB1')`, `ident()`, `leds()`, `clocks()`, `capture()`, `adc_stats()`, `dac()`, `si5351_set()`, `phy_id()`, `sdram_test()`, `sdram_scan()`, and a command line.  I2C and MDIO are bit-banged through the GPIO register (about 50 us a bit over the UART: a Si5351 image takes a second). |
 | `host/si5351.py` | The Si5351 arithmetic (from the GPSDO board's driver, which ran on real parts). |
 | `host/test_sim.py` | `make test`: the Python driver's own bytes through `tb_file.v`, replies checked (17 checks, PASS). |
-| `build.sh`, `Makefile` | `./build.sh blink|bringup|sdprobe` builds for rev A, the boards on the bench (pins from `../../revA/`); **`BOARD=B ./build.sh ...` builds for rev B** (tries placer seeds until every clock meets its constraint); `make sim`, `make test`, `make sim-blink`, `make sim-eth`, `make sim-hdmi`, `make cosim`.  Tools: the oss-cad-suite (`OSS_CAD_SUITE`). |
+| `build.sh`, `Makefile` | `./build.sh blink|bringup|sdprobe` builds for rev A, the boards on the bench (pins from `../../revA/`); **`BOARD=B ./build.sh ...` builds for rev B** (its pins and its larger FPGA; over the same file names in `build/`) (tries placer seeds until every clock meets its constraint); `make sim`, `make test`, `make sim-blink`, `make sim-eth`, `make sim-hdmi`, `make cosim`.  Tools: the oss-cad-suite (`OSS_CAD_SUITE`). |
 
 ## Loading
 
 ```sh
-openFPGALoader --detect -c ft2232                # the ECP5's IDCODE (0x41111043 for the LFE5U-25F)
+openFPGALoader --detect -c ft2232                # the ECP5's IDCODE (0x41111043 for rev A's LFE5U-25F, 0x41112043 for rev B's LFE5U-45F)
 openFPGALoader -c ft2232 build/blink.bit         # into the FPGA (SRAM): until the next power cycle
 openFPGALoader -c ft2232 build/bringup.bit
 openFPGALoader -c ft2232 -f build/bringup.bit    # into the flash: the board boots it by itself (CFG = master SPI)
