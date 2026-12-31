@@ -1,0 +1,125 @@
+{
+ "at": "2026-12-31 04:12:29",
+ "tests": [
+  {
+   "words": 16777216,
+   "pattern": 0,
+   "rdlat": 5,
+   "errors": 0,
+   "words_done": 0,
+   "seconds": 7.24
+  },
+  {
+   "words": 16777215,
+   "pattern": 0,
+   "rdlat": 5,
+   "errors": 0,
+   "words_done": 33554430,
+   "seconds": 7.24
+  },
+  {
+   "words": 16777216,
+   "pattern": 0,
+   "rdlat": 1,
+   "errors": 16777207,
+   "words_done": 0,
+   "seconds": 5.87,
+   "first_addr": 1,
+   "first_expected": 1,
+   "first_got": 0
+  },
+  {
+   "words": 65536,
+   "pattern": 0,
+   "rdlat": 1,
+   "errors": 65536,
+   "words_done": 131072,
+   "seconds": 0.05,
+   "first_addr": 0,
+   "first_expected": 0,
+   "first_got": 64513
+  },
+  {
+   "words": 65536,
+   "pattern": 1,
+   "rdlat": 1,
+   "errors": 65536,
+   "words_done": 131072,
+   "seconds": 0.05,
+   "first_addr": 0,
+   "first_expected": 65535,
+   "first_got": 0
+  },
+  {
+   "words": 65536,
+   "pattern": 2,
+   "rdlat": 1,
+   "errors": 65536,
+   "words_done": 131072,
+   "seconds": 0.05,
+   "first_addr": 0,
+   "first_expected": 21845,
+   "first_got": 43018
+  },
+  {
+   "words": 65536,
+   "pattern": 3,
+   "rdlat": 1,
+   "errors": 65536,
+   "words_done": 131072,
+   "seconds": 0.05,
+   "first_addr": 0,
+   "first_expected": 43690,
+   "first_got": 21509
+  },
+  {
+   "words": 65536,
+   "pattern": 4,
+   "rdlat": 1,
+   "errors": 1796,
+   "words_done": 131072,
+   "seconds": 0.05,
+   "first_addr": 0,
+   "first_expected": 65535,
+   "first_got": 64513
+  },
+  {
+   "words": 65536,
+   "pattern": 5,
+   "rdlat": 1,
+   "errors": 0,
+   "words_done": 131072,
+   "seconds": 0.05
+  },
+  {
+   "words": 65536,
+   "pattern": 6,
+   "rdlat": 1,
+   "errors": 65536,
+   "words_done": 131072,
+   "seconds": 0.05,
+   "first_addr": 0,
+   "first_expected": 0,
+   "first_got": 8
+  },
+  {
+   "words": 16777216,
+   "pattern": 1,
+   "rdlat": 5,
+   "errors": 0,
+   "words_done": 0,
+   "seconds": 7.24
+  }
+ ],
+ "version": "20261230",
+ "errors_by_latency_4096_words": {
+  "1": 4096,
+  "2": 4096,
+  "3": 0,
+  "4": 0,
+  "5": 0,
+  "6": 0,
+  "7": 0
+ },
+ "ok": true
+}

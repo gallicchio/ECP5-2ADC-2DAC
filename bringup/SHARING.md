@@ -63,12 +63,11 @@ change (use `/dev/serial/by-id` or `by-path`).  Outlets 1 to 4 feed the two ZCU1
   BRINGUP_LOG).  Behind a clock that can break off, hold CEB low or the address still until the clock is good.
 * ADC: each channel's gain moves with the other's level (REVB 27).
 
-## Who has it and who waits (2026-12-30 17:12)
+## Who has it and who waits (2026-12-31 04:13)
 
 | | |
 |---|---|
-| **now (from 17:12), to about 04:15 on 2026-12-31** | this project's soak of SDRAM and Ethernet with switched loads, 11 hours.  It can be stopped for you: ask.  The card in J504 is in SPI mode since 17:11, until the next power cycle.  The hub is quiet; no power cycle until the sessions have agreed again |
-| 2026-12-31, from about 04:15 | free |
-| done | bell-DroneChirp, 2026-12-30 09:55-15:06 (FPGA only; the card from 8 GiB up; five power cuts from 14:45); bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31; bell-ECP5-2ADC-2DAC (the microSD card written nearly full, 4 GiB up), 18:32-23:10; bell-panthalassa, 2026-12-26, between 11:31 and 11:41 (the flash written and restored, checked by us) and 12:05-12:08 (FPGA only, checked by us); bell-DroneSAR, 2026-12-29, between 06:46 and 06:48 and between 17:03 and 17:05 (FPGA only, checked by us); bell-ECP5-white-rabbit, 17:11 to 17:13 and 17:17 to 17:55, and bell-panthalassa, 17:13-17:16 and 17:55 to 2026-12-30 06:31 (FPGA only, and the card below 2.3 GiB; checked by us) |
+| **now (2026-12-31, from 04:13)** | **free: claim it and go.**  The card in J504 is in SPI mode until the next power cycle.  The hub is quiet; no power cycle until the sessions have agreed again |
+| done | this project's 11 h soak of SDRAM and Ethernet, 2026-12-30 17:12 to 2026-12-31 04:11, no error; bell-DroneChirp, 2026-12-30 09:55-15:06 (FPGA only; the card from 8 GiB up; five power cuts from 14:45); bell-DroneSAR, 2026-12-25 15:40-15:41; bell-panthalassa, 17:13-17:46 (its claim, and our check after it); bell-ECP5-white-rabbit, 17:46-18:14; bell-DroneSAR, 18:16-18:31; bell-ECP5-2ADC-2DAC (the microSD card written nearly full, 4 GiB up), 18:32-23:10; bell-panthalassa, 2026-12-26, between 11:31 and 11:41 (the flash written and restored, checked by us) and 12:05-12:08 (FPGA only, checked by us); bell-DroneSAR, 2026-12-29, between 06:46 and 06:48 and between 17:03 and 17:05 (FPGA only, checked by us); bell-ECP5-white-rabbit, 17:11 to 17:13 and 17:17 to 17:55, and bell-panthalassa, 17:13-17:16 and 17:55 to 2026-12-30 06:31 (FPGA only, and the card below 2.3 GiB; checked by us) |
 
 Whoever is ready first goes first.

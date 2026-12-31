@@ -7605,3 +7605,7 @@ The new design is in board A's flash since 15:20, all 16 MB read back and compar
 Told: bell-DroneChirp, whose boot program may initialise its SDRAM before it scans the clock's phase (not looked at here).  One rule added to the shared PCB rules.
 
 **4. The board after the loan (17:11):** as before.  **The 11 h soak runs since 17:12**, until about 04:15 on 2026-12-31, rather than in the night: nobody was waiting for the board.  Not pushed.
+
+**After Response 245, the 11 h soak ended** (no prompt here; 2026-12-31, 04:11-04:13): **5367 cycles, no error**: 90.0 G words of SDRAM and 93.5 M Ethernet frames through the PHY's loopback, while 1.12 million load steps and 2,683 PHY resets went on.
+Its lines say "words": 0, which is the 25-bit count wrapping, but would be the same if the test had never run; so it was checked on the board: one word fewer is counted right, and a wrong read latency gives 16.8 M errors (`scratch_2026-12-30/soak_control.py`).
+The board after it as before (8 pass, USB USER fails as known).  Its claim is released: board A is free for the other sessions.  Nothing for Jason to do.

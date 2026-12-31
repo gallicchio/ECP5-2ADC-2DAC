@@ -32,3 +32,8 @@ What it says:
   closed, or the initialisation's PRECHARGE ALL taken for an ACTIVATE (one line, WE, apart).  Reloads could not show the first: with the power on every row is closed before.  Which of the two: not known.
 * **With the clock inverted from the first edge it did not happen in 100.**  2 of 37 against 0 of 100 is luck in 7 cases of 100 by the numbers alone.  More certainty would take some 60 cold starts more with the old design.
 * `power_cycle.py --lent`: DroneChirp's five cuts, `cuts_dronechirp.log`.
+
+## The soak's own check (2026-12-31 04:12)
+
+`soak_morning.json` (2 h 28 min, design 20261224) and `soak_11h.json` (11 h, design 20261230) are the sums of the two `soak.py` runs: no error.  `soak_control.py` shows that a fault would have been
+seen: the word count is right for one word fewer than the whole array (the whole array wraps to 0), and a wrong read latency gives 16,777,207 errors.

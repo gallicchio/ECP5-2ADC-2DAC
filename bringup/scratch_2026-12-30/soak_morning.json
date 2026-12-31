@@ -1,0 +1,16 @@
+{
+ "started": "2026-12-30 06:34:34",
+ "cycles": 1203,
+ "words": 20182990848,
+ "sdram_errors": 0,
+ "frames": 21334500,
+ "frames_lost_or_bad": 0,
+ "phy_resets": 601,
+ "steps": 254885,
+ "bus_faults": 0,
+ "bad_cycles": [],
+ "version": "20261224",
+ "read_latency": 5,
+ "loopback_at_start": true,
+ "hours": 2.472
+}
