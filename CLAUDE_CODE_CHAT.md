@@ -7581,3 +7581,27 @@ Stock at 12:56: nothing short for 2 boards; the jack 4,067 free.  Not pushed.
 ## Prompt 245 2026-12-30 14:03
 
 It's fine to switch the outlet if you coordinate with the other sessions.
+
+## Response 245 14:03 - 17:12 Opus 5.6
+
+Taken as a standing yes for outlet 5, each time with a window agreed with every other session; saved as such (STATUS, `SHARING.md`).  All thirteen sessions on bell said yes to 14:45-16:45, and before every single cycle the script looked for open ports, debug servers and claims.
+RabbitEars confirmed that ZCU102 number 2 did not reboot (its boot_id before, after the first cycle and at 15:35).  Every device on the hub came back every time, under its old port number.  The hub is quiet since 16:18.
+
+**1. bell-DroneChirp's five power cuts while its recorder writes the microSD card (14:45-15:03): 5 of 5 good**, nothing lost that the card had confirmed.  For this, `power_cycle.py --lent NAME` switches without touching the board.  Its other count: after 75 writes broken off by a reload the card came back 75 times, 18 of them only at the second start.
+
+**2. REVB 45, the wrong SDRAM word after a power-up:**
+
+| Cold starts | Booted and linked | First SDRAM test wrong |
+|---|---|---|
+| old bring-up design (20261224): 20 in the morning, 17 now | 37 of 37 | 2, both at address 0 |
+| new one (20261230), the SDRAM's clock inverted from the first edge on | 100 of 100 | 0 |
+
+The wrong word held what the test before the power cut had left there (ffff, 5555): the first write was lost, the cells are good.  A row left open on purpose gives exactly this, 69 times in 508, and 0 in 509 without.
+Not a refresh misread while idle, my suspicion until now: 0 of 150 after 10 s at the marginal clock.  So it happens in the power-up and the SDRAM's initialisation, which the old design ran at the marginal clock of REVB 19.
+**The gateware by the evidence, not the board: no change for rev B.**  By the numbers alone 2 in 37 against 0 in 100 is luck in 7 cases of 100.
+The new design is in board A's flash since 15:20, all 16 MB read back and compared; the flash before was the known image.
+
+**3. Found on the way:** the gateware's host test had failed since November on a check of its own (it assumed that `gpio()` does not read first); mended, and the register's reset value is checked now.  `bootcycles.py` stopped at another session's Vivado synthesis, which uses no USB: a batch run with nothing open passes now.
+Told: bell-DroneChirp, whose boot program may initialise its SDRAM before it scans the clock's phase (not looked at here).  One rule added to the shared PCB rules.
+
+**4. The board after the loan (17:11):** as before.  **The 11 h soak runs since 17:12**, until about 04:15 on 2026-12-31, rather than in the night: nobody was waiting for the board.  Not pushed.
