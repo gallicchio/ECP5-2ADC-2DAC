@@ -8331,3 +8331,213 @@ Tell DroneSAR to upgrade to the 45F. I'll try to order 5 now.
 
 Told the DroneSAR session, with the part, what the change took on this board (d02899c), and that the pre-order may still be refused, so that it keeps its 25F release.  STATUS.md and GLOBAL_SOURCING.md say that Jason is ordering five.
 Once Jason says that it went through: the five go into `~/pcbs/global_sourcing.py` and GLOBAL_SOURCING.md, section 1, and three into `OWNED` of `tools/consign_check.py` when they have arrived.
+
+## Prompt 252 2026-12-31 22:08
+
+(The attached invoice is not copied here: it holds an address and prices.)
+
+Before I try to pay for the cart, are there any other things that I should pre-order now or add to my JLCPCB parts list? I have attached the current invoice of parts.  My current inventory reads:
+
+<details><summary>The pasted list of "My parts lib"</summary>
+
+```
+Part
+
+JLCPCB Parts
+External Parts
+Global Sourcing Parts
+Consigned Parts
+Operate
+no-image
+LFE5UM5G-85F-8BG381I
+C1550897
+-40℃~+100℃ 1.045V~1.155V 205 21000 3833856bit 84000 ECP5-5G Supports hot swap、Supports SEU error detection and correction CABGA-381 Programmable Logic Device (CPLDs/FPGAs) ROHS
+0
+0
+0
+no-image
+549BACB001937ACG
+C17333112
+-40℃~+85℃ 1.8V~3.3V 121mA 125MHz LVDS ±20ppm SMD7050-8P Digitally Controlled Oscillators(DCOs) ROHS
+0
+0
+0
+PE42540G-Z-topview
+PE42540G-Z
+C17553633
+-40℃~+85℃ 1.2dB 10Hz~8GHz 33dBm 3V~3.55V 45dB Integrated control logic SP4T LGA-32(5x5) RF Switches ROHS
+0
+0
+0
+LMX2491RTWR-topview
+LMX2491RTWR
+C2651213
+-40℃~+125℃ 3.15V~3.45V 6.4GHz External WQFN-24-EP(4x4) Clock Generators, PLLs, Frequency Synthesizers ROHS
+3
+0
+0
+LFCG-360+-topview
+LFCG-360+
+C29788849
+-55℃~+125℃ 1.6dB 20dB、37dB、43dB、46dB 500MHz 50Ω Low Pass SMD-8P,2x1.2mm RF Filters ROHS
+5
+0
+0
+LMK1D1204RGTR-topview
+LMK1D1204RGTR
+C2985730
+-40℃~+105℃ 1.71V~1.89V、2.375V~2.625V、3.135V~3.465V 2 2GHz 4 VQFN-16(3x3) Clock Buffers, Drivers, Distributors ROHS
+11
+0
+0
+no-image
+B39162B8666L210
+C3283682
+SMD1713-10P SAW Filters ROHS
+0
+0
+0
+S0911-46R-topview
+S0911-46R
+C3308714
+- Shielding clip ROHS
+0
+0
+0
+TLV3801DSGR-topview
+TLV3801DSGR
+C3658765
+-40℃~+125℃ 1 1uA 2.7V~4.2V 225ps 26.6mA 2mV 5mV 80dB ESD protection、Built-in hysteresis LVDS WSON-8(2x2) Comparators ROHS
+44
+0
+0
+AOTA-B201610S3R3-101-T-topview
+AOTA-B201610S3R3-101-T
+C42411119
+115mΩ 2.1A 2.4A 3.3uH Consumer grade Molded inductor 0806 Molding Power Inductors ROHS
+15
+0
+0
+CDCLVD1204RGTR-topview
+CDCLVD1204RGTR
+C485561
+-40℃~+85℃ 2 2.375V~2.625V 4 800MHz QFN-16-EP(3x3) Clock Buffers, Drivers, Distributors ROHS
+3
+0
+0
+LFCG-1800+-topview
+LFCG-1800+
+C4989717
+-55℃~+125℃ 0MHz~1800MHz 1.1dB 1.8GHz 20dB 50Ω Low-pass Filter SMD-8P,2x1.2mm Ceramic Filters ROHS
+9
+0
+0
+LFCV-1450+-topview
+LFCV-1450+
+C4989879
+-40℃~+85℃ 0.03dB 1.5GHz 1.5GHz 50Ω Low-pass Filter SMD3225-4P Ceramic Filters ROHS
+0
+0
+0
+AD9238BSTZ-65-topview
+AD9238BSTZ-65
+C514277
+-40℃~+85℃ 0.35LSB 12 12ppm/℃ 2 2.7V~3.6V 2V 65MHz 65MHz 70dB Built-in Yes LQFP-64(7x7) Analog to Digital Converters (ADC) ROHS
+2
+0
+0
+HHM1907B1-topview
+HHM1907B1
+C531388
+-40℃~+85℃ 0.8dB 10dB 180°@±10° 2.5dB 4.9GHz~5.95GHz 50Ω:50Ω 0402 Balun ROHS
+5
+0
+0
+no-image
+FT5HNBPK25.0-T1
+C5742665
+-30℃~+85℃ 25MHz 3.3V 6mA HCMOS ±2.5ppm SMD5032-4P Temperature Compensated Crystal Oscillators (TCXO) ROHS
+3
+0
+0
+ADL5380ACPZ-R7-topview
+ADL5380ACPZ-R7
+C579152
+-40℃~+85℃ 10.9dB 11.6dBm 19dB 245mA 30dBm 4.75V~5.25V 400MHz~6GHz 6.9dB Quadrature Modulation (IQ) QFN-24-EP(4x4) RF Modulators and Demodulators ROHS
+0
+0
+0
+MC100EP52DG-topview
+MC100EP52DG
+C603229
+-40℃~+85℃ -5.5V~-3V、3V~5.5V 0ps 1 1 100EP Series 330ps 3GHz 45mA 50ps Complementary D-Type Rising Edge、Falling Edge SOIC-8 Flip Flops ROHS
+12
+0
+0
+AD9767ASTZRL-topview
+AD9767ASTZRL
+C653820
+-40℃~+85℃ 1.5LSB 125MHz 14 2 3.3V~5V 35ns 8mA Parallel LQFP-48(7x7) Digital to Analog Converters (DAC) ROHS
+3
+0
+0
+HMC431LP4ETR-topview
+HMC431LP4ETR
+C661863
+-40℃~+85℃ 2.75V~3.25V 5.5GHz~6.1GHz General Purpose Supports hardware frequency modulation VCO、Buffer Amplifier QFN-24-EP(4x4) Voltage Controlled Oscillators (VCOs) ROHS
+2
+0
+0
+Part
+
+JLCPCB Parts
+External Parts
+Global Sourcing Parts
+Consigned Parts
+Operate
+no-image
+LTC5510IUF#TRPBF
+C688646
+-40℃~+105℃ 1 1.5dB 105mA 11.6dB 11dBm 1MHz~6.5GHz 1MHz~6GHz 1MHz~6GHz 27dBm 3.3V~5V Assemble the vibration buffer、Single-ended/Differential Interface Integration QFN-16-EP(4x4) RF Mixers ROHS
+3
+0
+0
+YC124-FR-0768RL-topview
+YC124-FR-0768RL
+C728752
+4 62.5mW 68Ω 8 ±1% ±200ppm/℃ 0402x4 Resistor Networks, Arrays ROHS
+23
+0
+0
+MC100EP196BMNG-topview
+MC100EP196BMNG
+C897392
+-40℃~+85℃ 2.5ns~13ns 3V~3.6V Programmable clock delay、Multi-channel delay matching、Fine-grained delay step TQFN-32-EP(5x5) Time Delays ROHS
+0
+0
+0
+NB7L1008MNTXG-topview
+NB7L1008MNTXG
+C899920
+-40℃~+85℃ 1 2.375V~3.6V 7GHz 8 QFN-32(5x5) Clock Buffers, Drivers, Distributors ROHS
+3
+0
+0
+TPS61022RWUR-topview
+TPS61022RWUR
+C915088
+-40℃~+125℃@(TJ) 1 2.2V~5.5V 3A 3uA 500mV~5.5V 600kHz、1MHz Adjustable Boost Boost Built-in Overcurrent Protection、Light load efficient mode、Load disconnect Yes VQFN-7(2x2) DC-DC Converters ROHS
+2
+0
+0
+```
+
+</details>
+
+## Response 252 22:08 - 22:11 Opus 5.6
+
+**Advice: pay for the five LFE5U-45F, and add two CDCLVD1204RGTR (C485561) from the shelf** for DroneSAR-D, which takes 2 and of which 48 are free.  Nothing else.
+All 567 part numbers of the eight boards not yet ordered were asked at 22:10.  Short besides the FPGAs: SMF20A (CostasLink-FMC; the same diode from other makers is there by the thousand: its session changes the code), and two parts of DroneChirp-ECP5, which is on hold.  For this board nothing but the FPGA.
+The list and the invoice agree: all 17 shelf lines are in the library in the right numbers, and the invoice's total adds up (the two refused lines gone, three pre-orders at new prices).
+More pressing than the cart: JLCPCB's question about three pre-orders waits for Jason's answer.  The LFE5UM5G-85F is a separate matter of the white-rabbit session.
+GLOBAL_SOURCING.md brought up to date; DroneSAR-D is in `global_sourcing.py` now.
