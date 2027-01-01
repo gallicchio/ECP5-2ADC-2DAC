@@ -8595,3 +8595,5 @@ LFE5U-45F-7BG256I, 5
 
 **Recorded: 5 LFE5U-45F-7BG256I as a pre-order (3 for this board, 2 for DroneSAR-D) and 2 CDCLVD1204RGTR from the shelf (DroneSAR-D).**  JLCPCB confirms or refuses the FPGA by about January 2; then about 11 days by its page.  Rev B's order waits for it, nothing else.
 STATUS.md, GLOBAL_SOURCING.md, CONSIGNMENT.md and `global_sourcing.py` say so; `tools/consign_check.py` prints PRE-ORDERED and still ends with exit 1 until the chips are entered in `OWNED`.  The DroneSAR session was told.
+
+**After Response 255, board A lent** (no prompt here; 2026-12-31, 22:35): to bell-ECP5-white-rabbit for about an hour, at its request, to try a new synthesis recipe on silicon before Jason buys the smaller LFE5UM5G-45F for that board.  Volatile load only, the flash is not written.  Free before: no claim, no open port.
