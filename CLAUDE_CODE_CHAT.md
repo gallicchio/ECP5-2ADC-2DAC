@@ -8322,3 +8322,12 @@ Why 3 and not 5? If the 85F is not available, won't I want these for ECP5-2ADC-2
 * This board takes 2, and the digitizer DroneSAR-D takes 2: it has the LFE5U-25F-7BG256I in the same 256-ball package, and its design fills 69 % of the logic and 21 of 28 multipliers.  With one spare that makes 5.  Its order does not depend on it: 658 of the 25F are free.
 * ECP5-white-rabbit and DroneChirp-ECP5 cannot use it: their FPGA has 381 balls, and they need the 5 Gb/s transceivers of the LFE5UM5G, which no LFE5U has.
 The DroneSAR session was told that two may be for its board; changing its design is Jason's decision.  Nothing bought.
+
+## Prompt 251 2026-12-31 22:03
+
+Tell DroneSAR to upgrade to the 45F. I'll try to order 5 now.
+
+## Response 251 22:03 Opus 5.6
+
+Told the DroneSAR session, with the part, what the change took on this board (d02899c), and that the pre-order may still be refused, so that it keeps its 25F release.  STATUS.md and GLOBAL_SOURCING.md say that Jason is ordering five.
+Once Jason says that it went through: the five go into `~/pcbs/global_sourcing.py` and GLOBAL_SOURCING.md, section 1, and three into `OWNED` of `tools/consign_check.py` when they have arrived.
