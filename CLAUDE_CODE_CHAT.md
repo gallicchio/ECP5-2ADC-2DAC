@@ -8541,3 +8541,16 @@ All 567 part numbers of the eight boards not yet ordered were asked at 22:10.  S
 The list and the invoice agree: all 17 shelf lines are in the library in the right numbers, and the invoice's total adds up (the two refused lines gone, three pre-orders at new prices).
 More pressing than the cart: JLCPCB's question about three pre-orders waits for Jason's answer.  The LFE5UM5G-85F is a separate matter of the white-rabbit session.
 GLOBAL_SOURCING.md brought up to date; DroneSAR-D is in `global_sourcing.py` now.
+
+## Prompt 253 2026-12-31 22:14
+
+I replied with your reply to Fiona. If I take the DroneChirp-ECP5 out of "hold" and into "I might try to order in the next few weeks," what parts should I buy and how many?
+
+## Response 253 22:14 - 22:15 Opus 5.6
+
+All 203 part numbers of that board's release asked at 22:15, for two boards, less what is bought: **three are missing.**
+* S0911-46R, shield clip: takes 48, buy 50, by Global Sourcing (JLCPCB refused the pre-order; Digi-Key had 59,165 on 2026-12-24).
+* W9825G6KH-6I, SDRAM (C97572): takes 2, buy 3, as a pre-order; oversold on the shelf.
+* LFE5UM5G-85F-8BG381I, FPGA: takes 2; they are in the white-rabbit session's plan of five from Mouser.  **It sets the date:** the next lot known is due on 2027-03-31, so "the next few weeks" works only if Mouser has some now, or with the 45F, which costs the recorder.
+Every other scarce part is bought, with a spare.  Its release must be made again first (the 85F, the flip-flop's code, 15 resistors), and it is rev A, without the link radio for which Jason had put the board on hold.
+Jason's yes about the three pre-orders is in GLOBAL_SOURCING.md; the DroneChirp session was asked to check the list.
