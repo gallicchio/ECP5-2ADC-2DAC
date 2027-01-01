@@ -7663,3 +7663,651 @@ Should we continue purchasing? if not, we will cancel this order directly, if ye
 A reply was drafted for Jason to send.  Written into `~/pcbs/GLOBAL_SOURCING.md`; the two sessions that need the oscillator were told.
 
 **After Response 248** (no prompt here; 2026-12-31, 21:52): bell-ECP5-white-rabbit has the mail from Jason too (it came here by accident), agrees with the advice, still needs its oscillators, and answers Jason on it.  Nothing more to do here.
+
+## Prompt 249 2026-12-31 21:53
+
+The JLC parts give:
+
+<details><summary>The pasted search results, 632 lines</summary>
+
+```
+In stock PartsPre-order PartsConsign Parts
+LFE5U-45F-7BG256I-topview
+LFE5U-45F-7BG256I
+C1550826
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 197 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-256 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+1
+Est. lead time:11 days
+Est. unit price:
+$27.7100
+min: 1
+
+Total: $27.71
+1
+LFE5U-45F-6TG144C-topview
+LFE5U-45F-6TG144C
+C19979193
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 1990656bit 44000 98 ECP5 TQFP-144(20x20) Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+1
+1+
+$52.9185
+60+
+$50.2960
+Show More
+min: 1
+
+Full Reel: 60
+
+Total: $52.92
+1
+2 items in total
+
+
+Pre-order Parts
+no-image
+LFE5U-45F-8BG256I
+C1550825
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 197 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-256 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$24.3932
+min: 1
+
+Total: $24.39
+1
+LFE5U-45F-6BG256C-topview
+LFE5U-45F-6BG256C
+C1550834
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 197 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-256 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$15.4574
+min: 1
+
+Total: $15.46
+1
+no-image
+LFE5U-45F-6BG381I
+C1550871
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 1990656bit 203 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-381 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$25.7455
+min: 1
+
+Total: $25.75
+1
+LFE5U-45F-6BG256I-topview
+LFE5U-45F-6BG256I
+C1551083
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 197 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-256 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. lead time:9 days
+Est. unit price:
+$48.6759
+min: 1
+
+Total: $48.68
+1
+no-image
+LFE5U-45F-6MG285I
+C1551284
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 118 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CSFBGA-285 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$24.7088
+min: 1
+
+Total: $24.71
+1
+no-image
+LFE5U-45F-7BG256C
+C1551291
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 197 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-256 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. lead time:9 days
+Est. unit price:
+$20.8003
+min: 1
+
+Total: $20.80
+1
+no-image
+LFE5U-45F-6BG381C
+C1551300
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 1990656bit 203 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-381 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. lead time:9 days
+Est. unit price:
+$9.4881
+min: 1
+
+Total: $9.49
+1
+no-image
+LFE5U-45F-8BG381C
+C1551314
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 1990656bit 203 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-381 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$10.9240
+min: 1
+
+Total: $10.92
+1
+no-image
+LFE5U-45F-8BG256C
+C1551409
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 197 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-256 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$63.3948
+min: 1
+
+Total: $63.39
+1
+no-image
+LFE5U-45F-7BG381I
+C1551441
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 1990656bit 203 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-381 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$29.1365
+min: 1
+
+Total: $29.14
+1
+no-image
+LFE5U-45F-7MG285I
+C1551455
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 118 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CSFBGA-285 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$26.8579
+min: 1
+
+Total: $26.86
+1
+no-image
+LFE5U-45F-8MG285I
+C1551467
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 118 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CSFBGA-285 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$28.9866
+min: 1
+
+Total: $28.99
+1
+no-image
+LFE5U-45F-8MG285C
+C1551473
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 118 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CSFBGA-285 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$26.8579
+min: 1
+
+Total: $26.86
+1
+no-image
+LFE5U-45F-7BG554C
+C1551516
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 1990656bit 245 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-554 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$31.4166
+min: 1
+
+Total: $31.42
+1
+no-image
+LFE5U-45F-6BG554I
+C1551522
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 1990656bit 245 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-554 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$31.4166
+min: 1
+
+Total: $31.42
+1
+no-image
+LFE5U-45F-6BG554C
+C1551579
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 1990656bit 245 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-554 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$28.4958
+min: 1
+
+Total: $28.50
+1
+no-image
+LFE5U-45F-8BG554I
+C1551777
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 1990656bit 245 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-554 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$36.9740
+min: 1
+
+Total: $36.97
+1
+no-image
+LFE5U-45F-8BG554C
+C1551933
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 1990656bit 245 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-554 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$34.3373
+min: 1
+
+Total: $34.34
+1
+no-image
+LFE5U-45F-7BG554I
+C1551935
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 1990656bit 245 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-554 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$34.3373
+min: 1
+
+Total: $34.34
+1
+no-image
+LFE5U-45F-6MG285C
+C3292439
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 118 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CSFBGA-285 Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$18.9352
+min: 1
+
+Total: $18.94
+1
+no-image
+LFE5U-45F-7BG381C
+C6078769
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 1990656bit 203 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CABGA-381(17x17) Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$40.1267
+min: 1
+
+Total: $40.13
+1
+no-image
+LFE5U-45F-7MG285C
+C6652365
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 118 1990656bit 44000 ECP5 Supports hot swap、Supports SEU error detection and correction CSFBGA-285(10x10) Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$34.8375
+min: 1
+
+Total: $34.84
+1
+no-image
+LFE5U-45F-6TG144I
+C19979194
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 1990656bit 44000 98 ECP5 TQFP-144(20x20) Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$27.6958
+min: 1
+
+Total: $27.70
+1
+no-image
+LFE5U-45F-7TG144C
+C19979195
+Extended
+0℃~+85℃ 1.045V~1.155V 11000 1990656bit 44000 98 ECP5 TQFP-144(20x20) Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$27.6958
+min: 1
+
+Total: $27.70
+1
+no-image
+LFE5U-45F-7TG144I
+C19979196
+Extended
+-40℃~+100℃ 1.045V~1.155V 11000 1990656bit 44000 98 ECP5 TQFP-144(20x20) Programmable Logic Device (CPLDs/FPGAs) ROHS
+Lattice
+0
+Est. unit price:
+$30.5535
+min: 1
+
+Total: $30.55
+1
+26 items in total
+
+
+Consign Parts
+no-image
+LFE5U-45F-BG256
+C9900164017
+Extended
+CABGA-256_L14.0-W14.0-R16-C16-P0.80-TL SMT ROHS
+JLCPCB Assembly
+0
+Est. unit price:
+$0.0384
+min: 441
+
+Total: $0.04
+1
+1 item in total
+
+
+Global Sourcing search gives:
+
+no-image
+LFE5U-45F-6BG381C
+LATTICE SEMICONDUCTOR
+Datasheet
+FPGA LatticeECP5Family 44000Cells 1.1V 381-Pin CABGA Tray
+Distributor
+Distributor Part #
+Pkg
+Stock
+Est. Attrition
+Min assembly Qty
+Lead Time
+Unit Price
+Verical
+LFE5U-45F-6BG381C
+eccn:3A991D
+90
+0
+0
+12-20 business days
+1+
+$69.0258
+25+
+$60.8050
+5
+MOQ 5
+Ext. Price:$345.13
+Arrow
+LFE5U-45F-6BG381C
+eccn:3A991D
+90
+0
+0
+12-20 business days
+1+
+$69.0344
+25+
+$60.8124
+5
+MOQ 5
+Ext. Price:$345.17
+Verical
+LFE5U-45F-6BG381C
+eccn:3A991D
+80
+0
+0
+12-20 business days
+1+
+$78.0630
+5
+MOQ 5
+Ext. Price:$390.31
+
+LFE5U-45F-6BG381C
+LATTICE SEMICONDUCTOR CORPORATION
+Datasheet
+FPGA - Field Programmable Gate Array ECP5 FPGA 25K LUTs, 381 caBGA
+Distributor
+Distributor Part #
+Pkg
+Stock
+Est. Attrition
+Min assembly Qty
+Lead Time
+Unit Price
+Mouser
+842-LFE5U45F6BG381C
+eccn:3A991D
+142
+0
+0
+10-20 business days
+1+
+$95.0009
+25+
+$82.8676
+10
+MOQ 1
+Ext. Price:$950.01
+no-image
+LFE5U-45F-7BG381I
+LATTICE SEMICONDUCTOR
+Datasheet
+FPGA LatticeECP5Family 44000Cells 1.1V 381-Pin CABGA Tray
+Distributor
+Distributor Part #
+Pkg
+Stock
+Est. Attrition
+Min assembly Qty
+Lead Time
+Unit Price
+Verical
+LFE5U-45F-7BG381I
+eccn:3A991D
+90
+0
+0
+12-20 business days
+1+
+$106.8891
+25+
+$94.2067
+4
+MOQ 4
+Ext. Price:$427.56
+Arrow
+LFE5U-45F-7BG381I
+eccn:3A991D
+90
+0
+0
+12-20 business days
+1+
+$106.9022
+25+
+$94.2184
+4
+MOQ 4
+Ext. Price:$427.61
+Verical
+LFE5U-45F-7BG381I
+eccn:3A991D
+205
+0
+0
+12-20 business days
+1+
+$108.4641
+25+
+$94.7074
+3
+MOQ 3
+Ext. Price:$325.39
+no-image
+LFE5U-45F-6BG381I
+LATTICE SEMICONDUCTOR
+Datasheet
+FPGA LatticeECP5Family 44000Cells 1.1V 381-Pin CABGA Tray
+Distributor
+Distributor Part #
+Pkg
+Stock
+Est. Attrition
+Min assembly Qty
+Lead Time
+Unit Price
+Verical
+LFE5U-45F-6BG381I
+eccn:3A991D
+48690
+0
+0
+12-20 business days
+90+
+$22.8900
+90
+MOQ 90
+Ext. Price:$2060.10
+Arrow
+LFE5U-45F-6BG381I
+eccn:3A991D
+63
+0
+0
+12-20 business days
+1+
+$82.6829
+25+
+$79.1949
+4
+MOQ 4
+Ext. Price:$330.73
+Verical
+LFE5U-45F-6BG381I
+eccn:3A991D
+63
+0
+0
+12-20 business days
+1+
+$83.1786
+25+
+$79.6697
+4
+MOQ 4
+Ext. Price:$332.71
+no-image
+LFE5U-45F-6BG381C
+LATTICE SEMICONDUCTOR CORPORATION
+Datasheet
+ECP5 Field Programmable Gate Array (FPGA) IC 203 1990656 44000 381-FBGA
+Distributor
+Distributor Part #
+Pkg
+Stock
+Est. Attrition
+Min assembly Qty
+Lead Time
+Unit Price
+Digikey
+220-1988-ND
+eccn:3A991D
+Tray
+5
+0
+0
+8-18 business days
+1+
+$66.1044
+25+
+$63.1598
+10
+MOQ 1
+Ext. Price:$661.04
+no-image
+LFE5U-45F-6BG381I
+LATTICE SEMICONDUCTOR CORPORATION
+Datasheet
+ECP5 Field Programmable Gate Array (FPGA) IC 203 1990656 44000 381-FBGA
+Distributor
+Distributor Part #
+Pkg
+Stock
+Est. Attrition
+Min assembly Qty
+Lead Time
+Unit Price
+Digikey
+220-1989-ND
+eccn:3A991D
+Tray
+18
+0
+0
+8-18 business days
+1+
+$72.9644
+25+
+$69.6262
+10
+MOQ 1
+Ext. Price:$729.64
+```
+
+</details>
+
+## Response 249 21:53 - 21:54 Opus 5.6
+
+**Advice: pre-order 3 of LFE5U-45F-7BG256I (C1550826).**  It is the part that the release names, smallest number 1, about 11 days.  The one piece "in stock" is not free (asked at 21:53: 1 listed, 0 free).
+Global Sourcing shows only 381-ball chips, which do not fit; of the long list only names with "BG256" do.  If the pre-order is refused, as that of the other Lattice FPGA was: LFE5U-45F-7BG256C (C1551291, 9 days), 0 to 85 C instead of -40 to 100 C; then the parts list changes.
+Whether a shown lead time means that JLCPCB has a supplier is not known: its help page does not explain it.  Nothing bought; STATUS.md and GLOBAL_SOURCING.md say so.
