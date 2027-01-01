@@ -7637,3 +7637,7 @@ go with the 45F
 **Decided: rev B has the LFE5U-45F.**  The release of 2026-12-31 06:45 is the one to order; nothing in it changes.  The order waits until Jason has bought three LFE5U-45F-7BG256I (C1550826) and they lie in "My parts lib".  I cannot buy them.
 Asked at 07:45 what else might run out meanwhile: nothing.  The three scarce parts (TCXO 17 free, AD9767 18, AD9238 40) are bought already; the next one has 666 free for 2 needed.
 STATUS.md and `~/pcbs/GLOBAL_SOURCING.md` say so.
+
+**After Response 247, a question from bell-ECP5-white-rabbit** (no prompt here; 2026-12-31, 21:44-21:47): JLCPCB refused and refunded Jason's pre-order of the LFE5UM5G-85F-8BG381I, also a Lattice FPGA with none on the shelf.  So a pre-order of our LFE5U-45F is no sure thing either: **Global Sourcing first, then a distributor and sending the chips in.**
+Asked at 21:45: JLCPCB lists 1 LFE5U-45F-7BG256I with 0 free, and 0 of the five other grades.  Digi-Key's page: 0, 119 due 2027-06-18.  Search results without a date: Mouser 17, Newark 10 and Future 49 of ours; Mouser 78 of the -8BG256C and 679 of the -6BG256C.  Any grade fits.  Whether Global Sourcing offers one is not known: it is seen only in Jason's account.
+The 25F release stays possible: 658 of its chip free.  Nothing bought; STATUS.md, GLOBAL_SOURCING.md and CONSIGNMENT.md corrected.
