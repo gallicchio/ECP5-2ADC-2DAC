@@ -7661,3 +7661,5 @@ Should we continue purchasing? if not, we will cancel this order directly, if ye
 **None of the three parts is for this board:** the Si549 oscillator (ECP5-white-rabbit, CostasLink-FMC), the filter B39162B8666L210 (DroneChirp-ECP5) and the balun HHM1907B1 (DroneSAR-C).
 **Advice: yes to all three, and ask for the country of origin and the final price before a new order.**  By sellers' pages the balun is made in China and the filter in Singapore; only the oscillator may cost 10 to 35 % more, and its origin was not found.  19 working days is about the end of January, before the Spring Festival.
 A reply was drafted for Jason to send.  Written into `~/pcbs/GLOBAL_SOURCING.md`; the two sessions that need the oscillator were told.
+
+**After Response 248** (no prompt here; 2026-12-31, 21:52): bell-ECP5-white-rabbit has the mail from Jason too (it came here by accident), agrees with the advice, still needs its oscillators, and answers Jason on it.  Nothing more to do here.
