@@ -360,6 +360,7 @@ its layers, the connectors' places, the converters and the clocks are as they we
 
 **The FPGA is the LFE5U-45F** (Jason, 2026-12-31): LFE5U-45F-7BG256I (C1550826), 44k LUTs for 24k, 72 multipliers for 28, 1.9 Mbit of block RAM for 1, four PLLs for two.  A change of part: by Lattice's two pinout
 tables all 256 balls have the same bank, pair letter and supply; eight gain a PLL input, B15 loses a slave-SPI name not used here.  No net and no track changed, two printed texts did.  It draws 39 mA more at rest from +1V1 (116 for 77).
+**More room is not more power: the core was planned for up to 1 A, and that stays the limit for gateware** until a larger design has been measured.  The supply is not what sets it: the converter (TLV62569) is rated 2 A, its inductor 2.95 A, and the copper from it to the core balls is 2.5 mOhm (`tools/power_path.py`), 2.5 mV at 1 A.  The heat in the FPGA above that has not been worked out.
 Its bitstreams are its own: IDCODE 0x41112043.  JLCPCB has none on the shelf: bought ahead, or the 25F's release (git tag `revB-25F-release`).
 
 **Parts changed because JLCPCB cannot supply rev A's** (2026-12-25, `tools/consign_check.py`): U1 LFE5U-25F-**7**BG256**I** (a faster, industrial

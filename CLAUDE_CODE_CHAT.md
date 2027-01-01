@@ -8578,3 +8578,6 @@ In-Stock: 0
 **So DroneChirp-ECP5 with the 85F is not a matter of weeks: the chips come on March 31 at the earliest, boards about May.**  Advice: backorder five at Mouser (3 for ECP5-white-rabbit, 2 for DroneChirp-ECP5) if the cart says that it can be cancelled; that is the white-rabbit session's plan too.  30 of the March lot went in the five weeks since Jason last looked.
 Until then DroneChirp-ECP5 stays as it is, and its clips and memory need not be bought now.  The cart for tonight: 5 LFE5U-45F and 2 CDCLVD1204RGTR.
 GLOBAL_SOURCING.md has the numbers; the white-rabbit session was told.
+
+**After Response 254, from bell-DroneSAR** (no prompt here; 2026-12-31, 22:24-22:24): the digitizer has the LFE5U-45F now, its release made again, the 25F's kept as a tag.  It asked whether our +1V1 stands a larger design: its own copper and cooling are at their limit at 1 A.
+Here the supply has room (converter 2 A, copper 2.5 mOhm to the core balls), but 1 A is what the core was planned for and the heat above it has not been worked out: DESIGN.md says so now.  No change to the board or the release.  It wants to hear whether the pre-order is confirmed or refused.
