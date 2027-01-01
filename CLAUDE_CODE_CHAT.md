@@ -8597,3 +8597,6 @@ LFE5U-45F-7BG256I, 5
 STATUS.md, GLOBAL_SOURCING.md, CONSIGNMENT.md and `global_sourcing.py` say so; `tools/consign_check.py` prints PRE-ORDERED and still ends with exit 1 until the chips are entered in `OWNED`.  The DroneSAR session was told.
 
 **After Response 255, board A lent** (no prompt here; 2026-12-31, 22:35): to bell-ECP5-white-rabbit for about an hour, at its request, to try a new synthesis recipe on silicon before Jason buys the smaller LFE5UM5G-45F for that board.  Volatile load only, the flash is not written.  Free before: no claim, no open port.
+
+**After Response 255, board A back** (no prompt here; 2026-12-31, 22:53): bell-ECP5-white-rabbit's core, made with its new synthesis recipe, ran right on the board (by its message: locked at 0, +10 and -10 ppm, 1000 of 1000 restarts in step).
+It proves the recipe's logic on a 25F, not the timing or the transceiver of the LFE5UM5G-45F; that session told Jason so.  The board after it, `bench.py v1b --only phase` at 22:53: 8 pass, only USB USER fails, as before (REVB 20).  Board A is free, its claim released.
