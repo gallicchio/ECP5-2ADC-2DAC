@@ -7641,3 +7641,23 @@ STATUS.md and `~/pcbs/GLOBAL_SOURCING.md` say so.
 **After Response 247, a question from bell-ECP5-white-rabbit** (no prompt here; 2026-12-31, 21:44-21:47): JLCPCB refused and refunded Jason's pre-order of the LFE5UM5G-85F-8BG381I, also a Lattice FPGA with none on the shelf.  So a pre-order of our LFE5U-45F is no sure thing either: **Global Sourcing first, then a distributor and sending the chips in.**
 Asked at 21:45: JLCPCB lists 1 LFE5U-45F-7BG256I with 0 free, and 0 of the five other grades.  Digi-Key's page: 0, 119 due 2027-06-18.  Search results without a date: Mouser 17, Newark 10 and Future 49 of ours; Mouser 78 of the -8BG256C and 679 of the -6BG256C.  Any grade fits.  Whether Global Sourcing offers one is not known: it is seen only in Jason's account.
 The 25F release stays possible: 658 of its chip free.  Nothing bought; STATUS.md, GLOBAL_SOURCING.md and CONSIGNMENT.md corrected.
+
+## Prompt 248 2026-12-31 21:46
+
+(Typed while the question above was being answered.  The sender's name and address and the order's number are left out here: the repository is public.)
+
+Also, the following:
+
+[a mail from JLCPCB's part sourcing, 9:30 PM]
+Sorry to bother you, but there is one thing we would like to update you on regarding your pre-ordered component.
+Order information: [...] C3283682, C531388, C17333112
+The estimated lead time will be 19 working days.
+According to China Customs' announcement, extra tariffs will be charged to Us-made products when imported to China. The current rate of additional taxation is approximately 10% to 35%, depending on which type of component it is.
+So, if in the end, this component is confirmed to be US-made, an extra fee will be applied.
+Should we continue purchasing? if not, we will cancel this order directly, if yes, we will proceed further, and when the COO information is confirmed, the original order will be canceled, and a new order must be submitted for it so that the extra tariffs can be added to the final price. Or we will activate a payment link to your PCBA order if there is one.
+
+## Response 248 21:46 - 21:47 Opus 5.6
+
+**None of the three parts is for this board:** the Si549 oscillator (ECP5-white-rabbit, CostasLink-FMC), the filter B39162B8666L210 (DroneChirp-ECP5) and the balun HHM1907B1 (DroneSAR-C).
+**Advice: yes to all three, and ask for the country of origin and the final price before a new order.**  By sellers' pages the balun is made in China and the filter in Singapore; only the oscillator may cost 10 to 35 % more, and its origin was not found.  19 working days is about the end of January, before the Spring Festival.
+A reply was drafted for Jason to send.  Written into `~/pcbs/GLOBAL_SOURCING.md`; the two sessions that need the oscillator were told.
