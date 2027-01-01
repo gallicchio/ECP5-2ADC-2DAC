@@ -8311,3 +8311,14 @@ Ext. Price:$729.64
 **Advice: pre-order 3 of LFE5U-45F-7BG256I (C1550826).**  It is the part that the release names, smallest number 1, about 11 days.  The one piece "in stock" is not free (asked at 21:53: 1 listed, 0 free).
 Global Sourcing shows only 381-ball chips, which do not fit; of the long list only names with "BG256" do.  If the pre-order is refused, as that of the other Lattice FPGA was: LFE5U-45F-7BG256C (C1551291, 9 days), 0 to 85 C instead of -40 to 100 C; then the parts list changes.
 Whether a shown lead time means that JLCPCB has a supplier is not known: its help page does not explain it.  Nothing bought; STATUS.md and GLOBAL_SOURCING.md say so.
+
+## Prompt 250 2026-12-31 21:56
+
+Why 3 and not 5? If the 85F is not available, won't I want these for ECP5-2ADC-2DAC, ECP5-white-rabbit, DroneSAR, and DroneChirp-ECP5? 2 FPGAs each for the minimum "5 boards, 2 assembled" order?
+
+## Response 250 21:56 - 21:57 Opus 5.6
+
+**5 is right: I had counted this board alone.**  Read from the four boards' parts lists:
+* This board takes 2, and the digitizer DroneSAR-D takes 2: it has the LFE5U-25F-7BG256I in the same 256-ball package, and its design fills 69 % of the logic and 21 of 28 multipliers.  With one spare that makes 5.  Its order does not depend on it: 658 of the 25F are free.
+* ECP5-white-rabbit and DroneChirp-ECP5 cannot use it: their FPGA has 381 balls, and they need the 5 Gb/s transceivers of the LFE5UM5G, which no LFE5U has.
+The DroneSAR session was told that two may be for its board; changing its design is Jason's decision.  Nothing bought.
