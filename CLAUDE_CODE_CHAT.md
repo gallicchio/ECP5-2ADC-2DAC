@@ -8554,3 +8554,27 @@ All 203 part numbers of that board's release asked at 22:15, for two boards, les
 * LFE5UM5G-85F-8BG381I, FPGA: takes 2; they are in the white-rabbit session's plan of five from Mouser.  **It sets the date:** the next lot known is due on 2027-03-31, so "the next few weeks" works only if Mouser has some now, or with the 45F, which costs the recorder.
 Every other scarce part is bought, with a spare.  Its release must be made again first (the 85F, the flip-flop's code, 15 resistors), and it is rev A, without the link radio for which Jason had put the board on hold.
 Jason's yes about the three pre-orders is in GLOBAL_SOURCING.md; the DroneChirp session was asked to check the list.
+
+## Prompt 254 2026-12-31 22:23
+
+Mouser for 842-5UM5G85F8BG381I says:
+Stock:
+0
+You can still purchase this product for backorder.
+
+On Order:
+240
+Expected 3/31/2027
+
+360
+Expected 6/23/2027
+
+Digikey says:
+In-Stock: 0
+90 expected in stock on 14-Sep-2027
+
+## Response 254 22:23 - 22:23 Opus 5.6
+
+**So DroneChirp-ECP5 with the 85F is not a matter of weeks: the chips come on March 31 at the earliest, boards about May.**  Advice: backorder five at Mouser (3 for ECP5-white-rabbit, 2 for DroneChirp-ECP5) if the cart says that it can be cancelled; that is the white-rabbit session's plan too.  30 of the March lot went in the five weeks since Jason last looked.
+Until then DroneChirp-ECP5 stays as it is, and its clips and memory need not be bought now.  The cart for tonight: 5 LFE5U-45F and 2 CDCLVD1204RGTR.
+GLOBAL_SOURCING.md has the numbers; the white-rabbit session was told.
