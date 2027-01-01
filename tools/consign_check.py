@@ -33,6 +33,8 @@ STANDINS = {
 
 # Bought ahead by Jason on 2026-12-30 for rev B, in "My parts lib" at JLCPCB (~/pcbs/GLOBAL_SOURCING.md, section 1).  Take a line out once an order has used it.
 OWNED = {"C653820": 3, "C514277": 2, "C5742665": 3}
+# Pre-ordered, not there yet: does not count.  Move a line to OWNED once Jason sees the pieces in "My parts lib".
+PREORDERED = {"C1550826": (3, "2026-12-31")}
 
 
 def ask(code):
@@ -76,6 +78,8 @@ def main():
         if own:
             print("%-9s OWNED %d of %d needed for %d boards are in My parts lib%s" % (c, own, want, a.boards, "" if own >= want else ": the rest from the shelf"))
         have += own
+        if c in PREORDERED:
+            print("%-9s PRE-ORDERED %d on %s, not in My parts lib yet: do not order the boards before they are" % ((c,) + PREORDERED[c]))
         state = "SHORT" if have < want else "THIN" if have < 10 * want else "ok"
         if state == "ok" and not a.codes:
             continue

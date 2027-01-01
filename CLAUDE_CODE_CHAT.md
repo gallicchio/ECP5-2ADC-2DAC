@@ -8581,3 +8581,17 @@ GLOBAL_SOURCING.md has the numbers; the white-rabbit session was told.
 
 **After Response 254, from bell-DroneSAR** (no prompt here; 2026-12-31, 22:24-22:24): the digitizer has the LFE5U-45F now, its release made again, the 25F's kept as a tag.  It asked whether our +1V1 stands a larger design: its own copper and cooling are at their limit at 1 A.
 Here the supply has room (converter 2 A, copper 2.5 mOhm to the core balls), but 1 A is what the core was planned for and the heat above it has not been worked out: DESIGN.md says so now.  No change to the board or the release.  It wants to hear whether the pre-order is confirmed or refused.
+
+## Prompt 255 2026-12-31 22:27
+
+(The prices are left out here.)
+
+I did the following order:
+
+CDCLVD1204RGTR, 2
+LFE5U-45F-7BG256I, 5
+
+## Response 255 22:27 - 22:28 Opus 5.6
+
+**Recorded: 5 LFE5U-45F-7BG256I as a pre-order (3 for this board, 2 for DroneSAR-D) and 2 CDCLVD1204RGTR from the shelf (DroneSAR-D).**  JLCPCB confirms or refuses the FPGA by about January 2; then about 11 days by its page.  Rev B's order waits for it, nothing else.
+STATUS.md, GLOBAL_SOURCING.md, CONSIGNMENT.md and `global_sourcing.py` say so; `tools/consign_check.py` prints PRE-ORDERED and still ends with exit 1 until the chips are entered in `OWNED`.  The DroneSAR session was told.
